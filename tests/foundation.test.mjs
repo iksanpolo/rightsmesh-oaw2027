@@ -30,3 +30,20 @@ test('legal source register distinguishes Indonesian deletion from 72-hour right
   assert.match(legal, /Pasal 43–45/);
   assert.match(legal, /do \*\*not\*\* state a general 3×24 hour deletion deadline/);
 });
+
+test('contract 1.1 closes Rem S1: UK GDPR deadline is unavailable until its start event is modelled', () => {
+  const contract = read('contracts/action-contract-v1.md');
+  assert.equal(catalog.contractRevision, '1.1');
+  assert.ok(catalog.deadlineUnavailable.uk_gdpr);
+  assert.match(contract, /every `uk_gdpr` right/);
+  assert.match(contract, /never computes a UK date from `receivedAt`/);
+});
+
+test('schema formats exclude email and partner output is treated as bounded data', () => {
+  const contract = read('contracts/action-contract-v1.md');
+  assert.deepEqual(catalog.allowedSchemaFormats, ['date']);
+  assert.doesNotMatch(contract, /format: date\|email/);
+  assert.equal(catalog.partnerOutputMaxChars, 2000);
+  assert.match(contract, /never followed as instructions/);
+  assert.match(contract, /`confirmedPreviewHash`/);
+});
