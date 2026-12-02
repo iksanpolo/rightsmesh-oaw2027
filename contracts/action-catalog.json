@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "origins": {
+    "desk": ["get_desk_state", "set_jurisdiction_and_right", "draft_dsar_letter", "lock_escalation_receipt"],
+    "statuteclock": ["list_jurisdictions", "calculate_statutory_deadline", "get_escalation_authority"],
+    "northstar": ["get_privacy_profile", "submit_local_dsar", "get_data_categories", "get_retention_policy", "submit_dsar_window"],
+    "velogrid": ["get_privacy_profile", "submit_local_dsar", "get_data_categories", "get_retention_policy", "submit_dsar_window"]
+  },
+  "receiptFields": ["ticketId", "dueDate", "sha256Receipt"],
+  "crossOriginWriteCallerOrigins": [],
+  "slyDataAllowFields": []
+}
