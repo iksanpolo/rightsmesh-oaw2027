@@ -1,6 +1,6 @@
 # RightsMesh action contract v1 — implementation baseline
 
-Status: **Nino baseline, 2 December 2026; independent Rem audit pending.** This freezes field names and security rules for the first implementation. Changes require a contract revision and tests.
+Status: **Nino baseline, 2 December 2026; Rem audit findings incorporated, final sign-off pending.** This freezes field names and security rules for the first implementation. Changes require a contract revision and tests.
 
 ## Common envelope
 
@@ -8,6 +8,7 @@ Status: **Nino baseline, 2 December 2026; independent Rem audit pending.** This 
 - Read actions never mutate state. Write actions check `expectedVersion` against current state before applying one change. Irreversible actions have a read-only preflight and a user-facing review of exact details.
 - Every input object has `additionalProperties: false`. The runtime accepts only `type`, `properties`, `required`, `additionalProperties: false`, `items`, `enum`, `minimum`, `maximum`, `minLength`, `maxLength`, `minItems`, `maxItems`, `format: date|email`, `title`, `description`, `default`, and `x-*`; nesting at most 8. `pattern` and schema composition keywords are excluded. Business validation stays in code.
 - Model call budget is **characters**, not tokens: serialized system instructions plus all tool definitions under 16,000 characters. Each agent's instructions stay under 5,000 characters. The number is measured at each actual model call. `sly_data` is denied by default and no field is allowed across origin without an explicit, reviewed name.
+- Jurisdiction enum: `gdpr_eu`, `ccpa_ca`, `pdp_id`, `uk_gdpr`. Right enum: `access`, `correct`, `delete`, `portability`, `withdraw_consent`, `restrict_processing`. A jurisdiction/right pair with no verified rule returns `deadline: null` and an explanation; it never falls back to another right's deadline.
 - No name, email, phone, postal address, national identifier, date of birth, or raw request text goes into partner tool arguments, consent previews, chat logs, receipt payloads, or URLs. Consent card shows at most 140 characters but the full request is sent if the user accepts; therefore the **full** partner request must pass the same privacy check.
 
 ## Public actions by origin
@@ -19,24 +20,24 @@ Status: **Nino baseline, 2 December 2026; independent Rem audit pending.** This 
 | Desk | `draft_dsar_letter` | write (local draft only) | `jurisdiction`, `right`, `expectedVersion`; personal details remain in local form |
 | Desk | `lock_escalation_receipt` | irreversible | `expectedVersion`, confirmation of exact local preview |
 | StatuteClock | `list_jurisdictions` | read | empty object |
-| StatuteClock | `calculate_statutory_deadline` | read | `jurisdiction`, `right`, `receivedDate` (ISO date) |
+| StatuteClock | `calculate_statutory_deadline` | read | `jurisdiction`, `right`, `receivedAt` (ISO 8601 timestamp with explicit offset; validated in code) |
 | StatuteClock | `get_escalation_authority` | read | `jurisdiction` |
 | Northstar/VeloGrid | `get_privacy_profile` | read | empty object |
 | Northstar/VeloGrid | `submit_local_dsar` | irreversible, local origin only | PII entered directly in company-origin window after confirmation |
 | Northstar/VeloGrid | `get_data_categories`, `get_retention_policy` | cross-origin read | empty object |
 | Northstar/VeloGrid | `submit_dsar_window` | opens company-origin window | `jurisdiction`, `right`, `expectedVersion`; no PII |
 
-The partner write bridge, if exposed, names the exact Desk origin in `callerOrigins`; never `"*"`. Cross-origin reads can use `"*"` only if they reveal exactly the public page's data. `/mcp` is read-only.
+The partner write bridge, if exposed, names the exact Desk origin in `callerOrigins`; never `"*"`. Cross-origin reads can use `"*"` only if they reveal exactly the public page's data **and the origin owner has recorded approval**. `/mcp` is read-only.
 
 ## Write window and receipt
 
-1. Desk generates a cryptographically random nonce, opens an exact allowlisted HTTPS company origin, and retains the nonce only for that pending request.
-2. The company window receives non-PII context, then takes personal details **inside that origin**. It shows a review and obtains confirmation before submission.
-3. The window sends `postMessage({type:"rm.receipt", nonce, ticketId, dueDate, sha256Receipt}, exactDeskOrigin)`. Desk accepts only the expected `event.origin`, window source, nonce, type, and valid field formats. It ignores all other messages.
+1. Desk generates a cryptographically random, single-use nonce, opens an exact allowlisted HTTPS company origin, and retains the nonce only for that pending request. The nonce expires after five minutes and is removed on successful use, window close, or timeout.
+2. The company window accepts context only when `event.origin` equals the configured Desk origin and `event.source` is its opener. It then takes personal details **inside that origin**. It shows a review and obtains confirmation before submission.
+3. The window sends `postMessage({type:"rm.receipt", nonce, ticketId, dueDate, sha256Receipt}, exactDeskOrigin)`. Desk accepts only the expected `event.origin`, window source, nonce, type, and valid field formats. It ignores all other messages. A closed window or timeout without an accepted receipt is reported as **unknown outcome**, never success.
 4. The agent receives **exactly** `{ticketId, dueDate, sha256Receipt}`. The transport fields `type` and `nonce` are removed. No personal detail or hash derived from personal details appears in the receipt.
 5. `sha256Receipt` hashes a documented canonical record of non-PII fields: `ticketId`, `originId`, `jurisdiction`, `right`, `receivedAt`, `dueDate`, and `policyVersion`. Canonicalization must be identical on both sides and tested against fixed vectors. A hash is a tamper indicator, not identity verification or a secrecy guarantee.
 
-The `dueDate` is a date only when a sourced rule or an explicit company service promise applies to that specific right. If no deadline is established, the UI must say so; it must not fabricate a date. For Northstar's planned 14-day service promise, the product must clearly distinguish it from the statutory deadline.
+`dueDate` is either an ISO calendar date or `null`. For hour-based rules, the calculator also returns an exact `dueAt` timestamp with offset; the UI must show the time and zone. If only a calendar date is known for a 72-hour rule, the UI must label any 00:00 local-time calculation as a conservative estimate, not an exact statutory deadline. A date exists only when a sourced rule or an explicit company service promise applies to that specific right. If no deadline is established, the UI must say so; it must not fabricate a date. For Northstar's planned 14-day service promise, the product must clearly distinguish it from the statutory deadline.
 
 ## Gate requirements
 
