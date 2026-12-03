@@ -1,4 +1,4 @@
-import { calculateStatutoryDeadline } from "./statute-clock.js";
+import { calculateStatutoryDeadline } from "./statute-clock.mjs";
 
 export const App = { page: { calculateStatutoryDeadline } };
 

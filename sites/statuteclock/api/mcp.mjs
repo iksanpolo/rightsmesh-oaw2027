@@ -1,4 +1,4 @@
-import { callStatuteTool, STATUTE_TOOLS } from "../statute-tools.js";
+import { callStatuteTool, STATUTE_TOOLS } from "../statute-tools.mjs";
 
 const PROTOCOL = "2026-07-28";
 const SERVER_INFO = { name: "rightsmesh-statuteclock", version: "0.1.0" };

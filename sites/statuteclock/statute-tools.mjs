@@ -1,4 +1,4 @@
-import { calculateStatutoryDeadline, getEscalationAuthority, listJurisdictions } from "./statute-clock.js";
+import { calculateStatutoryDeadline, getEscalationAuthority, listJurisdictions } from "./statute-clock.mjs";
 
 export const STATUTE_TOOLS = Object.freeze([
   { name: "list_jurisdictions", description: "List supported jurisdictions and rights with encoded, source-backed deadline rules.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { calculateStatutoryDeadline, getEscalationAuthority, listJurisdictions } from "../sites/statuteclock/statute-clock.js";
+import { calculateStatutoryDeadline, getEscalationAuthority, listJurisdictions } from "../sites/statuteclock/statute-clock.mjs";
 import mcpHandler, { handleMcpMessage, MCP_ALLOWED_ORIGINS } from "../sites/statuteclock/api/mcp.mjs";
 import { registerActions as registerLocalActions } from "../sites/statuteclock/site-actions.js";
 import { BRIDGE_CALLER_ORIGINS, registerActions as registerBridgeActions } from "../sites/statuteclock/bridge/bridge-actions.js";

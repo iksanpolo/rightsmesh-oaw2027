@@ -1,4 +1,4 @@
-import { callStatuteTool, STATUTE_TOOLS } from "../statute-tools.js";
+import { callStatuteTool, STATUTE_TOOLS } from "../statute-tools.mjs";
 
 // The bridge runs inside StatuteClock; these are the three peer pages that may call it.
 export const BRIDGE_CALLER_ORIGINS = Object.freeze([

@@ -1,4 +1,4 @@
-import { callStatuteTool, STATUTE_TOOLS } from "./statute-tools.js";
+import { callStatuteTool, STATUTE_TOOLS } from "./statute-tools.mjs";
 
 export function registerActions(registry) {
   for (const tool of STATUTE_TOOLS) {

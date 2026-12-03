@@ -1,4 +1,4 @@
-import { FIRST_HOLIDAY_YEAR, LAST_HOLIDAY_YEAR, UK_BANK_HOLIDAYS } from "./uk-bank-holidays.js";
+import { FIRST_HOLIDAY_YEAR, LAST_HOLIDAY_YEAR, UK_BANK_HOLIDAYS } from "./uk-bank-holidays.mjs";
 
 const JURISDICTIONS = Object.freeze({
   gdpr_eu: { label: "EU GDPR", authority: "Your national supervisory authority under GDPR Article 77.", sourceId: "eu-gdpr-art-12-3" },
