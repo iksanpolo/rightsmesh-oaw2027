@@ -61,6 +61,19 @@ export function normalizePresentation(value, prefix = "component") {
   for (const candidate of candidates) {
     if (candidate?.display === false) continue;
     const c = object(candidate) ? { ...candidate, kind: candidate.kind || (candidate.schema ? "form" : "info") } : null;
+    // Models sometimes send info fields as a list of {label, value} rows. Convert
+    // that mechanical variant instead of dropping the whole card.
+    if (c?.kind === "info" && Array.isArray(c.fields)) {
+      const rows = {};
+      for (const f of c.fields) {
+        if (!object(f)) continue;
+        const key = [f.label, f.name, f.key].find((k) => typeof k === "string" && k.trim());
+        if (!key) continue;
+        const value = f.value ?? f.text ?? f.description ?? "";
+        rows[key] = object(value) || Array.isArray(value) ? JSON.stringify(value) : value;
+      }
+      if (Object.keys(rows).length) c.fields = rows;
+    }
     // Older confirm widgets used their label as the message.
     if (c?.kind === "confirm" && !c.confirmText) c.confirmText = c.confirmLabel || "Confirm";
     if (!validComponent(c)) { issues.push(`Invalid ${c?.kind || "presentation"} component${c?.title ? `: ${c.title}` : ""}.`); continue; }

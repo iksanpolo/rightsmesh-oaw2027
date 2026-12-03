@@ -229,7 +229,7 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
   if (network.config?.cruse) {
     toolByName.set("render_cruse", { kind: "presentation", parallelSafe: false });
     toolSchemas.push(schemaFor("render_cruse", {
-      description: "Create the CRUSE widgets for this response. Use this to show a consolidated form when several answers are needed, or a table, choice, report or other supported component. Widgets are preserved even if your final answer is plain text. This collects input or presents information; it does not execute website operations.",
+      description: "Create the CRUSE widgets for this response. Use this to show a consolidated form when several answers are needed, or a table, choice, report or other supported component. Widgets are preserved even if your final answer is plain text. This collects input or presents information; it does not execute website operations. Supported kinds are form, choice, confirm, info, report, table, chart and action. An info component takes `fields` as an object mapping each label to its value, for example {\"kind\":\"info\",\"title\":\"Deadline\",\"fields\":{\"Due date\":\"25 January 2027\"}}.",
       parameters: {
         type: "object", required: ["presentation"], additionalProperties: false,
         properties: {

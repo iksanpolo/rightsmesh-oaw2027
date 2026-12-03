@@ -267,3 +267,23 @@ test("local and bridge action registries expose only read-only tools; bridge ori
   assert.deepEqual(BRIDGE_CALLER_ORIGINS, ["https://rightsmesh-desk.vercel.app", "https://iksanpolo.github.io", "https://velogrid-privacy.vercel.app"]);
   assert.deepEqual(MCP_ALLOWED_ORIGINS, ["https://statuteclock-peer.vercel.app", ...BRIDGE_CALLER_ORIGINS]);
 });
+
+test("info widgets accept both field maps and {label, value} rows", async () => {
+  const { normalizePresentation } = await import("../sites/statuteclock/runtime/cruse.js");
+  const mapped = normalizePresentation({ version: 1, components: [
+    { kind: "info", title: "Deadline", fields: { "Due date": "25 January 2027" } }
+  ] });
+  assert.deepEqual(mapped.issues, []);
+  assert.equal(mapped.presentation.components.length, 1);
+  const rows = normalizePresentation({ version: 1, components: [
+    { kind: "info", title: "Deadline", fields: [
+      { label: "Due date", value: "25 January 2027" },
+      { label: "Base period", value: "1 calendar month" }
+    ] }
+  ] });
+  assert.deepEqual(rows.issues, []);
+  assert.deepEqual(rows.presentation.components[0].fields, { "Due date": "25 January 2027", "Base period": "1 calendar month" });
+  const empty = normalizePresentation({ version: 1, components: [{ kind: "info", title: "Deadline", fields: [] }] });
+  assert.equal(empty.presentation, null);
+  assert.equal(empty.issues.length, 1);
+});
