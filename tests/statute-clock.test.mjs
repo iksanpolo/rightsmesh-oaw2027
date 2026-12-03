@@ -39,18 +39,21 @@ test("EU GDPR requires confirmed holidays and skips weekends and applicable holi
   assert.deepEqual(calculateStatutoryDeadline({ ...request, euHolidayDates: ["2026-02-30"] }), { ok: false, reason: "invalid_eu_holiday_dates" });
 });
 
-test("California adds 45 calendar days and discloses conditional extension separately", () => {
+test("California counts the local receipt date as day one of its conservative 45-day estimate", () => {
   const result = calculateStatutoryDeadline({ jurisdiction: "ccpa_ca", right: "delete", receivedAt: "2024-12-20T17:00:00-08:00", receiptTimeZone: "America/Los_Angeles" });
-  assert.equal(result.data.dueDate, "2025-02-03");
+  assert.equal(result.data.dueDate, "2025-02-02");
   assert.equal(result.data.dueAt, null);
   assert.match(result.data.explanation, /further 45 calendar days may be available/);
-  assert.match(result.data.explanation, /day zero/);
+  assert.match(result.data.explanation, /day one/);
+  assert.match(result.data.explanation, /weekend or holiday/);
+  const leapYear = calculateStatutoryDeadline({ jurisdiction: "ccpa_ca", right: "correct", receivedAt: "2024-01-17T12:00:00-08:00", receiptTimeZone: "America/Los_Angeles" });
+  assert.equal(leapYear.data.dueDate, "2024-03-01");
 });
 
 test("California uses the business time zone, not submitter offset", () => {
   const utc = calculateStatutoryDeadline({ jurisdiction: "ccpa_ca", right: "access", receivedAt: "2024-12-20T01:00:00Z", receiptTimeZone: "America/Los_Angeles" });
   const local = calculateStatutoryDeadline({ jurisdiction: "ccpa_ca", right: "access", receivedAt: "2024-12-19T17:00:00-08:00", receiptTimeZone: "America/Los_Angeles" });
-  assert.equal(utc.data.dueDate, "2025-02-02");
+  assert.equal(utc.data.dueDate, "2025-02-01");
   assert.equal(local.data.dueDate, utc.data.dueDate);
   assert.deepEqual(calculateStatutoryDeadline({ jurisdiction: "ccpa_ca", right: "access", receivedAt: "2024-12-20T01:00:00Z" }), { ok: false, reason: "receipt_time_zone_required_for_ccpa_ca" });
   assert.deepEqual(calculateStatutoryDeadline({ jurisdiction: "ccpa_ca", right: "access", receivedAt: "2024-12-20T01:00:00Z", receiptTimeZone: "No/Such_Zone" }), { ok: false, reason: "receipt_time_zone_must_be_valid_iana" });
@@ -145,7 +148,7 @@ test("rejects inherited object keys and preserves four-digit years below 100", (
     assert.deepEqual(getEscalationAuthority(jurisdiction), { ok: false, reason: "unsupported_jurisdiction" });
   }
   const oldYear = calculateStatutoryDeadline({ jurisdiction: "ccpa_ca", right: "delete", receivedAt: "0099-12-30T08:00:00Z", receiptTimeZone: "America/Los_Angeles" });
-  assert.equal(oldYear.data.dueDate, "0100-02-13");
+  assert.equal(oldYear.data.dueDate, "0100-02-12");
   const oldYearHour = calculateStatutoryDeadline({ jurisdiction: "pdp_id", right: "access", receivedAt: "0099-12-30T08:00:00Z" });
   assert.equal(oldYearHour.data.dueAt, "0100-01-02T08:00:00Z");
 });
@@ -200,9 +203,31 @@ test("MCP deadline tool call returns structured source-backed output", () => {
 });
 
 test("MCP rejects batch requests and unknown methods", () => {
-  assert.equal(handleMcpMessage([{ jsonrpc: "2.0", id: 1, method: "ping" }]).status, 400);
+  assert.deepEqual(handleMcpMessage([{ jsonrpc: "2.0", id: 1, method: "ping" }]), {
+    status: 400,
+    body: { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request" } }
+  });
+  assert.equal(handleMcpMessage({ jsonrpc: "2.0", id: { unexpected: true }, method: "ping" }).body.id, null);
   assert.equal(handleMcpMessage({ jsonrpc: "2.0", id: 1, method: "not/a/method", params: { _meta: mcpMeta } }).body.error.code, -32601);
   assert.equal(handleMcpMessage({ jsonrpc: "2.0", id: 2, method: "ping", params: { _meta: mcpMeta } }).status, 404);
+});
+
+test("MCP distinguishes unknown tools, input errors and unsupported named methods", () => {
+  const failure = { jsonrpc: "2.0", id: 7, method: "tools/call", params: { _meta: mcpMeta, name: "unknown" } };
+  assert.equal(handleMcpMessage(failure).body.error.code, -32602);
+  assert.equal(handleMcpMessage({ ...failure, params: { ...failure.params, name: "calculate_statutory_deadline" } }).body.result.isError, true);
+
+  const response = { setHeader() {}, end(body) { this.body = JSON.parse(body); } };
+  const headers = { accept: "application/json, text/event-stream", "content-type": "application/json" };
+  mcpHandler({ method: "POST", headers }, response);
+  assert.equal(response.statusCode, 400);
+  assert.equal(response.body.error.code, -32020);
+
+  const uri = "file:///statuteclock.txt";
+  mcpHandler({ method: "POST", headers: { ...headers, "mcp-method": "resources/read", "mcp-name": uri, "mcp-protocol-version": "2026-07-28" },
+    body: { jsonrpc: "2.0", id: 7, method: "resources/read", params: { _meta: mcpMeta, uri } } }, response);
+  assert.equal(response.statusCode, 404);
+  assert.equal(response.body.error.code, -32601);
 });
 
 test("MCP HTTP handler validates modern headers, exact origins and security headers", () => {

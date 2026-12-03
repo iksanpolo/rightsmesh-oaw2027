@@ -153,7 +153,9 @@ export function calculateStatutoryDeadline(input = {}) {
     const local = new Date(epoch + trigger.offset * 60_000);
     due = { y: local.getUTCFullYear(), mo: local.getUTCMonth() + 1, d: local.getUTCDate(), dueEpoch: epoch };
   } else {
-    due = localDeadline(trigger, rule === "calendar_month" || rule === "uk_calendar_month" ? "calendar_month" : "calendar_days", amount);
+    const calendarMonth = rule === "calendar_month" || rule === "uk_calendar_month";
+    // The California estimate counts the local receipt date as day one.
+    due = localDeadline(trigger, calendarMonth ? "calendar_month" : "calendar_days", calendarMonth ? amount : amount - 1);
   }
   if (rule === "uk_calendar_month") {
     due = nextWorkingDay(due, UK_BANK_HOLIDAYS[ukHolidayRegion], FIRST_HOLIDAY_YEAR, LAST_HOLIDAY_YEAR);
@@ -165,7 +167,7 @@ export function calculateStatutoryDeadline(input = {}) {
   }
   if (!due || due.y < 1 || due.y > 9999) return { ok: false, reason: "deadline_outside_supported_year_range" };
   const special = jurisdiction === "ccpa_ca"
-    ? ` The supplied business receipt time zone (${receiptTimeZone}) is used. The base calculation adds 45 calendar days after receipt (receipt date is day zero), following the wording of 11 CCR § 7021(b). Case-specific adjustments require separate review. A further 45 calendar days may be available only when necessary and with notice and explanation; this is not included in the base date.`
+    ? ` This conservative estimate uses day 45, counting the local receipt date in ${receiptTimeZone} as day one under 11 CCR § 7021(b). Check any case-specific adjustments, including when the estimate falls on a weekend or holiday. A further 45 calendar days may be available only when necessary and with notice and explanation; this is not included in the base date.`
     : jurisdiction === "gdpr_eu"
       ? (euHolidayDates.length ? " The estimate uses the public holidays you supplied." : " The estimate assumes you checked the official calendar and found no applicable public holidays.") + " It skips weekends. A further two months may be available where necessary, with notice within the first month."
       : jurisdiction === "uk_gdpr"

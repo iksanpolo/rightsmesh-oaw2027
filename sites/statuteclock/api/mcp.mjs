@@ -16,10 +16,11 @@ for (const hostname of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]) 
 }
 
 function rpc(id, result, status = 200) { return { status, body: { jsonrpc: "2.0", id, result: { ...result, _meta: { "io.modelcontextprotocol/serverInfo": SERVER_INFO, ...result._meta } } } }; }
+function isRequestId(id) { return typeof id === "string" || Number.isInteger(id); }
 function rpcError(id, code, message, status = 200, data) {
   const error = { code, message };
   if (data !== undefined) error.data = data;
-  return { status, body: { jsonrpc: "2.0", id: id ?? null, error } };
+  return { status, body: { jsonrpc: "2.0", id: isRequestId(id) ? id : null, error } };
 }
 function complete(result) { return { resultType: "complete", ...result }; }
 function decodeHeaderValue(value) {
@@ -35,9 +36,9 @@ function decodeHeaderValue(value) {
 
 export function handleMcpMessage(message) {
   if (!message || Array.isArray(message) || message.jsonrpc !== "2.0" ||
-      (typeof message.id !== "string" && !Number.isInteger(message.id)) || message.id === null ||
+      !isRequestId(message.id) ||
       typeof message.method !== "string") {
-    return { status: 400, body: rpcError(message?.id, -32600, "Invalid Request") };
+    return rpcError(message?.id, -32600, "Invalid Request", 400);
   }
   const id = message.id;
   const params = message.params ?? {};
@@ -73,6 +74,9 @@ export function handleMcpMessage(message) {
       return rpcError(id, -32602, "Invalid params");
     }
     const result = callStatuteTool(params.name, params.arguments ?? {});
+    if (!result.ok && result.reason === "unknown_tool") {
+      return rpcError(id, -32602, "Unknown tool");
+    }
     const text = JSON.stringify(result.ok ? result.data : { ok: false, reason: result.reason });
     return rpc(id, complete({
       content: [{ type: "text", text }],
@@ -105,10 +109,14 @@ export default function handler(req, res) {
   const message = req.body;
   const params = message?.params ?? {};
   const id = message?.id;
-  if (req.headers["mcp-method"] !== message?.method ||
-      req.headers["mcp-protocol-version"] !== params?._meta?.["io.modelcontextprotocol/protocolVersion"] ||
-      (message?.method === "tools/call" && decodeHeaderValue(req.headers["mcp-name"]) !== params?.name) ||
-      (message?.method !== "tools/call" && req.headers["mcp-name"] !== undefined)) {
+  const method = req.headers["mcp-method"];
+  const version = req.headers["mcp-protocol-version"];
+  const name = req.headers["mcp-name"];
+  const expectsName = method === "tools/call" || method === "resources/read" || method === "prompts/get";
+  const bodyName = method === "resources/read" ? params.uri : params.name;
+  if (typeof method !== "string" || !method || method !== message?.method ||
+      typeof version !== "string" || !version || version !== params?._meta?.["io.modelcontextprotocol/protocolVersion"] ||
+      (expectsName ? typeof bodyName !== "string" || decodeHeaderValue(name) !== bodyName : name !== undefined)) {
     const mismatch = rpcError(id, -32020, "Header mismatch", 400);
     res.statusCode = mismatch.status;
     res.setHeader("Content-Type", "application/json; charset=utf-8");
