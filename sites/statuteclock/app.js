@@ -6,6 +6,8 @@ const form = document.querySelector("#deadline-form");
 const output = document.querySelector("#result");
 const jurisdictionSelect = form.elements.namedItem("jurisdiction");
 const jurisdictionFields = form.querySelectorAll("[data-jurisdiction]");
+const euHolidaysConfirmed = form.elements.namedItem("euHolidaysConfirmed");
+const changedInputsMessage = "Details changed. Select Calculate for a new estimate.";
 const validationMessages = {
   receivedAt_must_be_valid_iso8601_with_offset: "Enter the receipt date and time with a time zone offset, for example 2026-12-03T09:00:00+07:00.",
   receipt_time_zone_required_for_ccpa_ca: "Enter the business receipt time zone, for example America/Los_Angeles.",
@@ -20,6 +22,19 @@ function showJurisdictionFields() {
 }
 jurisdictionSelect.addEventListener("change", showJurisdictionFields);
 showJurisdictionFields();
+
+function invalidateResult(event) {
+  if (event.target.name === "receivedAt" || event.target.name === "euHolidayDates") {
+    euHolidaysConfirmed.checked = false;
+  }
+  if (output.dataset.calculated === "true") {
+    output.textContent = changedInputsMessage;
+    delete output.dataset.calculated;
+  }
+}
+
+form.addEventListener("input", invalidateResult);
+form.addEventListener("change", invalidateResult);
 form.addEventListener("submit", event => {
   event.preventDefault();
   const data = new FormData(form);
@@ -36,6 +51,7 @@ form.addEventListener("submit", event => {
   }
   const result = App.page.calculateStatutoryDeadline(input);
   output.replaceChildren();
+  output.dataset.calculated = "true";
   if (!result.ok) {
     output.textContent = validationMessages[result.reason] ?? "Check the jurisdiction, right, and receipt details.";
     return;
