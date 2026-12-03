@@ -1,3 +1,24 @@
+import { STATUTE_TOOLS } from "./statute-tools.mjs";
+
+const loggedTools = new Set(["render_cruse", ...STATUTE_TOOLS.map(tool => `website_${tool.name}`)]);
+
+// The chat still uses the visitor's messages during the conversation. Its
+// developer log and JSON export retain execution metadata only.
+export function keepTraceMetadata(trace) {
+  for (const method of ["start", "update", "end", "note"]) {
+    const record = trace[method].bind(trace);
+    trace[method] = (id, fields = {}) => {
+      const { parent, status, streamToken, tool, toolKind, mock, verifiedReal, httpStatus } = fields;
+      const metadata = {
+        parent, status, streamToken, mock, verifiedReal, httpStatus,
+        ...(fields.agent === "statuteclock_assistant" ? { agent: fields.agent } : {}),
+        ...(loggedTools.has(tool) ? { tool, toolKind } : {})
+      };
+      return record(id, Object.fromEntries(Object.entries(metadata).filter(([, value]) => value !== undefined)));
+    };
+  }
+}
+
 // Mounts the assistant inside the existing page. Load it with:
 //   <script type="module" src="site.js"></script>
 // The page needs the mount markup from assistant-section.html.
@@ -41,6 +62,7 @@ export class AssistantMount {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
+      keepTraceMetadata(booted.trace);
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;

@@ -9,6 +9,7 @@ import { ActionRegistry } from "../sites/statuteclock/runtime/actions.js";
 import { AgentNetwork } from "../sites/statuteclock/runtime/kernel.js";
 import { runAgent } from "../sites/statuteclock/runtime/runner.js";
 import { TraceBus } from "../sites/statuteclock/runtime/trace.js";
+import { keepTraceMetadata } from "../sites/statuteclock/site.js";
 
 test("lists four jurisdictions and only verified rights", () => {
   const result = listJurisdictions();
@@ -132,6 +133,25 @@ test("agent runtime calls the same UK calculator within the model-call budget", 
   const maxCallChars = Math.max(...calls.map(call => call.messages[0].content.length + JSON.stringify(call.tools).length));
   t.diagnostic(`${maxCallChars} characters at most for system instructions and tool definitions.`);
   assert.ok(maxCallChars < 16_000);
+});
+
+test("StatuteClock tracing keeps lifecycle metadata without recording chat or tool content", () => {
+  const trace = new TraceBus();
+  const privateText = "sample-private-text";
+  keepTraceMetadata(trace);
+  const run = trace.start("run", { input: privateText, streamToken: "test-turn" });
+  const tool = trace.start("tool", { parent: run, tool: "website_list_jurisdictions", args: { privateText } });
+  trace.update(tool, { streamChunk: privateText });
+  trace.fail(tool, new Error(privateText));
+  trace.note("agent_result", { parent: run, text: privateText });
+  trace.end(run, { answerPreview: privateText });
+
+  const events = trace.export().events;
+  assert.equal(events[0].streamToken, "test-turn");
+  assert.equal(events.find(event => event.id === tool && event.phase === "end").parent, run);
+  assert.equal(events.find(event => event.id === tool && event.phase === "end").status, "error");
+  assert.equal(events.find(event => event.id === tool).tool, "website_list_jurisdictions");
+  assert.ok(!JSON.stringify(events).includes(privateText));
 });
 
 test("Indonesia response cites the exact operational article for each supported right", () => {
