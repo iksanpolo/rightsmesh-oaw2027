@@ -34,9 +34,13 @@
   ],
   "crossOriginWriteCallerOrigins": [],
   "slyDataAllowFields": [],
-  "contractRevision": "1.1",
+  "contractRevision": "1.6",
   "deadlineUnavailable": {
-    "uk_gdpr": "start event (Article 12A) not modelled; returns dueDate null"
+    "uk_gdpr": "requires verified clockStartAt and a UK holiday region with calendar coverage; otherwise dueDate null",
+    "gdpr_eu": "requires euHolidayDates confirmed against the applicable calendar; [] means no public holidays apply"
+  },
+  "deadlineInputs": {
+    "ccpa_ca": "requires the IANA time zone where the business received the request; the base calculation adds 45 calendar days after the local receipt date under 11 CCR \u00a7 7021(b)"
   },
   "allowedSchemaFormats": [
     "date"

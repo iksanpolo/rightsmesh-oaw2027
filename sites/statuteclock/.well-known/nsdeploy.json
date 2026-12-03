@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "statute_clock",
+      "front_man": "statuteclock_assistant",
+      "aliases": [
+        "statute_clock",
+        "statuteclock_assistant"
+      ],
+      "url": "statute_clock"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

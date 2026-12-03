@@ -11,7 +11,8 @@ test('four origin slots have explicit foundation pages', () => {
   for (const origin of Object.keys(catalog.origins)) {
     const path = `sites/${origin}/index.html`;
     assert.ok(existsSync(new URL(path, root)), path);
-    assert.match(read(path), /preview/i);
+    if (origin === 'statuteclock') assert.match(read(path), /Calculate a deadline/i);
+    else assert.match(read(path), /preview/i);
   }
 });
 
@@ -31,12 +32,16 @@ test('legal source register distinguishes Indonesian deletion from 72-hour right
   assert.match(legal, /do \*\*not\*\* state a general 3×24 hour deletion deadline/);
 });
 
-test('contract 1.1 closes Rem S1: UK GDPR deadline is unavailable until its start event is modelled', () => {
+test('contract 1.6 models EU, UK, and California clock inputs and current MCP without claiming Rem sign-off', () => {
   const contract = read('contracts/action-contract-v1.md');
-  assert.equal(catalog.contractRevision, '1.1');
-  assert.ok(catalog.deadlineUnavailable.uk_gdpr);
-  assert.match(contract, /every `uk_gdpr` right/);
-  assert.match(contract, /never computes a UK date from `receivedAt`/);
+  assert.equal(catalog.contractRevision, '1.6');
+  assert.match(catalog.deadlineInputs.ccpa_ca, /IANA time zone/);
+  assert.match(catalog.deadlineUnavailable.gdpr_eu, /euHolidayDates/);
+  assert.match(catalog.deadlineUnavailable.uk_gdpr, /clockStartAt/);
+  assert.match(contract, /optional verified `clockStartAt`/);
+  assert.match(contract, /not covered by Rem's 1\.1 sign-off/);
+  assert.match(contract, /MCP `2026-07-28`/);
+  assert.match(contract, /does not emit wildcard CORS/);
 });
 
 test('schema formats exclude email and partner output is treated as bounded data', () => {

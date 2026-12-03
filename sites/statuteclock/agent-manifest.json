@@ -1,0 +1,55 @@
+{
+  "brand": "StatuteClock Assistant",
+  "networks": [{
+    "name": "statute_clock",
+    "front_man": "statuteclock_assistant",
+    "hocon": "./statute_clock.network.json",
+    "description": "Source-backed base privacy request deadline estimates.",
+    "tags": ["agentified-website", "privacy", "read-only"],
+    "sample_queries": [
+      "What is the EU GDPR access response date for 31 January 2025 at 12:00 UTC if no public holidays apply near the deadline?",
+      "Which Indonesia UU PDP rights have an encoded 72-hour period?",
+      "Can you submit a deletion request for me?"
+    ]
+  }],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "This site calls no partner networks." },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "statute_clock",
+    "front_man": "statuteclock_assistant",
+    "available": false,
+    "reason": "The browser agent network uses the nsdeploy bundle. A separate read-only MCP tool endpoint is available at /mcp."
+  },
+  "theme": { "primary": "#12396b" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [{
+      "network": "statute_clock",
+      "front_man": "statuteclock_assistant",
+      "aliases": ["statute_clock", "statuteclock_assistant"],
+      "url": "statute_clock"
+    }],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["list_jurisdictions", "calculate_statutory_deadline", "get_escalation_authority"]
+  }
+}

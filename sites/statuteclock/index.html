@@ -1,1 +1,88 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StatuteClock — foundation preview</title><main><h1>StatuteClock</h1><p>Foundation preview. Legal deadline calculations are not available yet.</p><p>Do not use this page to determine a legal deadline.</p></main></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Source-backed, deterministic privacy request deadline estimates for four jurisdictions.">
+  <title>StatuteClock — privacy request deadlines</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/assistant.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">RightsMesh · Origin 2</p>
+      <h1>StatuteClock</h1>
+      <p>Check a source-backed base response period. The result is deterministic and computed in this browser.</p>
+    </header>
+    <section aria-labelledby="calculator-title">
+      <h2 id="calculator-title">Calculate a deadline</h2>
+      <form id="deadline-form">
+        <label for="jurisdiction">Jurisdiction</label>
+        <select id="jurisdiction" name="jurisdiction" required>
+          <option value="gdpr_eu">EU GDPR</option><option value="ccpa_ca">California CCPA/CPRA</option>
+          <option value="pdp_id">Indonesia UU PDP</option><option value="uk_gdpr">UK GDPR</option>
+        </select>
+        <label for="right">Request right</label>
+        <select id="right" name="right" required>
+          <option value="access">Access</option><option value="correct">Correct</option>
+          <option value="delete">Delete</option><option value="portability">Portability</option>
+          <option value="withdraw_consent">Withdraw consent</option><option value="restrict_processing">Restrict processing</option>
+        </select>
+        <label for="receivedAt">Request received at (ISO 8601 with offset)</label>
+        <input id="receivedAt" name="receivedAt" type="text" placeholder="2026-12-03T09:00:00+07:00" autocomplete="off" required>
+        <div data-jurisdiction="gdpr_eu" hidden>
+          <label for="euHolidayDates">Public holidays around the EU response date</label>
+          <input id="euHolidayDates" name="euHolidayDates" type="text" placeholder="2026-12-25, 2026-12-28" autocomplete="off">
+          <label><input id="euHolidaysConfirmed" name="euHolidaysConfirmed" type="checkbox"> I checked the applicable calendar. I left the list empty if no holidays apply.</label>
+        </div>
+        <div data-jurisdiction="ccpa_ca" hidden>
+        <label for="receiptTimeZone">Business receipt time zone (required for California CCPA; IANA name)</label>
+        <input id="receiptTimeZone" name="receiptTimeZone" type="text" placeholder="America/Los_Angeles" autocomplete="off">
+        </div>
+        <div data-jurisdiction="uk_gdpr" hidden>
+        <label for="clockStartAt">UK GDPR relevant clock start (optional; verified event only)</label>
+        <input id="clockStartAt" name="clockStartAt" type="text" placeholder="2026-11-25T10:00:00Z" autocomplete="off">
+        <label for="ukHolidayRegion">UK bank-holiday region</label>
+        <select id="ukHolidayRegion" name="ukHolidayRegion">
+          <option value="">Choose for UK GDPR</option>
+          <option value="england-and-wales">England and Wales</option>
+          <option value="scotland">Scotland</option>
+          <option value="northern-ireland">Northern Ireland</option>
+        </select>
+        </div>
+        <button type="submit" disabled>Calculate</button>
+      </form>
+      <div id="result" class="result" aria-live="polite" role="status">Enter the receipt timestamp to calculate.</div>
+    </section>
+    <section aria-labelledby="limits-title">
+      <h2 id="limits-title">How to read this result</h2>
+      <p>EU dates depend on the public holidays you confirm. UK dates use the selected region's bank holidays for 2026–2029. Extensions, pauses, and other case-specific rules need separate review.</p>
+      <p>This is general information, not legal advice. Confirm the applicable law and circumstances with a qualified professional.</p>
+      <ul>
+        <li><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">EU GDPR, Article 12(3)</a></li>
+        <li><a href="https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-012022-data-subject-rights-right-access_en">EDPB guidance on EU response periods</a></li>
+        <li><a href="https://cppa.ca.gov/regulations/pdf/ccpa_statute_eff_20260101.pdf">California CCPA statute and regulations, § 7021</a></li>
+        <li><a href="https://peraturan.bpk.go.id/Download/224884/UU_Nomor_27_Tahun_2022.pdf">Indonesia Law No. 27 of 2022 (UU PDP)</a></li>
+        <li><a href="https://www.legislation.gov.uk/ukpga/2025/18/section/76">UK Data (Use and Access) Act 2025, section 76</a></li>
+        <li><a href="https://ico.org.uk/for-the-public/time-limits-for-responding-to-data-protection-rights-requests/">ICO guidance on working-day adjustments</a></li>
+        <li><a href="https://www.gov.uk/bank-holidays">GOV.UK bank-holiday calendars</a></li>
+      </ul>
+    </section>
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the StatuteClock assistant</h2>
+      <p>Ask about the rules encoded here, supported rights, and how to interpret a calculated base date.</p>
+      <p class="assistant-note">Chat messages are sent to the model provider selected in settings. Calculator inputs stay in this browser; do not include personal information in chat.</p>
+      <p id="assistant-status" role="status">Connecting… If this message stays, you can still use the calculator above.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+    <footer><span>Read-only tools: <code>/mcp</code></span><span>Page actions run locally in this browser.</span></footer>
+  </main>
+  <script type="module" src="/site.js"></script>
+</body>
+</html>

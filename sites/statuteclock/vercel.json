@@ -1,0 +1,11 @@
+{
+  "rewrites": [{ "source": "/mcp", "destination": "/api/mcp" }],
+  "headers": [{
+    "source": "/(agent-manifest[.]json|statute_clock[.]network[.]json|links[.]json|bridge/.*|runtime/action-bridge[.]js)",
+    "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
+  }, { "source": "/(.*)", "headers": [
+    { "key": "X-Content-Type-Options", "value": "nosniff" },
+    { "key": "Referrer-Policy", "value": "no-referrer" },
+    { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https:; frame-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'self' https://rightsmesh-desk.vercel.app https://iksanpolo.github.io https://velogrid-privacy.vercel.app; form-action 'self'" }
+  ] }]
+}

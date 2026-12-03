@@ -1,6 +1,6 @@
 # RightsMesh action contract v1 — implementation baseline
 
-Status: **Nino baseline, 2 December 2026; Rem final audit (2 Dec) S1 closed in revision 1.1; S2/S3 items tracked in the revision backlog below.** This freezes field names and security rules for the first implementation. Changes require a contract revision and tests.
+Status: **Nino implementation revision 1.6, 3 December 2026; Rem's final audit/sign-off covers revision 1.1 only.** Revision 1.2 adds a UK GDPR clock-start input; revision 1.3 pins MCP 2026-07-28 stateless requests and exact-origin HTTP validation; revision 1.4 requires the California business receipt time zone and discloses the day-zero counting convention pending legal review. Revision 1.5 documents the California base-date interpretation and adds UK local-date and working-day handling. Revision 1.6 adds EU working-day handling based on a confirmed holiday list. This revision has not yet been signed off by Rem. Changes require a contract revision and tests.
 
 ## Common envelope
 
@@ -9,7 +9,7 @@ Status: **Nino baseline, 2 December 2026; Rem final audit (2 Dec) S1 closed in r
 - Every input object has `additionalProperties: false`. The runtime accepts only `type`, `properties`, `required`, `additionalProperties: false`, `items`, `enum`, `minimum`, `maximum`, `minLength`, `maxLength`, `minItems`, `maxItems`, `format: date`, `title`, `description`, `default`, and `x-*`; nesting at most 8. `pattern` and schema composition keywords are excluded. Business validation stays in code.
 - Model call budget is **characters**, not tokens: serialized system instructions plus all tool definitions under 16,000 characters. Each agent's instructions stay under 5,000 characters. The number is measured at each actual model call. `sly_data` is denied by default and no field is allowed across origin without an explicit, reviewed name.
 - Jurisdiction enum: `gdpr_eu`, `ccpa_ca`, `pdp_id`, `uk_gdpr`. Right enum: `access`, `correct`, `delete`, `portability`, `withdraw_consent`, `restrict_processing`. A jurisdiction/right pair with no verified rule returns `dueDate: null`, `dueAt: null` and an `explanation`; it never falls back to another right's deadline.
-- **UK GDPR (S1, Rem 2 Dec 2026):** the Article 12A clock can start only when requested identity information or a lawful fee is received, which `receivedAt` does not capture. Until a contract revision adds an explicit start-event field (planned name `clockStartAt`), `calculate_statutory_deadline` returns `dueDate: null`, `dueAt: null` and an explanation for every `uk_gdpr` right. It never computes a UK date from `receivedAt`.
+- **UK GDPR:** Article 12A starts from the latest relevant event (request, requested identity information, or fee). Revision 1.2 adds optional `clockStartAt`; without a verified value at or after `receivedAt`, the tool returns null. The result also requires the applicable bank-holiday region and a covered year (2026–2029). StatuteClock uses UK local time and moves a weekend or bank-holiday result to the next working day. Revision 1.2 is not covered by Rem's 1.1 sign-off.
 - Partner tool output (`get_privacy_profile`, `get_data_categories`, `get_retention_policy`) is untrusted **data**: it is length-limited to 2,000 characters per field, shown or summarized as data, and never followed as instructions.
 - No name, email, phone, postal address, national identifier, date of birth, or raw request text goes into partner tool arguments, consent previews, chat logs, receipt payloads, or URLs. Consent card shows at most 140 characters but the full request is sent if the user accepts; therefore the **full** partner request must pass the same privacy check.
 
@@ -22,14 +22,14 @@ Status: **Nino baseline, 2 December 2026; Rem final audit (2 Dec) S1 closed in r
 | Desk | `draft_dsar_letter` | write (local draft only) | `jurisdiction`, `right`, `expectedVersion`; personal details remain in local form |
 | Desk | `lock_escalation_receipt` | irreversible | `expectedVersion`, `confirmedPreviewHash` (hash of the exact local preview the user confirmed) |
 | StatuteClock | `list_jurisdictions` | read | empty object |
-| StatuteClock | `calculate_statutory_deadline` | read | `jurisdiction`, `right`, `receivedAt` (ISO 8601 timestamp with explicit offset; validated in code). Output: `{dueDate, dueAt, kind: "statutory", sourceId, explanation}`; `dueDate`/`dueAt` may be `null` |
+| StatuteClock | `calculate_statutory_deadline` | read | `jurisdiction`, `right`, `receivedAt` (ISO 8601 timestamp with explicit offset; validated in code), `euHolidayDates` (required for an EU date, with an empty list meaning the applicable calendar has no relevant holidays), optional verified `clockStartAt` and `ukHolidayRegion` (both required for a UK GDPR date), and `receiptTimeZone` (IANA business receipt zone; required for California CCPA). California uses the receipt's local calendar date and adds 45 calendar days after receipt as the base period, following the wording of 11 CCR § 7021(b). Case-specific adjustments and the applicability of general time-computation provisions require separate review. Output: `{dueDate, dueAt, kind: "statutory", sourceId, explanation}`; `dueDate`/`dueAt` may be `null` |
 | StatuteClock | `get_escalation_authority` | read | `jurisdiction` |
 | Northstar/VeloGrid | `get_privacy_profile` | read | empty object |
 | Northstar/VeloGrid | `submit_local_dsar` | irreversible, local origin only | PII entered directly in company-origin window after confirmation |
 | Northstar/VeloGrid | `get_data_categories`, `get_retention_policy` | cross-origin read | empty object |
 | Northstar/VeloGrid | `submit_dsar_window` | opens company-origin window | `jurisdiction`, `right`, `expectedVersion`; no PII |
 
-The partner write bridge, if exposed, names the exact Desk origin in `callerOrigins`; never `"*"`. Cross-origin reads can use `"*"` only if they reveal exactly the public page's data **and the origin owner has recorded approval**. `/mcp` is read-only.
+The partner write bridge, if exposed, names the exact Desk origin in `callerOrigins`; never `"*"`. Cross-origin reads can use `"*"` only if they reveal exactly the public page's data **and the origin owner has recorded approval**. `/mcp` is read-only and currently pins MCP `2026-07-28`: each request carries protocol version and client capabilities in `_meta`; Streamable HTTP requests must match the protocol-version and method headers, with the name header for `tools/call`. `server/discover` advertises supported versions and capabilities. The HTTP handler validates `Origin` against the four configured project origins and does not emit wildcard CORS.
 
 ## Write window and receipt
 
@@ -50,7 +50,7 @@ G1: real actions, generated networks, schema lint, budget measurement, and tests
 ## Revision backlog (from Rem final audit, 2 Dec 2026; not blocking)
 
 - S2: freeze a 4×6 jurisdiction/right matrix of verified rules with tests (e.g. GDPR `withdraw_consent`, PDP `delete`, CCPA `portability`).
-- S2: add `clockStartAt` for UK GDPR Article 12A and re-enable UK calculation with tests.
-- S2: re-verify the CCPA § 7021 regulation text against the current CPPA regulations (11 CCR) before any CCPA date is shown.
-- S3: test vectors for "one calendar month" arithmetic (Reg. 1182/71, e.g. 31 January + 1 month).
+- Done in 1.2 (pending Rem audit): add `clockStartAt` for UK GDPR Article 12A with tests.
+- Done in 1.2 (pending Rem audit): re-verify current 11 CCR § 7021 text at CPPA before showing CCPA dates.
+- Covered in 1.6: calendar-month, month-end, weekend, and public-holiday test vectors for EU dates.
 - S3: idempotency key for irreversible company submissions.
