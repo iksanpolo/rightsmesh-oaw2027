@@ -41,7 +41,7 @@ form.addEventListener("submit", event => {
     return;
   }
   const line = document.createElement("strong");
-  line.textContent = result.data.dueDate ? `Base response date: ${result.data.dueDate}${result.data.dueAt ? ` · ${result.data.dueAt}` : ""}` : "No verified date available for this combination.";
+  line.textContent = result.data.dueDate ? `Estimated response date: ${result.data.dueDate}${result.data.dueAt ? ` · ${result.data.dueAt}` : ""}` : "No estimate available";
   const explanation = document.createElement("p");
   explanation.textContent = result.data.explanation;
   const source = document.createElement("p");

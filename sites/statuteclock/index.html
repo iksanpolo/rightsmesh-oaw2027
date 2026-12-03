@@ -30,36 +30,41 @@
           <option value="delete">Delete</option><option value="portability">Portability</option>
           <option value="withdraw_consent">Withdraw consent</option><option value="restrict_processing">Restrict processing</option>
         </select>
-        <label for="receivedAt">Request received at (ISO 8601 with offset)</label>
-        <input id="receivedAt" name="receivedAt" type="text" placeholder="2026-12-03T09:00:00+07:00" autocomplete="off" required>
+        <label for="receivedAt">Date and time the request was received</label>
+        <input id="receivedAt" name="receivedAt" type="text" placeholder="2026-12-03T09:00:00+07:00" aria-describedby="receiptHelp" autocomplete="off" required>
+        <small id="receiptHelp">Use the time zone offset that applied on that date. For example, enter 2026-12-03T09:00:00+07:00 for 9 a.m. in UTC+7.</small>
         <div data-jurisdiction="gdpr_eu" hidden>
-          <label for="euHolidayDates">Public holidays around the EU response date</label>
-          <input id="euHolidayDates" name="euHolidayDates" type="text" placeholder="2026-12-25, 2026-12-28" autocomplete="off">
-          <label><input id="euHolidaysConfirmed" name="euHolidaysConfirmed" type="checkbox"> I checked the applicable calendar. I left the list empty if no holidays apply.</label>
+          <label for="euHolidayDates">Public holidays for the country that applies to your request</label>
+          <input id="euHolidayDates" name="euHolidayDates" type="text" placeholder="2026-12-25, 2026-12-28" aria-describedby="euHolidaysHelp" autocomplete="off">
+          <small id="euHolidaysHelp">Check the official calendar around one month after receipt. Include consecutive holidays through the next working day. Enter dates as YYYY-MM-DD, separated by commas.</small>
+          <label class="checkbox-label"><input id="euHolidaysConfirmed" name="euHolidaysConfirmed" type="checkbox"> I checked the official calendar and entered every holiday that applies. An empty list means I checked and found none.</label>
         </div>
         <div data-jurisdiction="ccpa_ca" hidden>
-        <label for="receiptTimeZone">Business receipt time zone (required for California CCPA; IANA name)</label>
-        <input id="receiptTimeZone" name="receiptTimeZone" type="text" placeholder="America/Los_Angeles" autocomplete="off">
+          <label for="receiptTimeZone">Time zone where the business received your request</label>
+          <input id="receiptTimeZone" name="receiptTimeZone" type="text" placeholder="America/Los_Angeles" aria-describedby="californiaZoneHelp" autocomplete="off">
+          <small id="californiaZoneHelp">Required for a California estimate. Enter a time zone name such as America/Los_Angeles.</small>
         </div>
         <div data-jurisdiction="uk_gdpr" hidden>
-        <label for="clockStartAt">UK GDPR relevant clock start (optional; verified event only)</label>
-        <input id="clockStartAt" name="clockStartAt" type="text" placeholder="2026-11-25T10:00:00Z" autocomplete="off">
-        <label for="ukHolidayRegion">UK bank-holiday region</label>
-        <select id="ukHolidayRegion" name="ukHolidayRegion">
-          <option value="">Choose for UK GDPR</option>
-          <option value="england-and-wales">England and Wales</option>
-          <option value="scotland">Scotland</option>
-          <option value="northern-ireland">Northern Ireland</option>
-        </select>
+          <label for="clockStartAt">Date and time the UK response period started</label>
+          <input id="clockStartAt" name="clockStartAt" type="text" placeholder="2026-11-25T10:00:00Z" aria-describedby="ukClockHelp" autocomplete="off">
+          <small id="ukClockHelp">Required for a UK estimate. If the organisation requested proof of identity or a fee, use the latest confirmed time it received the request, proof or fee. Otherwise use the receipt time.</small>
+          <label for="ukHolidayRegion">Which UK region applies to your request?</label>
+          <select id="ukHolidayRegion" name="ukHolidayRegion" aria-describedby="ukHolidayHelp">
+            <option value="">Choose a region</option>
+            <option value="england-and-wales">England and Wales</option>
+            <option value="scotland">Scotland</option>
+            <option value="northern-ireland">Northern Ireland</option>
+          </select>
+          <small id="ukHolidayHelp">Bank holidays differ by region and can change the response date.</small>
         </div>
         <button type="submit" disabled>Calculate</button>
       </form>
-      <div id="result" class="result" aria-live="polite" role="status">Enter the receipt timestamp to calculate.</div>
+      <div id="result" class="result" aria-live="polite" role="status">Enter the receipt date and time, then select Calculate.</div>
     </section>
     <section aria-labelledby="limits-title">
       <h2 id="limits-title">How to read this result</h2>
       <p>EU dates depend on the public holidays you confirm. UK dates use the selected region's bank holidays for 2026–2029. Extensions, pauses, and other case-specific rules need separate review.</p>
-      <p>This is general information, not legal advice. Confirm the applicable law and circumstances with a qualified professional.</p>
+      <p>Results are estimates for general information. A case-specific rule may change your deadline. For legal advice, consult a qualified professional. To submit a request, contact the organisation or regulator directly.</p>
       <ul>
         <li><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">EU GDPR, Article 12(3)</a></li>
         <li><a href="https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-012022-data-subject-rights-right-access_en">EDPB guidance on EU response periods</a></li>
@@ -73,7 +78,7 @@
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading">Ask the StatuteClock assistant</h2>
       <p>Ask about the rules encoded here, supported rights, and how to interpret a calculated base date.</p>
-      <p class="assistant-note">Chat messages are sent to the model provider selected in settings. Calculator inputs stay in this browser; do not include personal information in chat.</p>
+      <p class="assistant-note">The calculator runs in this browser. The selected AI provider receives your chat messages. Keep names, contact details, and account numbers out of chat.</p>
       <p id="assistant-status" role="status">Connecting… If this message stays, you can still use the calculator above.</p>
       <div id="agent-app">
         <div data-ns-slot="header"></div>

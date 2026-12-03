@@ -160,14 +160,14 @@ export function calculateStatutoryDeadline(input = {}) {
     if (!due) return { ok: true, data: { dueDate: null, dueAt: null, kind: "statutory", sourceId, explanation: `The UK bank-holiday calendar covers ${FIRST_HOLIDAY_YEAR}–${LAST_HOLIDAY_YEAR}. No date was calculated outside that range.` } };
   }
   if (rule === "calendar_month") {
-    if (euHolidayDates === undefined) return { ok: true, data: { dueDate: null, dueAt: null, kind: "statutory", sourceId, explanation: "Confirm which public holidays apply around the end of the one-month period. The deadline moves to the next working day when the last day is a weekend or public holiday." } };
+    if (euHolidayDates === undefined) return { ok: true, data: { dueDate: null, dueAt: null, kind: "statutory", sourceId, explanation: "Check the official public holiday calendar for the country that applies to your request and provide the confirmed dates. A weekend or public holiday moves the deadline to the next working day." } };
     due = nextWorkingDay(due, new Set(euHolidayDates), 1, 9999);
   }
   if (!due || due.y < 1 || due.y > 9999) return { ok: false, reason: "deadline_outside_supported_year_range" };
   const special = jurisdiction === "ccpa_ca"
     ? ` The supplied business receipt time zone (${receiptTimeZone}) is used. The base calculation adds 45 calendar days after receipt (receipt date is day zero), following the wording of 11 CCR § 7021(b). Case-specific adjustments require separate review. A further 45 calendar days may be available only when necessary and with notice and explanation; this is not included in the base date.`
     : jurisdiction === "gdpr_eu"
-      ? " The date skips weekends and the public holidays you supplied. A further two months may be available where necessary, with notice within the first month."
+      ? (euHolidayDates.length ? " The estimate uses the public holidays you supplied." : " The estimate assumes you checked the official calendar and found no applicable public holidays.") + " It skips weekends. A further two months may be available where necessary, with notice within the first month."
       : jurisdiction === "uk_gdpr"
         ? " The start date uses UK local time. A weekend or bank holiday in the selected region moves the base date to the next working day. Pauses and extensions require separate assessment."
       : "";
