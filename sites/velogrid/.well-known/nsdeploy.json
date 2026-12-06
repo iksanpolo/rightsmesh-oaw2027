@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "velogrid_privacy",
+      "front_man": "velogrid_privacy_assistant",
+      "aliases": [
+        "velogrid_privacy",
+        "velogrid_privacy_assistant"
+      ],
+      "url": "velogrid_privacy"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

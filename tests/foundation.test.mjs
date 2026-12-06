@@ -12,6 +12,8 @@ test('four origin slots have explicit foundation pages', () => {
     const path = `sites/${origin}/index.html`;
     assert.ok(existsSync(new URL(path, root)), path);
     if (origin === 'statuteclock') assert.match(read(path), /Calculate a deadline/i);
+    else if (origin === 'northstar') assert.match(read(path), /Northstar Cloud Privacy Center/i);
+    else if (origin === 'velogrid') assert.match(read(path), /VeloGrid AdTech Privacy Center/i);
     else assert.match(read(path), /preview/i);
   }
 });

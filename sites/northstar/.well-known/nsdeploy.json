@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "northstar_privacy",
+      "front_man": "northstar_privacy_assistant",
+      "aliases": [
+        "northstar_privacy",
+        "northstar_privacy_assistant"
+      ],
+      "url": "northstar_privacy"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

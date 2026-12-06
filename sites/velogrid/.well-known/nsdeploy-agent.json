@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "velogrid_privacy",
+  "front_man": "velogrid_privacy_assistant",
+  "available": false,
+  "reason": "VeloGrid AdTech is hosted as a static Vercel origin using the browser nsdeploy bundle and exact-origin read bridge."
+}

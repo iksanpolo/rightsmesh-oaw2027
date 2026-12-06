@@ -1,0 +1,61 @@
+{
+  "brand": "VeloGrid AdTech Privacy Assistant",
+  "networks": [{
+    "name": "velogrid_privacy",
+    "front_man": "velogrid_privacy_assistant",
+    "hocon": "./velogrid_privacy.network.json",
+    "description": "Zero-PII privacy profile, third-party sharing disclosures, retention schedules, and local DSAR submission for VeloGrid AdTech.",
+    "tags": ["agentified-website", "privacy", "rightsmesh-peer"],
+    "sample_queries": [
+      "Which VeloGrid AdTech data categories are shared with third parties?",
+      "How long does VeloGrid AdTech retain ad impression logs?",
+      "Can you guarantee a 7-day deletion deadline if I paste my email here?"
+    ]
+  }],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "This company peer exposes read-only bridge actions to exact RightsMesh origins and calls no external partner networks." },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "velogrid_privacy",
+    "front_man": "velogrid_privacy_assistant",
+    "available": false,
+    "reason": "VeloGrid AdTech is hosted as a static Vercel origin using the browser nsdeploy bundle and exact-origin read bridge."
+  },
+  "theme": { "primary": "#5a1f3d" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [{
+      "network": "velogrid_privacy",
+      "front_man": "velogrid_privacy_assistant",
+      "aliases": ["velogrid_privacy", "velogrid_privacy_assistant"],
+      "url": "velogrid_privacy"
+    }],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": false,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_privacy_profile",
+      "get_data_categories",
+      "get_retention_policy",
+      "submit_dsar_window",
+      "submit_local_dsar"
+    ]
+  }
+}

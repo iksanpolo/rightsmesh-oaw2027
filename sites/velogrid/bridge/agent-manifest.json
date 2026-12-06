@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "velogrid_privacy"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

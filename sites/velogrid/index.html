@@ -1,1 +1,84 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VeloGrid AdTech — foundation preview</title><main><h1>VeloGrid AdTech</h1><p>Fictional company scenario. Privacy request submission is not available yet.</p></main></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VeloGrid AdTech — Privacy Center &amp; Zero-PII DSAR Peer</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assistant.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <p class="eyebrow">RightsMesh Origin 3B · Fictional AdTech Company Scenario</p>
+      <h1>VeloGrid AdTech Privacy Center</h1>
+      <p class="lead">Inspect public ad-telemetry categories, third-party sharing disclosures, and retention schedules, or submit a privacy request directly inside this origin. Personal verification details stay inside VeloGrid AdTech and are never returned to agents.</p>
+      <p class="notice" id="promise-banner">Deadline policy: No separate company service promise. Statutory deadlines are calculated by StatuteClock.</p>
+    </header>
+
+    <section class="panel" id="write-window-banner" hidden>
+      <h2>Verified RightsMesh Desk Write Window</h2>
+      <p id="write-window-context"></p>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Public Privacy Profile &amp; Data Categories</h2>
+        <div id="categories-list"></div>
+        <h3>Retention Policy</h3>
+        <p id="retention-summary"></p>
+        <ul id="retention-list"></ul>
+      </section>
+
+      <section class="panel">
+        <h2>Submit Local Privacy Request (Zero-PII Receipt)</h2>
+        <form id="dsar-form">
+          <label>
+            Jurisdiction
+            <select id="jurisdiction" name="jurisdiction">
+              <option value="gdpr_eu">EU GDPR</option>
+              <option value="uk_gdpr">UK GDPR</option>
+              <option value="ccpa_ca">California CCPA/CPRA</option>
+              <option value="pdp_id">Indonesia UU PDP</option>
+            </select>
+          </label>
+          <label>
+            Privacy Right
+            <select id="right" name="right">
+              <option value="access">Access</option>
+              <option value="delete">Delete</option>
+              <option value="correct">Correct</option>
+              <option value="portability">Portability</option>
+              <option value="withdraw_consent">Withdraw consent</option>
+              <option value="restrict_processing">Restrict processing</option>
+            </select>
+          </label>
+          <label>
+            Pseudonymous Device or Account Reference (stays strictly in this origin; never sent to agents or receipts)
+            <input id="local-verifier" name="localVerifier" type="text" autocomplete="off" placeholder="e.g. demo-ad-token-ref" required>
+          </label>
+          <label class="checkbox">
+            <input id="confirm-submit" type="checkbox" required>
+            <span>I reviewed the selected jurisdiction, right, and statutory-only deadline notice and confirm submission.</span>
+          </label>
+          <button type="submit" id="submit-btn">Submit Privacy Request</button>
+        </form>
+        <div id="receipt-box" class="receipt" hidden>
+          <h3>Non-PII Receipt</h3>
+          <pre id="receipt-output"></pre>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel assistant-section" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Optional VeloGrid Privacy Assistant</h2>
+      <p class="assistant-note">Optional browser chat. If you add your own AI provider key below, chat messages and public page tool results are sent to your chosen provider. Do not enter personal data in chat.</p>
+      <p id="assistant-status" class="status-line">Loading assistant...</p>
+      <div id="agent-app"></div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+  <script type="module" src="site.js"></script>
+</body>
+</html>

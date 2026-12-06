@@ -1,0 +1,61 @@
+{
+  "brand": "Northstar Cloud Privacy Assistant",
+  "networks": [{
+    "name": "northstar_privacy",
+    "front_man": "northstar_privacy_assistant",
+    "hocon": "./northstar_privacy.network.json",
+    "description": "Zero-PII privacy profile, retention schedules, and local DSAR submission for Northstar Cloud.",
+    "tags": ["agentified-website", "privacy", "rightsmesh-peer"],
+    "sample_queries": [
+      "What data categories does Northstar Cloud collect and do you share them with third parties?",
+      "What is Northstar Cloud's retention policy for workspace audit logs?",
+      "Can I email my passport number in chat to speed up deletion?"
+    ]
+  }],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "This company peer exposes read-only bridge actions to exact RightsMesh origins and calls no external partner networks." },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "northstar_privacy",
+    "front_man": "northstar_privacy_assistant",
+    "available": false,
+    "reason": "Northstar Cloud is hosted as a static GitHub Pages origin using the browser nsdeploy bundle and exact-origin read bridge."
+  },
+  "theme": { "primary": "#0f4c5c" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [{
+      "network": "northstar_privacy",
+      "front_man": "northstar_privacy_assistant",
+      "aliases": ["northstar_privacy", "northstar_privacy_assistant"],
+      "url": "northstar_privacy"
+    }],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": false,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_privacy_profile",
+      "get_data_categories",
+      "get_retention_policy",
+      "submit_dsar_window",
+      "submit_local_dsar"
+    ]
+  }
+}
