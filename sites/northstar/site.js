@@ -35,7 +35,7 @@ export class AssistantMount {
             ["Jurisdiction", preflight.data.jurisdiction],
             ["Right", preflight.data.right],
             ["Company Target", `${preflight.data.claimedDueDate} (${preflight.data.claimedDueDateLabel})`],
-            ["Privacy Guarantee", "Receipt contains only ticketId, dueDate, and sha256Receipt (zero PII)."]
+            ["Privacy Guarantee", "Receipt only: ticket ID, company target date (14 calendar days, not a statutory deadline), and a verification code. No personal data is included in the receipt."]
           ]
         };
       }
