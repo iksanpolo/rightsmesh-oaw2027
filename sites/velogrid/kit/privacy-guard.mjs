@@ -57,12 +57,12 @@ const SSN_RE = /\b\d{3}-\d{2}-\d{4}\b/;
 const NIK_RE = /\b\d{16}\b/;
 
 const ISO_DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const SHA256_HEX_ONLY_RE = /^[a-f0-9]{64}$/;
+const CRYPTO_HEX_ONLY_RE = /^[a-f0-9]{32,128}$/;
 
 export function detectPiiInString(text) {
   if (typeof text !== "string") return null;
   const trimmed = text.trim();
-  if (ISO_DATE_ONLY_RE.test(trimmed) || SHA256_HEX_ONLY_RE.test(trimmed)) return null;
+  if (ISO_DATE_ONLY_RE.test(trimmed) || CRYPTO_HEX_ONLY_RE.test(trimmed)) return null;
   if (EMAIL_RE.test(text)) return "email address";
   if (SSN_RE.test(text)) return "national identifier";
   if (NIK_RE.test(text)) return "16-digit identifier";

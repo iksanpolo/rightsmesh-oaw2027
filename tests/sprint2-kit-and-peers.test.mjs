@@ -21,6 +21,7 @@ import {
   COMPANY_TOOLS,
   createCompanyPrivacyPeer
 } from "../kits/privacy-agent/company-core.mjs";
+import { calculateStatutoryDeadline } from "../sites/statuteclock/statute-clock.mjs";
 
 import { NORTHSTAR_CONFIG, northstarPeer } from "../sites/northstar/northstar-peer.mjs";
 import { VELOGRID_CONFIG, velogridPeer } from "../sites/velogrid/velogrid-peer.mjs";
@@ -267,5 +268,36 @@ test("Sprint 2 network instructions and tool schemas stay well within CALL_BUDGE
     const frontInstructions = net.tools[0].instructions;
     assert.ok(frontInstructions.length < 5000, `${path} instructions >= 5000`);
     assert.ok(frontInstructions.length + serializedTools.length < 16000, `${path} budget >= 16000`);
+  }
+});
+
+test("Sprint 2 backlog: frozen 4x6 jurisdiction/right statutory matrix matches verified rules and explicit nulls", () => {
+  const expectedSupport = {
+    gdpr_eu: { access: true, correct: true, delete: true, portability: true, withdraw_consent: false, restrict_processing: true },
+    ccpa_ca: { access: true, correct: true, delete: true, portability: false, withdraw_consent: false, restrict_processing: false },
+    pdp_id: { access: true, correct: true, delete: false, portability: false, withdraw_consent: true, restrict_processing: true },
+    uk_gdpr: { access: true, correct: true, delete: true, portability: true, withdraw_consent: false, restrict_processing: true }
+  };
+
+  for (const [jurisdiction, rightsMap] of Object.entries(expectedSupport)) {
+    for (const [right, shouldHaveDate] of Object.entries(rightsMap)) {
+      const payload = {
+        jurisdiction,
+        right,
+        receivedAt: "2026-12-07T10:00:00Z",
+        ...(jurisdiction === "gdpr_eu" ? { euHolidayDates: [] } : {}),
+        ...(jurisdiction === "ccpa_ca" ? { receiptTimeZone: "America/Los_Angeles" } : {}),
+        ...(jurisdiction === "uk_gdpr" ? { clockStartAt: "2026-12-07T10:00:00Z", ukHolidayRegion: "england-and-wales" } : {})
+      };
+      const res = calculateStatutoryDeadline(payload);
+      assert.equal(res.ok, true, `${jurisdiction}/${right}`);
+      if (shouldHaveDate) {
+        assert.ok(res.data.dueDate !== null, `expected verified dueDate for ${jurisdiction}/${right}`);
+      } else {
+        assert.equal(res.data.dueDate, null, `expected explicit null dueDate for ${jurisdiction}/${right}`);
+        assert.equal(res.data.dueAt, null, `expected explicit null dueAt for ${jurisdiction}/${right}`);
+        assert.ok(typeof res.data.explanation === "string" && res.data.explanation.length > 0);
+      }
+    }
   }
 });
