@@ -269,6 +269,7 @@ test("Sprint 3 Desk: actions registry, metadata-only trace, strict CSP, and CALL
     registered.map(t => t.name).sort(),
     ["draft_dsar_letter", "get_desk_state", "lock_escalation_receipt", "set_jurisdiction_and_right"]
   );
+  assert.ok(registered.every(t => typeof t.execute === "function"));
 
   const recorded = [];
   const trace = {

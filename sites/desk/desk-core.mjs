@@ -500,7 +500,7 @@ export function registerDeskLocalActions(registry, instance = deskInstance) {
       effect: tool.effect,
       description: tool.description,
       inputSchema: tool.inputSchema,
-      handler: args => instance.callTool(tool.name, args || {})
+      execute: args => instance.callTool(tool.name, args || {})
     });
   }
 }
