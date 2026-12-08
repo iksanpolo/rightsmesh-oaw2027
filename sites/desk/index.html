@@ -1,1 +1,143 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RightsMesh Desk — foundation preview</title><main><h1>RightsMesh Desk</h1><p>Foundation preview. The privacy workbench and agent are under construction.</p><p>No personal data is collected by this page.</p></main></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RightsMesh Desk — Zero-Key Privacy Workbench &amp; Evidence Vault</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./assistant.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">RightsMesh Origin 1 · Zero-Key Privacy Workbench</p>
+      <h1>RightsMesh Desk</h1>
+      <p class="hero-banner">
+        RightsMesh Desk works in full without an AI provider key — no key needed. Your personal details stay in this browser, and nothing is sent from this page unless you choose to open your own email app. This page helps you prepare a privacy request. It is not legal advice.
+      </p>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <!-- Panel 1: Case Builder & Local DSAR Draft + mailto: -->
+    <section class="panel" aria-labelledby="panel1-heading">
+      <h2 id="panel1-heading">1. Case Builder &amp; Local Draft</h2>
+      <div class="field">
+        <label for="desk-jurisdiction">Privacy Law Area</label>
+        <select id="desk-jurisdiction">
+          <option value="gdpr_eu">EU GDPR</option>
+          <option value="uk_gdpr">UK GDPR</option>
+          <option value="ccpa_ca">California CCPA / CPRA</option>
+          <option value="pdp_id">Indonesia UU PDP</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="desk-right">Privacy Request Type</label>
+        <select id="desk-right">
+          <option value="access">Access to Personal Data</option>
+          <option value="correct">Correction / Rectification</option>
+          <option value="delete">Deletion / Erasure</option>
+          <option value="portability">Data Portability</option>
+          <option value="withdraw_consent">Withdraw Consent</option>
+          <option value="restrict_processing">Restrict Processing</option>
+        </select>
+      </div>
+
+      <div class="info-box" id="legal-basis-note">
+        Select a privacy law area and request type, then generate your local draft.
+      </div>
+
+      <h3>Your details for your draft (optional)</h3>
+      <p class="help-note">
+        This stays in this browser, only to fill in your letter or email draft. It is not sent to the assistant or the chat, and it is never added to a receipt.
+      </p>
+
+      <div class="field">
+        <label for="local-company-email">Company Privacy Email (optional, stays in this browser)</label>
+        <input id="local-company-email" type="email" placeholder="privacy@company.example" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="local-name">Your Full Name (optional, stays in this browser)</label>
+        <input id="local-name" type="text" placeholder="Your name for the letter" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="local-email">Your Contact Email (optional, stays in this browser)</label>
+        <input id="local-email" type="email" placeholder="you@example.com" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="local-account-ref">Account or Customer Reference (optional, stays in this browser)</label>
+        <input id="local-account-ref" type="text" placeholder="Account or order reference" autocomplete="off">
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-generate-draft" type="button">Generate Local Draft</button>
+        <a id="btn-open-email" class="btn secondary" href="#" aria-disabled="true">Open in Email App</a>
+      </div>
+      <p class="help-note">
+        Your draft is made in this browser. 'Open in Email App' only opens your own email app with the draft filled in — read it carefully, then send it yourself if it looks right.
+      </p>
+
+      <div class="field">
+        <label for="draft-preview">Local Letter Preview</label>
+        <textarea id="draft-preview" readonly placeholder="Generate a local draft to preview your letter here."></textarea>
+      </div>
+    </section>
+
+    <!-- Panel 2: Evidence Vault & Lock Escalation Receipt -->
+    <section class="panel" aria-labelledby="panel2-heading">
+      <h2 id="panel2-heading">2. Evidence Vault &amp; Lock Receipt</h2>
+      <p class="help-note">
+        A saved receipt has only three things: a ticket number, a company target date if the company gave one, and a verification code. It never contains your personal details.
+      </p>
+
+      <div class="info-box">
+        <strong>About the verification code:</strong> The code is a check on the record itself. If the record is changed later, the code will no longer match. It can show that a record has not been changed — it does not prove who you are, and it is not an ID.
+      </div>
+
+      <div class="info-box">
+        <strong>Company target date:</strong> the date the company says it aims to answer by. This is the company's own promise.<br>
+        <strong>Statutory deadline:</strong> the legal time limit, shown separately by StatuteClock. These two dates are not the same, and the company date does not replace the legal one.
+      </div>
+
+      <div id="unknown-outcome-banner" class="warn-box" hidden>
+        <strong>We are not sure this went through</strong><br>
+        We could not confirm whether the company received your request. Do not send it again yet — first check whether you already have a ticket for this request. Sending it again could create a duplicate.
+      </div>
+
+      <div id="vault-feedback" class="ok-box" hidden></div>
+
+      <div class="btn-row">
+        <button id="btn-lock-receipt" type="button" disabled>Lock Receipt</button>
+        <button id="btn-export-vault" type="button" class="secondary">Export Non-PII Vault JSON</button>
+      </div>
+
+      <h3>Saved Receipts (<span id="vault-count">0</span>)</h3>
+      <ul id="vault-list" class="vault-list">
+        <li class="help-note">No receipts saved yet. Generate a local draft and lock it, or import a company receipt.</li>
+      </ul>
+    </section>
+
+    <!-- Panel 3: Optional Desk Assistant -->
+    <section class="panel" aria-labelledby="panel3-heading">
+      <h2 id="panel3-heading">3. Optional Desk Assistant</h2>
+      <p class="help-note">
+        Optional chat — you do not need chat to use this page. If you add your own AI provider key, your chat messages and the public page results the chat looks up will be sent to the provider you choose. Do not enter personal data in chat: no names, email addresses, phone numbers, account numbers, or anything that could identify you or anyone else.
+      </p>
+      <p id="assistant-status" class="help-note">Loading optional assistant…</p>
+      <div id="agent-app"></div>
+    </section>
+  </main>
+
+  <dialog id="lock-confirm-dialog" class="confirm-dialog" aria-labelledby="lock-dialog-title">
+    <h3 id="lock-dialog-title">Lock this escalation receipt?</h3>
+    <p id="lock-dialog-summary"></p>
+    <div class="btn-row">
+      <button id="btn-confirm-lock" type="button">Lock Receipt</button>
+      <button id="btn-cancel-lock" type="button" class="secondary">Keep Editing</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./site.js"></script>
+</body>
+</html>

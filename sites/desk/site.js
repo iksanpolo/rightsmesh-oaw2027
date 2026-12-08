@@ -1,0 +1,78 @@
+import { DESK_TOOLS, deskInstance } from "./desk-core.mjs";
+
+const loggedTools = new Set(["render_cruse", ...DESK_TOOLS.map(tool => `website_${tool.name}`)]);
+
+export function keepTraceMetadata(trace) {
+  for (const method of ["start", "update", "end", "note"]) {
+    const record = trace[method].bind(trace);
+    trace[method] = (id, fields = {}) => {
+      const { parent, status, streamToken, tool, toolKind, mock, verifiedReal, httpStatus } = fields;
+      const metadata = {
+        parent, status, streamToken, mock, verifiedReal, httpStatus,
+        ...(fields.agent === "rightsmesh_desk_assistant" ? { agent: fields.agent } : {}),
+        ...(loggedTools.has(tool) ? { tool, toolKind } : {})
+      };
+      return record(id, Object.fromEntries(Object.entries(metadata).filter(([, value]) => value !== undefined)));
+    };
+  }
+}
+
+export class AssistantMount {
+  static GREETING = "Optional chat — you do not need chat to use this page. I can help you set up a privacy request, generate a zero-PII draft template, or prepare a receipt lock. Do not enter personal data in chat.";
+
+  static DIALOGS = {
+    lock_escalation_receipt: {
+      title: "Lock this escalation receipt?",
+      confirmLabel: "Lock Receipt",
+      cancelLabel: "Keep Editing",
+      reviewDetails(args) {
+        const preflight = deskInstance.preflightLockEscalationReceipt(args);
+        if (!preflight.ok) return { refusal: preflight.reason };
+        return {
+          summary: `Request: ${preflight.data.right} · Area: ${preflight.data.jurisdiction}. Locking saves this receipt in the vault. It cannot be undone, and it does not send a new request to the company. Check every detail before you continue.`,
+          details: [
+            ["Area", preflight.data.legalBasisLabel],
+            ["Request", preflight.data.right],
+            ["Company Target Date", "No company target date was given for this request."],
+            ["Statutory Deadline", "Shown separately by StatuteClock."],
+            ["Privacy Guarantee", "A saved receipt has only three things: a ticket number, a company target date if the company gave one, and a verification code. It never contains your personal details."]
+          ]
+        };
+      }
+    }
+  };
+
+  static async start() {
+    const status = document.querySelector("#assistant-status");
+    const siteBase = new URL("./", import.meta.url).href;
+    try {
+      const { boot } = await import("./runtime/index.js");
+      const booted = await boot("#agent-app", {
+        originUrl: siteBase,
+        sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href
+      });
+      keepTraceMetadata(booted.trace);
+      AssistantMount.engine = booted.engine;
+      const needsKey = !booted.engine.mockLLM
+        && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
+      if (status) {
+        status.textContent = needsKey
+          ? "Assistant is optional and needs your own AI provider key to chat. Every workbench tool on this page works without a key."
+          : "Assistant connected to RightsMesh Desk.";
+      }
+      if (!needsKey) {
+        const first = document.querySelector("#ns-msgs .ns-msg.bot");
+        if (first) first.textContent = AssistantMount.GREETING;
+      }
+      return booted.engine;
+    } catch (error) {
+      if (status) status.textContent = "The optional assistant could not load. You can still use every workbench tool directly.";
+      console.error("Assistant startup failed", error);
+      return null;
+    }
+  }
+}
+
+if (typeof document !== "undefined") {
+  AssistantMount.start();
+}

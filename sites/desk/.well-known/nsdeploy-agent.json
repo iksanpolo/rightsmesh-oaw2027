@@ -1,0 +1,6 @@
+{
+  "protocol": "nsdeploy-agent/v1",
+  "manifest": "/agent-manifest.json",
+  "network": "/rightsmesh_desk.network.json",
+  "front_man": "rightsmesh_desk_assistant"
+}

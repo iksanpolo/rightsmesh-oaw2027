@@ -1,0 +1,12 @@
+{
+  "protocol": "nsdeploy-discovery/v1",
+  "manifest": "/agent-manifest.json",
+  "agent_mcp": "/agent-mcp.json",
+  "networks": [
+    {
+      "name": "rightsmesh_desk",
+      "front_man": "rightsmesh_desk_assistant",
+      "network": "/rightsmesh_desk.network.json"
+    }
+  ]
+}

@@ -34,7 +34,7 @@
   ],
   "crossOriginWriteCallerOrigins": [],
   "slyDataAllowFields": [],
-  "contractRevision": "1.6",
+  "contractRevision": "1.7",
   "deadlineUnavailable": {
     "uk_gdpr": "requires verified clockStartAt and a UK holiday region with calendar coverage; otherwise dueDate null",
     "gdpr_eu": "requires euHolidayDates confirmed against the applicable calendar; [] means no public holidays apply"

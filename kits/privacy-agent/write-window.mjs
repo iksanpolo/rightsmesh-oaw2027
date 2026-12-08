@@ -93,7 +93,7 @@ export function createDeskWriteWindowController({
     if (event.origin !== entry.companyOrigin) {
       return { ignored: true };
     }
-    if (entry.windowRef !== null && event.source !== entry.windowRef) {
+    if (entry.windowRef === null || event.source !== entry.windowRef) {
       return { ignored: true };
     }
     if (now() >= entry.expiresAt) {
@@ -147,13 +147,16 @@ export function createDeskWriteWindowController({
 
 export function createCompanyWriteWindowResponder({
   configuredDeskOrigin,
-  submitHandler
+  submitHandler,
+  now = () => Date.now(),
+  nonceTtlMs = DEFAULT_NONCE_TTL_MS
 }) {
   if (!isExactHttpsOrigin(configuredDeskOrigin)) {
     throw new Error("configuredDeskOrigin must be an exact HTTPS origin.");
   }
 
   let activeContext = null;
+  const usedNonces = new Set();
 
   function acceptContext(event, expectedOpener) {
     if (!event || event.origin !== configuredDeskOrigin) {
@@ -169,24 +172,42 @@ export function createCompanyWriteWindowResponder({
     if (typeof data.nonce !== "string" || data.nonce.length < 16 || data.nonce.length > 128) {
       return { ok: false, reason: "Missing or invalid single-use nonce." };
     }
+    if (usedNonces.has(data.nonce)) {
+      return { ok: false, reason: "Rejected replayed single-use nonce." };
+    }
+    if (activeContext !== null && now() < activeContext.expiresAt) {
+      return { ok: false, reason: "An active write-window context is already pending. Complete or expire it before opening another." };
+    }
     if (!VALID_JURISDICTIONS.includes(data.jurisdiction) || !VALID_RIGHTS.includes(data.right)) {
       return { ok: false, reason: "Unsupported jurisdiction or privacy right." };
     }
     const piiCheck = assertNoPii(data, "writeWindowContext");
     if (!piiCheck.ok) return piiCheck;
 
+    const createdAt = now();
     activeContext = {
       nonce: data.nonce,
       jurisdiction: data.jurisdiction,
       right: data.right,
-      opener: expectedOpener
+      opener: expectedOpener,
+      createdAt,
+      expiresAt: createdAt + nonceTtlMs
     };
-    return { ok: true, data: { jurisdiction: data.jurisdiction, right: data.right } };
+    return { ok: true, data: { jurisdiction: data.jurisdiction, right: data.right, expiresAt: activeContext.expiresAt } };
   }
 
   async function confirmAndSend({ localPiiProvided, confirmed }) {
     if (!activeContext) {
       return { ok: false, reason: "No verified Desk write-window context is active." };
+    }
+    if (now() >= activeContext.expiresAt) {
+      usedNonces.add(activeContext.nonce);
+      activeContext = null;
+      return { ok: false, reason: "Write-window context expired. Re-open the window from Desk." };
+    }
+    if (usedNonces.has(activeContext.nonce)) {
+      activeContext = null;
+      return { ok: false, reason: "Write-window nonce was already consumed." };
     }
     if (confirmed !== true) {
       return { ok: false, reason: "Explicit visitor confirmation is required before submitting." };
@@ -195,9 +216,11 @@ export function createCompanyWriteWindowResponder({
       return { ok: false, reason: "Personal verification details must be entered directly inside this company window." };
     }
 
+    const ctx = activeContext;
     const result = await submitHandler({
-      jurisdiction: activeContext.jurisdiction,
-      right: activeContext.right
+      jurisdiction: ctx.jurisdiction,
+      right: ctx.right,
+      idempotencyKey: `ww-${ctx.nonce.slice(0, 32)}`
     });
     if (!result.ok) return result;
 
@@ -206,19 +229,20 @@ export function createCompanyWriteWindowResponder({
 
     const envelope = {
       type: "rm.receipt",
-      nonce: activeContext.nonce,
+      nonce: ctx.nonce,
       ticketId: receiptCheck.data.ticketId,
       dueDate: receiptCheck.data.dueDate,
       sha256Receipt: receiptCheck.data.sha256Receipt
     };
-    activeContext.opener.postMessage(envelope, configuredDeskOrigin);
+    usedNonces.add(ctx.nonce);
     activeContext = null;
+    ctx.opener.postMessage(envelope, configuredDeskOrigin);
     return { ok: true, data: receiptCheck.data };
   }
 
   return {
     acceptContext,
     confirmAndSend,
-    hasActiveContext: () => activeContext !== null
+    hasActiveContext: () => activeContext !== null && now() < activeContext.expiresAt
   };
 }

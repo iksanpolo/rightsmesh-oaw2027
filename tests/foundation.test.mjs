@@ -14,7 +14,7 @@ test('four origin slots have explicit foundation pages', () => {
     if (origin === 'statuteclock') assert.match(read(path), /Calculate a deadline/i);
     else if (origin === 'northstar') assert.match(read(path), /Northstar Cloud Privacy Center/i);
     else if (origin === 'velogrid') assert.match(read(path), /VeloGrid AdTech Privacy Center/i);
-    else assert.match(read(path), /preview/i);
+    else assert.match(read(path), /RightsMesh Desk/i);
   }
 });
 
@@ -34,9 +34,9 @@ test('legal source register distinguishes Indonesian deletion from 72-hour right
   assert.match(legal, /do \*\*not\*\* state a general 3×24 hour deletion deadline/);
 });
 
-test('contract 1.6 models EU, UK, and California clock inputs and current MCP without claiming Rem sign-off', () => {
+test('contract 1.7 models EU, UK, and California clock inputs and current MCP without claiming Rem sign-off', () => {
   const contract = read('contracts/action-contract-v1.md');
-  assert.equal(catalog.contractRevision, '1.6');
+  assert.equal(catalog.contractRevision, '1.7');
   assert.match(catalog.deadlineInputs.ccpa_ca, /IANA time zone/);
   assert.match(catalog.deadlineUnavailable.gdpr_eu, /euHolidayDates/);
   assert.match(catalog.deadlineUnavailable.uk_gdpr, /clockStartAt/);

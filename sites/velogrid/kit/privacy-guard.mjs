@@ -57,12 +57,13 @@ const SSN_RE = /\b\d{3}-\d{2}-\d{4}\b/;
 const NIK_RE = /\b\d{16}\b/;
 
 const ISO_DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/;
 const CRYPTO_HEX_ONLY_RE = /^[a-f0-9]{32,128}$/;
 
 export function detectPiiInString(text) {
   if (typeof text !== "string") return null;
   const trimmed = text.trim();
-  if (ISO_DATE_ONLY_RE.test(trimmed) || CRYPTO_HEX_ONLY_RE.test(trimmed)) return null;
+  if (ISO_DATE_ONLY_RE.test(trimmed) || ISO_TIMESTAMP_RE.test(trimmed) || CRYPTO_HEX_ONLY_RE.test(trimmed)) return null;
   if (EMAIL_RE.test(text)) return "email address";
   if (SSN_RE.test(text)) return "national identifier";
   if (NIK_RE.test(text)) return "16-digit identifier";
@@ -72,6 +73,16 @@ export function detectPiiInString(text) {
 
 export function assertNoPii(value, path = "payload") {
   if (value === null || value === undefined) return { ok: true };
+  if (typeof value === "number" && Number.isFinite(value)) {
+    const digits = String(Math.trunc(Math.abs(value)));
+    if (digits.length >= 9) {
+      const found = detectPiiInString(digits);
+      if (found) {
+        return { ok: false, reason: `Personal data (${found}) is not allowed in ${path}.` };
+      }
+    }
+    return { ok: true };
+  }
   if (typeof value === "string") {
     const found = detectPiiInString(value);
     if (found) {
@@ -105,6 +116,16 @@ export function clampPartnerField(text, maxChars = PARTNER_OUTPUT_MAX_CHARS) {
 }
 
 export function validateBoundedPartnerData(value, path = "data", maxChars = PARTNER_OUTPUT_MAX_CHARS) {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    const digits = String(Math.trunc(Math.abs(value)));
+    if (digits.length >= 9) {
+      const pii = detectPiiInString(digits);
+      if (pii) {
+        return { ok: false, reason: `${path} contains disallowed personal data (${pii}).` };
+      }
+    }
+    return { ok: true };
+  }
   if (typeof value === "string") {
     if (value.length > maxChars) {
       return { ok: false, reason: `${path} exceeds ${maxChars} characters.` };

@@ -1,0 +1,67 @@
+{
+  "brand": "RightsMesh Desk Privacy Assistant",
+  "networks": [{
+    "name": "rightsmesh_desk",
+    "front_man": "rightsmesh_desk_assistant",
+    "hocon": "./rightsmesh_desk.network.json",
+    "description": "Zero-PII privacy workbench for DSAR drafting, SHA-256 Evidence Vault locking, and cross-origin coordination.",
+    "tags": ["agentified-website", "privacy", "rightsmesh-desk"],
+    "sample_queries": [
+      "Prepare a zero-PII GDPR deletion request draft for me to personalize locally.",
+      "What is the current Desk version and how many receipts are in my Evidence Vault?",
+      "Lock my confirmed local draft preview into the SHA-256 Evidence Vault."
+    ]
+  }],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://statuteclock-peer.vercel.app",
+    "https://iksanpolo.github.io",
+    "https://velogrid-privacy.vercel.app"
+  ],
+  "peer_policy": {
+    "mode": "allowlist",
+    "deny_origins": [],
+    "note": "RightsMesh Desk only calls exact allowlisted RightsMesh HTTPS origins for read-only partner checks; full cross-origin mesh linking completes in Sprint 4."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "rightsmesh_desk",
+    "front_man": "rightsmesh_desk_assistant",
+    "available": false,
+    "reason": "RightsMesh Desk runs as a zero-key browser workbench with local website actions; StatuteClock provides the stateless read-only /mcp peer."
+  },
+  "theme": { "primary": "#1d3557" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [{
+      "network": "rightsmesh_desk",
+      "front_man": "rightsmesh_desk_assistant",
+      "aliases": ["rightsmesh_desk", "rightsmesh_desk_assistant"],
+      "url": "rightsmesh_desk"
+    }],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": false,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "get_desk_state",
+      "set_jurisdiction_and_right",
+      "draft_dsar_letter",
+      "lock_escalation_receipt"
+    ]
+  }
+}

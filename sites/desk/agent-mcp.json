@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "rightsmesh_desk",
+  "front_man": "rightsmesh_desk_assistant",
+  "available": false,
+  "reason": "RightsMesh Desk runs in the browser without a server-side MCP endpoint."
+}

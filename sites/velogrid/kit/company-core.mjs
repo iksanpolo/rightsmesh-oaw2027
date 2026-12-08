@@ -60,7 +60,8 @@ export const COMPANY_TOOLS = Object.freeze([
       properties: {
         jurisdiction: { type: "string", enum: [...VALID_JURISDICTIONS] },
         right: { type: "string", enum: [...VALID_RIGHTS] },
-        expectedVersion: { type: "integer", minimum: 1 }
+        expectedVersion: { type: "integer", minimum: 1 },
+        idempotencyKey: { type: "string", minLength: 8, maxLength: 128 }
       },
       required: ["jurisdiction", "right", "expectedVersion"],
       additionalProperties: false
@@ -79,7 +80,9 @@ export function createCompanyPrivacyPeer(config) {
   let version = 1;
   let ticketCounter = 0;
   let pendingWindow = null;
+  let submitInFlight = false;
   const submittedReceipts = [];
+  const receiptsByIdempotencyKey = new Map();
 
   const supportedJurisdictions = new Set(config.supportedJurisdictions || VALID_JURISDICTIONS);
   const supportedRights = new Set(config.supportedRights || VALID_RIGHTS);
@@ -165,8 +168,11 @@ export function createCompanyPrivacyPeer(config) {
     };
   }
 
-  function validateDsarSelection(args) {
-    const keyCheck = rejectExtraKeys(args, ["jurisdiction", "right", "expectedVersion"]);
+  function validateDsarSelection(args, { allowIdempotencyKey = false } = {}) {
+    const allowedKeys = allowIdempotencyKey
+      ? ["jurisdiction", "right", "expectedVersion", "idempotencyKey"]
+      : ["jurisdiction", "right", "expectedVersion"];
+    const keyCheck = rejectExtraKeys(args, allowedKeys);
     if (!keyCheck.ok) return keyCheck;
     const piiCheck = assertNoPii(args, "dsarArguments");
     if (!piiCheck.ok) return piiCheck;
@@ -175,6 +181,11 @@ export function createCompanyPrivacyPeer(config) {
     }
     if (!supportedRights.has(args.right)) {
       return { ok: false, reason: `Unsupported privacy right: ${args.right}` };
+    }
+    if (allowIdempotencyKey && args.idempotencyKey !== undefined) {
+      if (typeof args.idempotencyKey !== "string" || args.idempotencyKey.length < 8 || args.idempotencyKey.length > 128) {
+        return { ok: false, reason: "idempotencyKey must be a string between 8 and 128 characters." };
+      }
     }
     if (!Number.isInteger(args.expectedVersion) || args.expectedVersion !== version) {
       return {
@@ -210,7 +221,7 @@ export function createCompanyPrivacyPeer(config) {
   }
 
   function preflightLocalDsar(args = {}) {
-    const check = validateDsarSelection(args);
+    const check = validateDsarSelection(args, { allowIdempotencyKey: true });
     if (!check.ok) return check;
     const receivedAt = nowIso();
     const claimedDueDate = typeof config.servicePromiseDays === "number"
@@ -233,34 +244,79 @@ export function createCompanyPrivacyPeer(config) {
   }
 
   async function submitLocalDsar(args = {}) {
-    const check = validateDsarSelection(args);
-    if (!check.ok) return check;
-    const receivedAt = nowIso();
-    const dueDate = typeof config.servicePromiseDays === "number"
-      ? addDaysIsoDate(receivedAt, config.servicePromiseDays)
-      : null;
-    ticketCounter += 1;
-    const ticketId = `${config.ticketPrefix}-${String(ticketCounter).padStart(4, "0")}`;
-    const { agentReceipt, record } = await createReceiptRecord({
-      ticketId,
-      originId: config.originId,
-      jurisdiction: args.jurisdiction,
-      right: args.right,
-      receivedAt,
-      dueDate,
-      policyVersion: config.policyVersion
-    });
-    version += 1;
-    pendingWindow = null;
-    submittedReceipts.unshift({ ...agentReceipt, record });
-    return {
-      ok: true,
-      data: {
-        ticketId: agentReceipt.ticketId,
-        dueDate: agentReceipt.dueDate,
-        sha256Receipt: agentReceipt.sha256Receipt
+    if (args && typeof args.idempotencyKey === "string" && receiptsByIdempotencyKey.has(args.idempotencyKey)) {
+      const keyCheck = rejectExtraKeys(args, ["jurisdiction", "right", "expectedVersion", "idempotencyKey"]);
+      if (!keyCheck.ok) return keyCheck;
+      const piiCheck = assertNoPii(args, "dsarArguments");
+      if (!piiCheck.ok) return piiCheck;
+      const existing = receiptsByIdempotencyKey.get(args.idempotencyKey);
+      if (existing.jurisdiction !== args.jurisdiction || existing.right !== args.right) {
+        return {
+          ok: false,
+          reason: "Idempotency key was already used with a different jurisdiction or privacy right."
+        };
       }
-    };
+      return {
+        ok: true,
+        data: {
+          ticketId: existing.agentReceipt.ticketId,
+          dueDate: existing.agentReceipt.dueDate,
+          sha256Receipt: existing.agentReceipt.sha256Receipt
+        }
+      };
+    }
+    if (submitInFlight) {
+      return {
+        ok: false,
+        reason: "A local privacy request submission is already in progress. Wait for it to finish before retrying."
+      };
+    }
+    const check = validateDsarSelection(args, { allowIdempotencyKey: true });
+    if (!check.ok) return check;
+    submitInFlight = true;
+    const reservedVersion = version + 1;
+    const reservedCounter = ticketCounter + 1;
+    version = reservedVersion;
+    ticketCounter = reservedCounter;
+    try {
+      const receivedAt = nowIso();
+      const dueDate = typeof config.servicePromiseDays === "number"
+        ? addDaysIsoDate(receivedAt, config.servicePromiseDays)
+        : null;
+      const ticketId = `${config.ticketPrefix}-${String(reservedCounter).padStart(4, "0")}`;
+      const { agentReceipt, record } = await createReceiptRecord({
+        ticketId,
+        originId: config.originId,
+        jurisdiction: args.jurisdiction,
+        right: args.right,
+        receivedAt,
+        dueDate,
+        policyVersion: config.policyVersion
+      });
+      pendingWindow = null;
+      submittedReceipts.unshift({ ...agentReceipt, record });
+      if (typeof args.idempotencyKey === "string") {
+        receiptsByIdempotencyKey.set(args.idempotencyKey, {
+          jurisdiction: args.jurisdiction,
+          right: args.right,
+          agentReceipt
+        });
+      }
+      return {
+        ok: true,
+        data: {
+          ticketId: agentReceipt.ticketId,
+          dueDate: agentReceipt.dueDate,
+          sha256Receipt: agentReceipt.sha256Receipt
+        }
+      };
+    } catch (err) {
+      version = reservedVersion - 1;
+      ticketCounter = reservedCounter - 1;
+      throw err;
+    } finally {
+      submitInFlight = false;
+    }
   }
 
   async function callTool(name, args = {}) {
