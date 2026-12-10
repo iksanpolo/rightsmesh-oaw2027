@@ -1,4 +1,5 @@
 import { DESK_TOOLS, deskInstance } from "./desk-core.mjs";
+import { guardPeerCalls } from "./peer-consent.mjs";
 
 const loggedTools = new Set(["render_cruse", ...DESK_TOOLS.map(tool => `website_${tool.name}`)]);
 
@@ -18,7 +19,7 @@ export function keepTraceMetadata(trace) {
 }
 
 export class AssistantMount {
-  static GREETING = "Optional chat — you do not need chat to use this page. I can help you set up a privacy request, generate a zero-PII draft template, or prepare a receipt lock. Do not enter personal data in chat.";
+  static GREETING = "I can help with local drafts and receipts or, with your approval, look up public rules and company policies. Keep personal details in the local form.";
 
   static DIALOGS = {
     lock_escalation_receipt: {
@@ -52,6 +53,7 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href
       });
       keepTraceMetadata(booted.trace);
+      guardPeerCalls(booted.engine);
       AssistantMount.engine = booted.engine;
       const needsKey = !booted.engine.mockLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");

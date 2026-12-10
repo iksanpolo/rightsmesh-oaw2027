@@ -85,6 +85,9 @@ export function createDeskWriteWindowController({
     if (!data || typeof data !== "object" || data.type !== "rm.receipt") {
       return { ignored: true };
     }
+    if (Object.keys(data).some(key => !["type", "nonce", "ticketId", "dueDate", "sha256Receipt"].includes(key))) {
+      return { ignored: true };
+    }
     const nonce = data.nonce;
     if (typeof nonce !== "string" || !pending.has(nonce)) {
       return { ignored: true };
@@ -169,7 +172,10 @@ export function createCompanyWriteWindowResponder({
     if (!data || typeof data !== "object" || data.type !== "rm.context") {
       return { ok: false, reason: "Unsupported context message type." };
     }
-    if (typeof data.nonce !== "string" || data.nonce.length < 16 || data.nonce.length > 128) {
+    if (Object.keys(data).some(key => !["type", "nonce", "jurisdiction", "right", "expiresAt"].includes(key))) {
+      return { ok: false, reason: "Unsupported fields in write-window context." };
+    }
+    if (typeof data.nonce !== "string" || !/^[a-f0-9]{48}$/.test(data.nonce)) {
       return { ok: false, reason: "Missing or invalid single-use nonce." };
     }
     if (usedNonces.has(data.nonce)) {
@@ -181,17 +187,18 @@ export function createCompanyWriteWindowResponder({
     if (!VALID_JURISDICTIONS.includes(data.jurisdiction) || !VALID_RIGHTS.includes(data.right)) {
       return { ok: false, reason: "Unsupported jurisdiction or privacy right." };
     }
-    const piiCheck = assertNoPii(data, "writeWindowContext");
-    if (!piiCheck.ok) return piiCheck;
-
     const createdAt = now();
+    const expiresAt = data.expiresAt ?? createdAt + nonceTtlMs;
+    if (!Number.isSafeInteger(expiresAt) || expiresAt <= createdAt || expiresAt > createdAt + nonceTtlMs) {
+      return { ok: false, reason: "Write-window context expired or has an invalid expiry." };
+    }
     activeContext = {
       nonce: data.nonce,
       jurisdiction: data.jurisdiction,
       right: data.right,
       opener: expectedOpener,
       createdAt,
-      expiresAt: createdAt + nonceTtlMs
+      expiresAt
     };
     return { ok: true, data: { jurisdiction: data.jurisdiction, right: data.right, expiresAt: activeContext.expiresAt } };
   }
@@ -220,7 +227,7 @@ export function createCompanyWriteWindowResponder({
     const result = await submitHandler({
       jurisdiction: ctx.jurisdiction,
       right: ctx.right,
-      idempotencyKey: `ww-${ctx.nonce.slice(0, 32)}`
+      idempotencyKey: ctx.nonce
     });
     if (!result.ok) return result;
 
@@ -245,4 +252,76 @@ export function createCompanyWriteWindowResponder({
     confirmAndSend,
     hasActiveContext: () => activeContext !== null && now() < activeContext.expiresAt
   };
+}
+
+export function wireCompanyRequestForm({ window, document, peer, configuredDeskOrigin }) {
+  const form = document.querySelector("#dsar-form");
+  const jurisdiction = document.querySelector("#jurisdiction");
+  const right = document.querySelector("#right");
+  const verifier = document.querySelector("#local-verifier");
+  const confirmed = document.querySelector("#confirm-submit");
+  const submit = document.querySelector("#submit-btn");
+  const banner = document.querySelector("#write-window-banner");
+  const context = document.querySelector("#write-window-context");
+  const receipt = document.querySelector("#receipt-box");
+  const output = document.querySelector("#receipt-output");
+  const linked = new URL(window.location.href).searchParams.get("rightsmesh") === "desk";
+  const responder = createCompanyWriteWindowResponder({
+    configuredDeskOrigin,
+    submitHandler: args => peer.submitLocalDsar({ ...args, expectedVersion: peer.getState().version })
+  });
+  let complete = false;
+
+  if (linked) {
+    submit.disabled = true;
+    banner.hidden = false;
+    context.textContent = "Waiting for RightsMesh Desk to verify the request. If this stalls, reopen the company form from Desk.";
+    window.addEventListener("message", event => {
+      if (complete) return;
+      const accepted = responder.acceptContext(event, window.opener);
+      if (!accepted.ok) return;
+      jurisdiction.value = accepted.data.jurisdiction;
+      right.value = accepted.data.right;
+      jurisdiction.disabled = true;
+      right.disabled = true;
+      confirmed.checked = false;
+      submit.disabled = false;
+      context.textContent = "RightsMesh Desk verified the selection. Enter a demo identifier and confirm to return the receipt.";
+    });
+    window.opener?.postMessage({ type: "rm.ready" }, configuredDeskOrigin);
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (submit.disabled || complete) return;
+    submit.disabled = true;
+    let result;
+    try {
+      if (linked) {
+        result = await responder.confirmAndSend({
+          localPiiProvided: verifier.value.trim().length > 0,
+          confirmed: confirmed.checked
+        });
+      } else if (!verifier.value.trim() || !confirmed.checked) {
+        result = { ok: false, reason: "Enter a demo identifier and confirm the request." };
+      } else {
+        result = await peer.submitLocalDsar({
+          jurisdiction: jurisdiction.value, right: right.value, expectedVersion: peer.getState().version
+        });
+      }
+      if (result.ok) {
+        form.reset();
+        complete = linked;
+      }
+    } catch {
+      result = { ok: false, reason: "Submission outcome is unknown. Check for an existing receipt before retrying." };
+      complete = linked;
+    } finally {
+      submit.disabled = complete || (linked && !responder.hasActiveContext());
+    }
+    receipt.hidden = false;
+    output.textContent = JSON.stringify(result, null, 2);
+  });
+
+  return responder;
 }

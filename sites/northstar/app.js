@@ -1,15 +1,7 @@
 import { northstarPeer } from "./northstar-peer.mjs";
-import { createCompanyWriteWindowResponder } from "./kit/write-window.mjs";
+import { wireCompanyRequestForm } from "./kit/write-window.mjs";
 
 const CONFIGURED_DESK_ORIGIN = "https://rightsmesh-desk.vercel.app";
-
-const responder = createCompanyWriteWindowResponder({
-  configuredDeskOrigin: CONFIGURED_DESK_ORIGIN,
-  submitHandler: async ({ jurisdiction, right }) => {
-    const version = northstarPeer.getState().version;
-    return northstarPeer.submitLocalDsar({ jurisdiction, right, expectedVersion: version });
-  }
-});
 
 function renderPublicData() {
   const categoriesEl = document.querySelector("#categories-list");
@@ -44,64 +36,9 @@ function renderPublicData() {
   }
 }
 
-function wireWriteWindow() {
-  const banner = document.querySelector("#write-window-banner");
-  const ctxText = document.querySelector("#write-window-context");
-  const jurisdictionEl = document.querySelector("#jurisdiction");
-  const rightEl = document.querySelector("#right");
-
-  window.addEventListener("message", event => {
-    const accepted = responder.acceptContext(event, window.opener);
-    if (!accepted.ok) return;
-    if (jurisdictionEl) jurisdictionEl.value = accepted.data.jurisdiction;
-    if (rightEl) rightEl.value = accepted.data.right;
-    if (banner && ctxText) {
-      banner.hidden = false;
-      ctxText.textContent = `Context verified from ${CONFIGURED_DESK_ORIGIN}: ${accepted.data.jurisdiction} / ${accepted.data.right}. Enter local verification details below and confirm to return a 3-field non-PII receipt.`;
-    }
-  });
-}
-
-function wireForm() {
-  const form = document.querySelector("#dsar-form");
-  const receiptBox = document.querySelector("#receipt-box");
-  const receiptOut = document.querySelector("#receipt-output");
-  if (!form || !receiptBox || !receiptOut) return;
-
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    const jurisdiction = document.querySelector("#jurisdiction").value;
-    const right = document.querySelector("#right").value;
-    const localVerifier = document.querySelector("#local-verifier").value.trim();
-    const confirmed = document.querySelector("#confirm-submit").checked;
-
-    let result;
-    if (responder.hasActiveContext()) {
-      result = await responder.confirmAndSend({
-        localPiiProvided: localVerifier.length > 0,
-        confirmed
-      });
-    } else if (localVerifier.length === 0 || !confirmed) {
-      result = { ok: false, reason: "Enter a local verification identifier and check confirmation." };
-    } else {
-      const version = northstarPeer.getState().version;
-      result = await northstarPeer.submitLocalDsar({
-        jurisdiction,
-        right,
-        expectedVersion: version
-      });
-    }
-
-    receiptBox.hidden = false;
-    receiptOut.textContent = JSON.stringify(result, null, 2);
-  });
-}
-
 export const NorthstarPage = {
   peer: northstarPeer,
-  responder
+  responder: wireCompanyRequestForm({ window, document, peer: northstarPeer, configuredDeskOrigin: CONFIGURED_DESK_ORIGIN })
 };
 
 renderPublicData();
-wireWriteWindow();
-wireForm();

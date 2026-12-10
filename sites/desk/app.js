@@ -20,8 +20,61 @@ const lockDialog = document.querySelector("#lock-confirm-dialog");
 const lockSummaryEl = document.querySelector("#lock-dialog-summary");
 const confirmLockBtn = document.querySelector("#btn-confirm-lock");
 const cancelLockBtn = document.querySelector("#btn-cancel-lock");
+const companySelect = document.querySelector("#desk-company");
+const openCompanyBtn = document.querySelector("#btn-open-company");
+const companyStatus = document.querySelector("#company-status");
 
 let latestDraft = null;
+let companyRequest = null;
+let pendingLock = null;
+
+const companyPages = new Map([
+  ["northstar", "https://iksanpolo.github.io/rightsmesh-oaw2027/"],
+  ["velogrid", "https://velogrid-privacy.vercel.app/"]
+]);
+
+function finishCompanyRequest() {
+  clearInterval(companyRequest.timer);
+  companyRequest = null;
+  openCompanyBtn.disabled = false;
+}
+
+function openCompanyForm() {
+  if (companyRequest) return;
+  const companyPage = companyPages.get(companySelect.value);
+  if (!companyPage) return;
+  const url = new URL(companyPage);
+  url.searchParams.set("rightsmesh", "desk");
+  const started = deskInstance.writeWindowController.beginRequest({
+    companyOrigin: url.origin, jurisdiction: jurisdictionEl.value, right: rightEl.value
+  });
+  if (!started.ok) {
+    companyStatus.textContent = started.reason;
+    return;
+  }
+  const { nonce, companyOrigin, jurisdiction, right, expiresAt } = started.data;
+  const child = window.open(url.href, "_blank", "popup");
+  if (!child) {
+    deskInstance.writeWindowController.resolveClosedOrTimedOut(nonce);
+    companyStatus.textContent = "Your browser blocked the form window. Allow pop-ups and try again.";
+    return;
+  }
+  deskInstance.writeWindowController.attachWindowRef(nonce, child);
+  unknownBannerEl.hidden = true;
+  openCompanyBtn.disabled = true;
+  companyStatus.textContent = "Waiting for the company form to open.";
+  const timer = setInterval(() => {
+    if (Date.now() < expiresAt && !child.closed) return;
+    const outcome = deskInstance.writeWindowController.resolveClosedOrTimedOut(nonce);
+    finishCompanyRequest();
+    companyStatus.textContent = outcome.reason;
+    unknownBannerEl.hidden = false;
+  }, 250);
+  companyRequest = {
+    child, timer, companyOrigin,
+    context: { type: "rm.context", nonce, jurisdiction, right, expiresAt }
+  };
+}
 
 function showFeedback(message, isWarning = false) {
   if (!feedbackEl) return;
@@ -115,14 +168,16 @@ async function handleGenerateDraft() {
 function handleOpenLockDialog() {
   const state = deskInstance.getDeskState().data;
   if (!state.activeDraft) return;
-  const preflight = deskInstance.preflightLockEscalationReceipt({
+  const args = {
     expectedVersion: state.version,
     confirmedPreviewHash: state.activeDraft.previewHash
-  });
+  };
+  const preflight = deskInstance.preflightLockEscalationReceipt(args);
   if (!preflight.ok) {
     showFeedback(preflight.reason, true);
     return;
   }
+  pendingLock = args;
   lockSummaryEl.textContent =
     `Company: Local Desk · Request: ${preflight.data.right} · Area: ${preflight.data.legalBasisLabel} · Ticket: assigned on lock. Locking saves this receipt in the vault. It cannot be undone, and it does not send a new request to the company. Check every detail before you continue.`;
   if (typeof lockDialog.showModal === "function") {
@@ -133,12 +188,10 @@ function handleOpenLockDialog() {
 }
 
 async function handleConfirmLock() {
-  const state = deskInstance.getDeskState().data;
-  if (!state.activeDraft) return;
-  const res = await deskInstance.lockEscalationReceipt({
-    expectedVersion: state.version,
-    confirmedPreviewHash: state.activeDraft.previewHash
-  });
+  const args = pendingLock;
+  if (!args) return;
+  pendingLock = null;
+  const res = await deskInstance.lockEscalationReceipt(args);
   if (typeof lockDialog.close === "function") {
     lockDialog.close();
   } else {
@@ -173,21 +226,35 @@ emailLink?.addEventListener("click", event => {
 lockBtn?.addEventListener("click", handleOpenLockDialog);
 confirmLockBtn?.addEventListener("click", handleConfirmLock);
 cancelLockBtn?.addEventListener("click", () => {
+  pendingLock = null;
   if (typeof lockDialog.close === "function") lockDialog.close();
   else lockDialog.removeAttribute("open");
 });
+lockDialog?.addEventListener("cancel", () => { pendingLock = null; });
 exportBtn?.addEventListener("click", handleExportVault);
+openCompanyBtn?.addEventListener("click", openCompanyForm);
 
 window.addEventListener("message", event => {
+  const request = companyRequest;
+  if (!request || event.origin !== request.companyOrigin || event.source !== request.child) return;
+  if (event.data?.type === "rm.ready" && !request.contextSent && Date.now() < request.context.expiresAt) {
+    request.contextSent = true;
+    request.child.postMessage(request.context, request.companyOrigin);
+    companyStatus.textContent = "Review and confirm the demo request in the company window.";
+    return;
+  }
   const result = deskInstance.writeWindowController.handleMessage(event);
   if (!result.ignored && result.ok) {
+    finishCompanyRequest();
     const imported = deskInstance.importCompanyReceipt(result.data, {
       sourceLabel: "Verified Company Write Window"
     });
     if (imported.ok) {
       if (unknownBannerEl) unknownBannerEl.hidden = true;
       renderVault();
-      showFeedback(`Saved company receipt ${imported.data.ticketId} to the Evidence Vault.`);
+      companyStatus.textContent = `Saved company receipt ${imported.data.ticketId} to the Evidence Vault.`;
+    } else {
+      companyStatus.textContent = imported.reason;
     }
   }
 });

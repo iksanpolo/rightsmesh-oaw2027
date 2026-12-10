@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "rightsmesh_desk"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

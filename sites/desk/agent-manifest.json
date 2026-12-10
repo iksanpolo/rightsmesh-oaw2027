@@ -9,7 +9,7 @@
     "sample_queries": [
       "Prepare a zero-PII GDPR deletion request draft for me to personalize locally.",
       "What is the current Desk version and how many receipts are in my Evidence Vault?",
-      "Lock my confirmed local draft preview into the SHA-256 Evidence Vault."
+      "Compare the public retention policies of Northstar Cloud and VeloGrid AdTech."
     ]
   }],
   "llm_router": {
@@ -20,12 +20,13 @@
   "allowed_peers": [
     "https://statuteclock-peer.vercel.app",
     "https://iksanpolo.github.io",
-    "https://velogrid-privacy.vercel.app"
+    "https://velogrid-privacy.vercel.app",
+    "https://agent-atlas-phi.vercel.app"
   ],
   "peer_policy": {
-    "mode": "allowlist",
+    "mode": "closed",
     "deny_origins": [],
-    "note": "RightsMesh Desk only calls exact allowlisted RightsMesh HTTPS origins for read-only partner checks; full cross-origin mesh linking completes in Sprint 4."
+    "note": "Desk calls the listed partner networks only with visitor consent and predefined public lookup requests."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -57,6 +58,7 @@
   "actions": {
     "version": 1,
     "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "get_desk_state",
       "set_jurisdiction_and_right",

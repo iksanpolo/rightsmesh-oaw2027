@@ -1,27 +1,39 @@
 # RightsMesh
 
-Open Agentic Web Challenge 2027 project. This public monorepo holds four planned web origins and a reusable privacy agent kit.
+Open Agentic Web Challenge 2027 project. This public monorepo contains four web origins and a reusable privacy agent kit.
 
 ## Current stage
 
-Sprint 0 foundation passed its user review on 3 December 2026. Sprint 1 (StatuteClock, planned 5–9 December) was started early by user instruction on 3 December. Origin 2 now has a local deterministic deadline calculator, browser UI, generated read-only agent network, exact-origin read bridge, and a read-only MCP endpoint implementation. The [Vercel review preview](https://statuteclock-peer-git-review-statute-ee488a-iksanpolos-projects.vercel.app/) serves the current implementation. Contract revision 1.6 is pending Rem's independent audit; Rem's prior sign-off covers v1.1 only. California dates require an explicit business receipt time zone and use the +45 base-date interpretation of 11 CCR § 7021(b). UK dates require an applicable bank-holiday region and use the bundled 2026–2029 calendar. EU dates require the applicable public holidays to be confirmed, even if that holiday list is empty.
+Sprints 1–3 are on `main` at commit `0200a63`. Sprint 4 adds Desk's public partner lookups and policy comparisons. Its release candidate, browser acceptance checks and independent review are pending.
 
-| Origin | Folder | Intended host |
+| Origin | Folder | Public site |
 | --- | --- | --- |
-| RightsMesh Desk | `sites/desk/` | Vercel |
-| StatuteClock | `sites/statuteclock/` | Vercel |
-| Northstar Cloud | `sites/northstar/` | GitHub Pages |
-| VeloGrid AdTech | `sites/velogrid/` | Vercel |
+| RightsMesh Desk | `sites/desk/` | [RightsMesh Desk](https://rightsmesh-desk.vercel.app/) |
+| StatuteClock | `sites/statuteclock/` | [StatuteClock](https://statuteclock-peer.vercel.app/) |
+| Northstar Cloud | `sites/northstar/` | [Northstar Cloud](https://iksanpolo.github.io/rightsmesh-oaw2027/) |
+| VeloGrid AdTech | `sites/velogrid/` | [VeloGrid AdTech](https://velogrid-privacy.vercel.app/) |
 
-`kits/privacy-agent/` holds the planned reusable package. `contracts/action-contract-v1.md` defines the interface. `docs/legal-sources.md` records primary law sources and where a deadline must remain unspecified. The StatuteClock UI works without an AI key; chat is optional and sends visitor-entered messages to their selected model provider.
+`kits/privacy-agent/` holds the reusable package. `contracts/action-contract-v1.md` defines the interface. `docs/legal-sources.md` records the primary law sources and when a deadline must remain unspecified. Desk and StatuteClock work without an AI key. Chat uses the visitor's selected provider and sends chat messages to that provider.
 
-## Check the foundation
+## Desk partner lookups
 
-Requires Node.js 22 or later. Run `npm test` for structural and contract tests. This does not validate the future agent network or any live deployment. The `agentify-website` build and partner checks will be added as each origin gains real actions.
+The Sprint 4 Desk network will be published at `https://rightsmesh-desk.vercel.app/rightsmesh_desk`. It calls each partner after consent.
 
-## Hosting
+- The [StatuteClock network](https://statuteclock-peer.vercel.app/statute_clock) lists supported rules. Visitors enter case dates on the calculator page.
+- The [Northstar](https://iksanpolo.github.io/rightsmesh-oaw2027/northstar_privacy) and [VeloGrid](https://velogrid-privacy.vercel.app/velogrid_privacy) networks read public data categories and retention policies for a CRUSE comparison table in Desk chat.
+- The [Agent Atlas network](https://agent-atlas-phi.vercel.app/agent_atlas) can check the public Desk deployment through its own read-only MCP service.
 
-The review preview routes `/mcp` to the read-only Vercel function. Review checks cover discovery, allowed origins, browser use without a model key, a live read through the Northstar bridge, and a live Otari calculator call. Use synthetic dates for checks and keep personal data and API keys out of the repository.
+The consent card shows the entire predefined public request. Allowing a host for the page session skips subsequent cards for that host. The request check runs on every call. Partner networks run on the visitor's model and key and can cost more than the card estimate. Desk accepts up to 2,000 characters of reply text and discards partner forms and proposed actions.
+
+After consent, Desk gives the lookup 20 seconds for discovery and response. It can continue with the results already available. A lookup that has already started can still finish in the background.
+
+Without an AI key, **Open Company Form** starts a fictional request on Northstar or VeloGrid. Only the selected jurisdiction, right and short-lived verification context cross to the company window. Enter a made-up identifier and confirm there. Desk saves the ticket, company target date when available, and verification hash. StatuteClock provides the separate statutory estimate. Check for an existing ticket if the window closes or expires before the receipt arrives.
+
+## Verification
+
+Run `npm test` with Node.js 22 or later. Use the `agentify-website` skill's `build_network.mjs --check` for the four networks and `check_partner.mjs` with the public Desk origin for partner discovery. StatuteClock's public `/mcp` exposes read-only tools. Use synthetic cases for browser acceptance checks and keep personal data and API keys out of the repository.
+
+See the [Sprint 4 release checks and demo outline](docs/sprint4-rc1.md).
 
 ## License
 
