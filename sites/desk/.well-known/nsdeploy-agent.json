@@ -1,6 +1,7 @@
 {
-  "protocol": "nsdeploy-agent/v1",
-  "manifest": "/agent-manifest.json",
-  "network": "/rightsmesh_desk.network.json",
-  "front_man": "rightsmesh_desk_assistant"
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "rightsmesh_desk",
+  "front_man": "rightsmesh_desk_assistant",
+  "available": false,
+  "reason": "RightsMesh Desk runs as a zero-key browser workbench with local website actions; StatuteClock provides the stateless read-only /mcp peer."
 }

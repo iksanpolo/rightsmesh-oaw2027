@@ -13,7 +13,7 @@
       <p class="eyebrow">RightsMesh Origin 1 · Zero-Key Privacy Workbench</p>
       <h1>RightsMesh Desk</h1>
       <p class="hero-banner">
-        RightsMesh Desk works in full without an AI provider key — no key needed. Your personal details stay in this browser, and nothing is sent from this page unless you choose to open your own email app. This page helps you prepare a privacy request. It is not legal advice.
+        Prepare a privacy request without an AI key. Keep personal details in your local draft or enter a demo identifier in the company window. This workbench is for self-help and does not provide legal advice.
       </p>
     </div>
   </header>
@@ -81,6 +81,18 @@
         <label for="draft-preview">Local Letter Preview</label>
         <textarea id="draft-preview" readonly placeholder="Generate a local draft to preview your letter here."></textarea>
       </div>
+
+      <h3>Try a Company Request</h3>
+      <p class="help-note">Send the selected privacy law and request type to a fictional company form. Use a demo identifier. The company window returns a receipt after you confirm.</p>
+      <div class="field">
+        <label for="desk-company">Demo company</label>
+        <select id="desk-company">
+          <option value="northstar">Northstar Cloud</option>
+          <option value="velogrid">VeloGrid AdTech</option>
+        </select>
+      </div>
+      <button type="button" id="btn-open-company">Open Company Form</button>
+      <p class="help-note" role="status" id="company-status"></p>
     </section>
 
     <!-- Panel 2: Evidence Vault & Lock Escalation Receipt -->
@@ -122,6 +134,16 @@
       <h2 id="panel3-heading">3. Optional Desk Assistant</h2>
       <p class="help-note">
         Optional chat — you do not need chat to use this page. If you add your own AI provider key, your chat messages and the public page results the chat looks up will be sent to the provider you choose. Do not enter personal data in chat: no names, email addresses, phone numbers, account numbers, or anything that could identify you or anyone else.
+      </p>
+      <p class="help-note">
+        In AI model settings, use Connect with Otari to link your own key. Chat can ask partner sites for public information after you approve the lookup.
+      </p>
+      <p class="help-note">
+        Open
+        <a href="https://statuteclock-peer.vercel.app/">StatuteClock deadline calculator</a>,
+        <a href="https://iksanpolo.github.io/rightsmesh-oaw2027/">Northstar Cloud</a>,
+        <a href="https://velogrid-privacy.vercel.app/">VeloGrid AdTech</a>,
+        or <a href="https://agent-atlas-phi.vercel.app/">Agent Atlas</a> directly.
       </p>
       <p id="assistant-status" class="help-note">Loading optional assistant…</p>
       <div id="agent-app"></div>

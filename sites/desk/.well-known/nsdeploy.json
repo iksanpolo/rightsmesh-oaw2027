@@ -1,12 +1,18 @@
 {
-  "protocol": "nsdeploy-discovery/v1",
-  "manifest": "/agent-manifest.json",
-  "agent_mcp": "/agent-mcp.json",
-  "networks": [
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
     {
-      "name": "rightsmesh_desk",
+      "network": "rightsmesh_desk",
       "front_man": "rightsmesh_desk_assistant",
-      "network": "/rightsmesh_desk.network.json"
+      "aliases": [
+        "rightsmesh_desk",
+        "rightsmesh_desk_assistant"
+      ],
+      "url": "rightsmesh_desk"
     }
-  ]
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
 }
