@@ -130,7 +130,7 @@
     </section>
 
     <!-- Panel 3: Optional Desk Assistant -->
-    <section class="panel" aria-labelledby="panel3-heading">
+    <section class="panel assistant-section" aria-labelledby="panel3-heading">
       <h2 id="panel3-heading">3. Optional Desk Assistant</h2>
       <p class="help-note">
         Optional chat — you do not need chat to use this page. If you add your own AI provider key, your chat messages and the public page results the chat looks up will be sent to the provider you choose. Do not enter personal data in chat: no names, email addresses, phone numbers, account numbers, or anything that could identify you or anyone else.
@@ -146,7 +146,14 @@
         or <a href="https://agent-atlas-phi.vercel.app/">Agent Atlas</a> directly.
       </p>
       <p id="assistant-status" class="help-note">Loading optional assistant…</p>
-      <div id="agent-app"></div>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
     </section>
   </main>
 
