@@ -133,6 +133,29 @@
       <ul id="vault-list" class="vault-list">
         <li class="help-note">No receipts saved yet. Generate a local draft and lock it, or import a company receipt.</li>
       </ul>
+
+      <details class="draft-details" id="verify-receipt-panel">
+        <summary>Verify a Receipt (SHA-256 Tamper Check)</summary>
+        <p class="help-note">
+          Check any canonical Desk receipt JSON against its SHA-256 verification code right in this browser (no AI key required). Edit even one character to see tamper detection catch it.
+        </p>
+        <div class="btn-row">
+          <button id="btn-load-latest-receipt" type="button" class="secondary">Load Latest Local Receipt</button>
+          <button id="btn-tamper-demo" type="button" class="secondary">Tamper 1 Character (Demo)</button>
+        </div>
+        <div class="field">
+          <label for="verify-record-json">Canonical Receipt JSON</label>
+          <textarea id="verify-record-json" rows="5" placeholder='{"dueDate":null,"jurisdiction":"gdpr_eu",...}'></textarea>
+        </div>
+        <div class="field">
+          <label for="verify-expected-hash">Expected SHA-256 Verification Code</label>
+          <input id="verify-expected-hash" type="text" placeholder="64-character lowercase hex SHA-256 digest" autocomplete="off">
+        </div>
+        <div class="btn-row">
+          <button id="btn-verify-receipt" type="button">Verify SHA-256</button>
+        </div>
+        <div id="verify-result" class="ok-box" role="status" hidden></div>
+      </details>
     </section>
 
     <section class="panel retention-section" aria-labelledby="retention-heading">

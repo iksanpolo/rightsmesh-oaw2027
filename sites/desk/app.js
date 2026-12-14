@@ -1,4 +1,4 @@
-import { buildLocalMailtoDraft, deskInstance } from "./desk-core.mjs";
+import { buildLocalMailtoDraft, deskInstance, verifyReceiptJsonPayload } from "./desk-core.mjs";
 
 const jurisdictionEl = document.querySelector("#desk-jurisdiction");
 const rightEl = document.querySelector("#desk-right");
@@ -23,6 +23,12 @@ const cancelLockBtn = document.querySelector("#btn-cancel-lock");
 const companySelect = document.querySelector("#desk-company");
 const openCompanyBtn = document.querySelector("#btn-open-company");
 const companyStatus = document.querySelector("#company-status");
+const loadLatestReceiptBtn = document.querySelector("#btn-load-latest-receipt");
+const tamperDemoBtn = document.querySelector("#btn-tamper-demo");
+const verifyRecordJsonEl = document.querySelector("#verify-record-json");
+const verifyExpectedHashEl = document.querySelector("#verify-expected-hash");
+const verifyReceiptBtn = document.querySelector("#btn-verify-receipt");
+const verifyResultEl = document.querySelector("#verify-result");
 
 let latestDraft = null;
 let companyRequest = null;
@@ -251,8 +257,56 @@ cancelLockBtn?.addEventListener("click", () => {
   else lockDialog.removeAttribute("open");
 });
 lockDialog?.addEventListener("cancel", () => { pendingLock = null; });
+function showVerifyResult(message, isWarning = false) {
+  if (!verifyResultEl) return;
+  verifyResultEl.textContent = message;
+  verifyResultEl.className = isWarning ? "warn-box" : "ok-box";
+  verifyResultEl.hidden = false;
+}
+
+function handleLoadLatestReceipt() {
+  const res = deskInstance.getReceiptForVerification();
+  if (!res.ok) {
+    showVerifyResult(res.reason, true);
+    return;
+  }
+  if (verifyRecordJsonEl) verifyRecordJsonEl.value = JSON.stringify(res.data.canonicalRecord, null, 2);
+  if (verifyExpectedHashEl) verifyExpectedHashEl.value = res.data.sha256Receipt;
+  showVerifyResult(`Loaded ${res.data.ticketId}. Click "Verify SHA-256" to confirm integrity, or edit a character to test tamper detection.`);
+}
+
+async function handleVerifyReceipt() {
+  const res = await verifyReceiptJsonPayload(verifyRecordJsonEl?.value, verifyExpectedHashEl?.value);
+  if (!res.ok) {
+    showVerifyResult(res.reason, true);
+    return;
+  }
+  if (res.data.valid) {
+    showVerifyResult(`VALID — ${res.data.ticketId} matches SHA-256 (${res.data.actualHash.slice(0, 16)}…).`, false);
+  } else {
+    showVerifyResult(`TAMPERED / MISMATCH — Computed ${res.data.actualHash.slice(0, 16)}… does not match expected ${res.data.expectedHash.slice(0, 16)}….`, true);
+  }
+}
+
+async function handleTamperDemo() {
+  if (!verifyRecordJsonEl?.value.trim()) {
+    handleLoadLatestReceipt();
+    if (!verifyRecordJsonEl?.value.trim()) return;
+  }
+  const current = verifyRecordJsonEl.value;
+  if (current.includes('"RM-ESC-')) {
+    verifyRecordJsonEl.value = current.replace('"RM-ESC-', '"RM-MOD-');
+  } else if (current.length > 2) {
+    verifyRecordJsonEl.value = current.replace(/"right":\s*"([^"]+)"/, '"right": "tampered"');
+  }
+  await handleVerifyReceipt();
+}
+
 exportBtn?.addEventListener("click", handleExportVault);
 openCompanyBtn?.addEventListener("click", openCompanyForm);
+loadLatestReceiptBtn?.addEventListener("click", handleLoadLatestReceipt);
+verifyReceiptBtn?.addEventListener("click", handleVerifyReceipt);
+tamperDemoBtn?.addEventListener("click", handleTamperDemo);
 
 window.addEventListener("message", event => {
   const request = companyRequest;

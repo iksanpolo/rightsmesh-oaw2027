@@ -90,7 +90,7 @@ export function registerActions(registry) {
     description: "Read RightsMesh Desk's public workbench overview: supported privacy jurisdictions and rights, zero-key capabilities, limitations, partner links, and the six-row public retention comparison. Returns no visitor Vault or personal data.",
     effect: "read",
     availability: "bridge",
-    callerOrigins: PUBLIC_READ_CALLER_ORIGINS,
+    callerOrigins: ["*"],
     inputSchema: stateTool.inputSchema,
     execute: () => getPublicDeskOverview()
   });

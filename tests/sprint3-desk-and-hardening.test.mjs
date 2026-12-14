@@ -345,3 +345,27 @@ test("Desk public bridge exposes only read-only public overview with wildcard ca
   const bridgeCsp = Object.fromEntries(bridgeHeaders.map(h => [h.key, h.value]))["Content-Security-Policy"] || "";
   assert.match(bridgeCsp, /frame-ancestors https:/);
 });
+
+test("Desk independent SHA-256 receipt verifier confirms valid receipts and catches 1-character tampering", async () => {
+  const { verifyReceiptJsonPayload } = await import("../sites/desk/desk-core.mjs");
+  const desk = createRightsMeshDesk({ nowIso: () => "2026-12-14T08:00:00.000Z" });
+  const draft = await desk.draftDsarLetter({ jurisdiction: "gdpr_eu", right: "access", expectedVersion: 1 });
+  assert.equal(draft.ok, true);
+  const locked = await desk.lockEscalationReceipt({ expectedVersion: 2, confirmedPreviewHash: draft.data.previewHash });
+  assert.equal(locked.ok, true);
+
+  const loaded = desk.getReceiptForVerification(locked.data.ticketId);
+  assert.equal(loaded.ok, true);
+  const json = JSON.stringify(loaded.data.canonicalRecord);
+
+  const valid = await verifyReceiptJsonPayload(json, loaded.data.sha256Receipt);
+  assert.equal(valid.ok, true);
+  assert.equal(valid.data.valid, true);
+
+  const tampered = await verifyReceiptJsonPayload(json.replace("RM-ESC-0001", "RM-MOD-0001"), loaded.data.sha256Receipt);
+  assert.equal(tampered.ok, true);
+  assert.equal(tampered.data.valid, false);
+
+  const badHash = await verifyReceiptJsonPayload(json, "not-a-hash");
+  assert.equal(badHash.ok, false);
+});

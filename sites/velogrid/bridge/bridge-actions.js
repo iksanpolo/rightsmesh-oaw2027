@@ -1,4 +1,5 @@
 import { callVelogridTool, VELOGRID_TOOLS } from "../velogrid-peer.mjs";
+import { WriteWindow } from "./write-window.js";
 
 export const BRIDGE_CALLER_ORIGINS = Object.freeze([
   "https://rightsmesh-desk.vercel.app",
@@ -6,16 +7,38 @@ export const BRIDGE_CALLER_ORIGINS = Object.freeze([
   "https://iksanpolo.github.io"
 ]);
 
+const TOOLS_BY_NAME = Object.fromEntries(VELOGRID_TOOLS.map(tool => [tool.name, tool]));
+
 export function registerActions(registry) {
-  for (const tool of VELOGRID_TOOLS.filter(item => item.bridge && item.effect === "read")) {
-    registry.register({
-      name: tool.name,
-      description: tool.description,
-      effect: "read",
-      availability: "bridge",
-      callerOrigins: BRIDGE_CALLER_ORIGINS,
-      inputSchema: tool.inputSchema,
-      execute: args => callVelogridTool(tool.name, args)
-    });
-  }
+  registry.register({
+    name: "get_privacy_profile",
+    description: TOOLS_BY_NAME.get_privacy_profile.description,
+    effect: "read",
+    availability: "bridge",
+    callerOrigins: ["*"],
+    inputSchema: TOOLS_BY_NAME.get_privacy_profile.inputSchema,
+    execute: args => callVelogridTool("get_privacy_profile", args)
+  });
+
+  registry.register({
+    name: "get_data_categories",
+    description: TOOLS_BY_NAME.get_data_categories.description,
+    effect: "read",
+    availability: "bridge",
+    callerOrigins: ["*"],
+    inputSchema: TOOLS_BY_NAME.get_data_categories.inputSchema,
+    execute: args => callVelogridTool("get_data_categories", args)
+  });
+
+  registry.register({
+    name: "get_retention_policy",
+    description: TOOLS_BY_NAME.get_retention_policy.description,
+    effect: "read",
+    availability: "bridge",
+    callerOrigins: ["*"],
+    inputSchema: TOOLS_BY_NAME.get_retention_policy.inputSchema,
+    execute: args => callVelogridTool("get_retention_policy", args)
+  });
+
+  registry.register(WriteWindow.definition());
 }

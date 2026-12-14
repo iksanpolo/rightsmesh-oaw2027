@@ -212,7 +212,7 @@ test("write-window handshake verifies exact origin, source, single-use nonce, ex
   assert.equal(closed.outcome, "unknown_outcome");
 });
 
-test("Northstar and VeloGrid bridges expose only read actions with exact callerOrigins (no wildcard) and metadata-only traces", () => {
+test("Northstar and VeloGrid bridges expose public reads with wildcard callerOrigins, exact-origin write window, and metadata-only traces", () => {
   for (const [label, regLocal, regBridge, origins, keepTrace, agentName] of [
     ["northstar", registerNorthstarLocal, registerNorthstarBridge, NORTHSTAR_BRIDGE_ORIGINS, keepNorthstarTrace, "northstar_privacy_assistant"],
     ["velogrid", registerVelogridLocal, registerVelogridBridge, VELOGRID_BRIDGE_ORIGINS, keepVelogridTrace, "velogrid_privacy_assistant"]
@@ -229,10 +229,18 @@ test("Northstar and VeloGrid bridges expose only read actions with exact callerO
     );
     assert.deepEqual(
       bridge.map(t => t.name).sort(),
-      ["get_data_categories", "get_privacy_profile", "get_retention_policy"],
+      ["get_data_categories", "get_privacy_profile", "get_retention_policy", "submit_company_dsar"],
       label
     );
-    assert.ok(bridge.every(t => t.effect === "read" && t.availability === "bridge"), label);
+    const reads = bridge.filter(t => t.effect === "read");
+    const writes = bridge.filter(t => t.effect !== "read");
+    assert.equal(reads.length, 3, label);
+    assert.ok(reads.every(t => t.availability === "bridge" && t.callerOrigins.length === 1 && t.callerOrigins[0] === "*"), label);
+    assert.equal(writes.length, 1, label);
+    assert.equal(writes[0].name, "submit_company_dsar", label);
+    assert.equal(writes[0].effect, "irreversible", label);
+    assert.equal(writes[0].confirmsInWindow, true, label);
+    assert.deepEqual(writes[0].callerOrigins, ["https://rightsmesh-desk.vercel.app"], label);
     assert.ok(origins.every(o => o.startsWith("https://") && !o.includes("*")), label);
 
     const recorded = [];

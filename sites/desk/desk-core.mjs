@@ -4,6 +4,7 @@ import {
   VALID_RIGHTS
 } from "./kit/privacy-guard.mjs";
 import {
+  canonicalReceiptPayload,
   createReceiptRecord,
   sha256Hex,
   toAgentReceipt,
@@ -184,6 +185,43 @@ export function buildLocalMailtoDraft({
   return {
     filledBody,
     mailtoHref: `mailto:${encodeURIComponent(to)}?${params.toString().replaceAll("+", "%20")}`
+  };
+}
+
+/**
+ * Independent zero-key SHA-256 receipt verifier for Desk Evidence Vault UI.
+ * Re-computes the canonical SHA-256 hash and detects any 1-character tamper.
+ */
+export async function verifyReceiptJsonPayload(recordJsonText, expectedHash) {
+  const hash = String(expectedHash || "").trim().toLowerCase();
+  if (!/^[a-f0-9]{64}$/.test(hash)) {
+    return { ok: false, reason: "Expected SHA-256 verification code must be 64 lowercase hexadecimal characters." };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(String(recordJsonText || ""));
+  } catch {
+    return { ok: false, reason: "Canonical receipt JSON could not be parsed. Paste a valid JSON object." };
+  }
+  let canonical;
+  try {
+    canonical = canonicalReceiptPayload(parsed);
+  } catch (err) {
+    return { ok: false, reason: err.message };
+  }
+  const actualHash = await sha256Hex(canonical);
+  const valid = actualHash === hash;
+  return {
+    ok: true,
+    data: {
+      valid,
+      ticketId: parsed.ticketId,
+      actualHash,
+      expectedHash: hash,
+      reason: valid
+        ? "VALID: Canonical record matches the SHA-256 verification code."
+        : "TAMPERED / MISMATCH: Computed SHA-256 does not match the expected verification code."
+    }
   };
 }
 
@@ -447,6 +485,23 @@ export function createRightsMeshDesk(config = {}) {
     };
   }
 
+  function getReceiptForVerification(ticketId) {
+    const entry = ticketId
+      ? vaultEntries.find(e => e.ticketId === ticketId && e.record)
+      : vaultEntries.find(e => e.record);
+    if (!entry) {
+      return { ok: false, reason: "No locally verifiable Desk receipt is in the Evidence Vault yet. Lock a local draft first." };
+    }
+    return {
+      ok: true,
+      data: {
+        ticketId: entry.ticketId,
+        sha256Receipt: entry.sha256Receipt,
+        canonicalRecord: { ...entry.record }
+      }
+    };
+  }
+
   function exportNonPiiVaultBundle() {
     return {
       schema: "rightsmesh-evidence-vault/v1",
@@ -487,6 +542,7 @@ export function createRightsMeshDesk(config = {}) {
     lockEscalationReceipt,
     importCompanyReceipt,
     verifyVaultEntry,
+    getReceiptForVerification,
     exportNonPiiVaultBundle,
     writeWindowController,
     callTool

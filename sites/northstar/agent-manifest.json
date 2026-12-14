@@ -17,8 +17,10 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
-  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "This company peer exposes read-only bridge actions to exact RightsMesh origins and calls no external partner networks." },
+  "allowed_peers": [
+    "https://statuteclock-peer.vercel.app"
+  ],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "This company peer exposes public read-only bridge actions, an exact-origin write window for RightsMesh Desk, and calls StatuteClock only with visitor consent." },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
     "network": "northstar_privacy",
@@ -55,7 +57,8 @@
       "get_data_categories",
       "get_retention_policy",
       "submit_dsar_window",
-      "submit_local_dsar"
+      "submit_local_dsar",
+      "submit_company_dsar"
     ]
   }
 }
