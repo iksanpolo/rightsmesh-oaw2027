@@ -1,4 +1,6 @@
 {
   "version": 1,
-  "links": []
+  "networks": {
+    "northstar_privacy": {}
+  }
 }

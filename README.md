@@ -4,7 +4,7 @@ Open Agentic Web Challenge 2027 project. This public monorepo contains four web 
 
 ## Current stage
 
-Sprints 1–3 are on `main` at commit `0200a63`. Sprint 4 adds Desk's public partner lookups and policy comparisons. Its release candidate, browser acceptance checks and independent review are pending.
+Sprint 4 shipped Desk's public partner lookups and policy comparisons. The Sprint 5 candidate updates public discovery metadata and records community checks ahead of the `v1.0.0` release.
 
 | Origin | Folder | Public site |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Sprints 1–3 are on `main` at commit `0200a63`. Sprint 4 adds Desk's public par
 
 ## Desk partner lookups
 
-The Sprint 4 Desk network will be published at `https://rightsmesh-desk.vercel.app/rightsmesh_desk`. It calls each partner after consent.
+The [Desk network](https://rightsmesh-desk.vercel.app/rightsmesh_desk.network.json) calls each partner after consent.
 
 - The [StatuteClock network](https://statuteclock-peer.vercel.app/statute_clock) lists supported rules. Visitors enter case dates on the calculator page.
 - The [Northstar](https://iksanpolo.github.io/rightsmesh-oaw2027/northstar_privacy) and [VeloGrid](https://velogrid-privacy.vercel.app/velogrid_privacy) networks read public data categories and retention policies for a CRUSE comparison table in Desk chat.
@@ -34,6 +34,7 @@ Without an AI key, **Open Company Form** starts a fictional request on Northstar
 Run `npm test` with Node.js 22 or later. Use the `agentify-website` skill's `build_network.mjs --check` for the four networks and `check_partner.mjs` with the public Desk origin for partner discovery. StatuteClock's public `/mcp` exposes read-only tools. Use synthetic cases for browser acceptance checks and keep personal data and API keys out of the repository.
 
 See the [Sprint 4 release checks and demo outline](docs/sprint4-rc1.md).
+See the [Sprint 5 community validation and release checks](docs/sprint5-validation.md).
 
 ## License
 
