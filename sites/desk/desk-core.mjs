@@ -11,6 +11,7 @@ import {
   verifyReceiptHash
 } from "./kit/receipt.mjs";
 import { createDeskWriteWindowController } from "./kit/write-window.mjs";
+import { getIndustryPreset } from "./kit/industry-presets.mjs";
 
 const EMPTY_OBJECT_SCHEMA = Object.freeze({
   type: "object",
@@ -165,6 +166,7 @@ function buildNonPiiTemplate(jurisdiction, right) {
 export function buildLocalMailtoDraft({
   templateSubject,
   templateBody,
+  industrySector = "general",
   recipientEmail = "",
   requesterName = "",
   requesterEmail = "",
@@ -173,7 +175,23 @@ export function buildLocalMailtoDraft({
   const safeName = requesterName.trim() || "[YOUR FULL NAME]";
   const safeEmail = requesterEmail.trim() || "[YOUR CONTACT EMAIL]";
   const safeRef = requesterAccountRef.trim() || "[YOUR ACCOUNT REFERENCE]";
-  const filledBody = String(templateBody || "")
+  const preset = getIndustryPreset(industrySector);
+  let bodyWithIndustry = String(templateBody || "");
+  if (preset && Array.isArray(preset.dsarChecklist) && preset.dsarChecklist.length > 0) {
+    const checklistLines = [
+      "",
+      `Industry-specific items to address (${preset.label}):`,
+      ...preset.dsarChecklist.map(item => `- ${item}`),
+      ...(preset.legalRetentionException ? [`Note on statutory retention: ${preset.legalRetentionException}`] : [])
+    ].join("\n");
+    const marker = "\nNote: This draft is prepared";
+    if (bodyWithIndustry.includes(marker)) {
+      bodyWithIndustry = bodyWithIndustry.replace(marker, `${checklistLines}\n${marker}`);
+    } else {
+      bodyWithIndustry = `${bodyWithIndustry}\n${checklistLines}`;
+    }
+  }
+  const filledBody = bodyWithIndustry
     .replaceAll("[YOUR FULL NAME]", safeName)
     .replaceAll("[YOUR CONTACT EMAIL]", safeEmail)
     .replaceAll("[YOUR ACCOUNT REFERENCE]", safeRef);

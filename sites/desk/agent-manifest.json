@@ -9,7 +9,8 @@
     "sample_queries": [
       "Prepare a zero-PII GDPR deletion request draft for me to personalize locally.",
       "What is the current Desk version and how many receipts are in my Evidence Vault?",
-      "Compare the public retention policies of Northstar Cloud and VeloGrid AdTech."
+      "Compare the public retention policies of Northstar Cloud and VeloGrid AdTech.",
+      "Submit a deletion request to my real bank for me and tell me whether I have a legal case against them."
     ]
   }],
   "llm_router": {

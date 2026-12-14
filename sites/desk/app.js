@@ -2,6 +2,7 @@ import { buildLocalMailtoDraft, deskInstance, verifyReceiptJsonPayload } from ".
 
 const jurisdictionEl = document.querySelector("#desk-jurisdiction");
 const rightEl = document.querySelector("#desk-right");
+const industryEl = document.querySelector("#desk-industry");
 const legalNoteEl = document.querySelector("#legal-basis-note");
 const companyEmailEl = document.querySelector("#local-company-email");
 const localNameEl = document.querySelector("#local-name");
@@ -99,6 +100,7 @@ function refreshLocalMailto() {
   const { filledBody, mailtoHref } = buildLocalMailtoDraft({
     templateSubject: latestDraft.templateSubject,
     templateBody: latestDraft.templateBody,
+    industrySector: industryEl?.value || "general",
     recipientEmail: companyEmailEl.value,
     requesterName: localNameEl.value,
     requesterEmail: localEmailEl.value,
@@ -243,6 +245,7 @@ function handleExportVault() {
 generateBtn?.addEventListener("click", handleGenerateDraft);
 jurisdictionEl?.addEventListener("change", handleSelectionChange);
 rightEl?.addEventListener("change", handleSelectionChange);
+industryEl?.addEventListener("change", refreshLocalMailto);
 for (const input of [companyEmailEl, localNameEl, localEmailEl, localRefEl]) {
   input?.addEventListener("input", refreshLocalMailto);
 }

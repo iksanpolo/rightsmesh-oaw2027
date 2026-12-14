@@ -10,6 +10,16 @@ Reusable zero-dependency ES module kit that turns any static company website int
 | `receipt.mjs` | Deterministic canonical non-PII SHA-256 receipt builder and verifier (`{ticketId, dueDate, sha256Receipt}`). |
 | `privacy-guard.mjs` | Rejects PII fields/patterns in partner arguments and receipts, and enforces the 2,000-character partner output bound. |
 | `write-window.mjs` | Exact-origin `postMessage` handshake with single-use 5-minute nonce, `event.source` verification, and `unknown_outcome` handling. |
+| `industry-presets.mjs` | Five fictional cross-industry starter presets (`saas`, `adtech`, `ecommerce`, `fintech`, `healthcare`) with start-event retention schedules and legal-retention exception notes. |
+
+## Bootstrap a peer for any industry (1 command)
+
+```bash
+npm run init-peer -- --list
+npm run init-peer -- --industry fintech --out ./my-fintech-peer --name "My Fintech Demo"
+```
+
+This generates `peer-config.mjs`, literal public read-only `bridge/bridge-actions.js` (`callerOrigins: ["*"]`), `*.hocon` linked to StatuteClock with honest limitations, `agent-manifest.json`, `links.json` (v1), `vercel.json`, and copies the `kit/` modules.
 
 ## Quick start (< 5 minutes)
 

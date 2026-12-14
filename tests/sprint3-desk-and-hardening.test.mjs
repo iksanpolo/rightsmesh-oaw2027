@@ -369,3 +369,46 @@ test("Desk independent SHA-256 receipt verifier confirms valid receipts and catc
   const badHash = await verifyReceiptJsonPayload(json, "not-a-hash");
   assert.equal(badHash.ok, false);
 });
+
+test("Cross-industry Desk local draft adds sector checklists and legal-retention caveats without PII", async () => {
+  const { buildLocalMailtoDraft } = await import("../sites/desk/desk-core.mjs");
+  const { VALID_INDUSTRIES } = await import("../kits/privacy-agent/industry-presets.mjs");
+  assert.deepEqual(VALID_INDUSTRIES, ["saas", "adtech", "ecommerce", "fintech", "healthcare"]);
+
+  const fintechDraft = buildLocalMailtoDraft({
+    templateSubject: "Privacy Rights Request",
+    templateBody: "Body\nNote: This draft is prepared for self-help.",
+    industrySector: "fintech"
+  });
+  assert.match(fintechDraft.filledBody, /Fintech & Payments/);
+  assert.match(fintechDraft.filledBody, /anti-money-laundering/i);
+
+  const healthDraft = buildLocalMailtoDraft({
+    templateSubject: "Privacy Rights Request",
+    templateBody: "Body\nNote: This draft is prepared for self-help.",
+    industrySector: "healthcare"
+  });
+  assert.match(healthDraft.filledBody, /Healthcare & Telemedicine/);
+  assert.match(healthDraft.filledBody, /medical-record law/i);
+});
+
+test("init-company-peer CLI generates spec-compliant cross-industry starter peers", async () => {
+  const { mkdtempSync, rmSync, readFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { generateCompanyPeer } = await import("../scripts/init-company-peer.mjs");
+
+  const tempDir = mkdtempSync(join(tmpdir(), "rightsmesh-peer-"));
+  try {
+    const out = generateCompanyPeer({ industry: "fintech", outDir: tempDir, companyName: "Demo Pay Co" });
+    assert.equal(out.industry, "fintech");
+    const bridge = readFileSync(join(tempDir, "bridge/bridge-actions.js"), "utf8");
+    assert.match(bridge, /callerOrigins:\s*\["\*"\]/);
+    const manifest = JSON.parse(readFileSync(join(tempDir, "agent-manifest.json"), "utf8"));
+    assert.deepEqual(manifest.allowed_peers, ["https://statuteclock-peer.vercel.app"]);
+    const hocon = JSON.parse(readFileSync(join(tempDir, `${out.networkName}.hocon`), "utf8"));
+    assert.match(hocon.commondefs.replacement_strings.grounding_rules, /anti-money-laundering/i);
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+});
