@@ -71,3 +71,13 @@ Ask for an independent recheck of the final revision. Muse reviewed the UX
 criteria in text. Miku identified first-screen visibility and consent wording
 issues on the previous production revision. The revised candidate still needs
 canonical-host acceptance and final UX sign-off.
+
+### Audit hardening and G4 review (`25270cb`)
+
+- `sites/desk/peer-consent.mjs` now blocks personal data (`assertNoPii`) typed directly into `engine.runTurn` before it reaches the trace or model provider, directing visitors to the local form instead.
+- `sites/desk/peer-consent.mjs` now checks partner outputs with `assertNoPii` and bounds them to `PARTNER_OUTPUT_MAX_CHARS` before they reach Desk's model.
+- `sites/desk/runtime/actions.js` (synced across all four sites) now records `{ ok: false, reason }` tool results with `status: "refused"` instead of `"succeeded"`.
+- Local verification: `58/58` Node tests passed.
+- Preview verification: Desk, VeloGrid, and StatuteClock Vercel previews on `25270cb` each scored `100/100` (`verdict: conformant`, 20 pass, 0 warn, 0 fail) on Agent Atlas; Desk preview zero-key local draft and 6-row retention table verified in browser.
+- G4 (Muse / Lukas B.): **PASS** on UX microcopy and G4 readiness for `25270cb` (based on reported text/behavior).
+- G3 (Elma / Hermes): **BLOCKED** — re-audit dispatch on `HERMES_HOME=~/.hermes/profiles/elma-qa-tester` (`OpenBot -> Elma (RightsMesh)`) failed with `custom rejected your API key ... HTTP 401: Invalid API key`. Independent G3 recheck and canonical production acceptance after merging PR #2 remain open.
