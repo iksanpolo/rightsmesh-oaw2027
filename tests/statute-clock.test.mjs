@@ -301,14 +301,14 @@ test("MCP HTTP handler validates modern headers, exact origins and security head
   assert.equal(rejectedOrigin.headers["Cache-Control"], "no-store");
 });
 
-test("local and bridge action registries expose only read-only tools; bridge origin list is exact", () => {
+test("local and bridge action registries expose only read-only tools; public reads allow any caller while MCP origins stay exact", () => {
   const local = [], remote = [];
   registerLocalActions({ register: action => local.push(action) });
   registerBridgeActions({ register: action => remote.push(action) });
   assert.equal(local.length, 3);
   assert.equal(remote.length, 3);
   assert.ok([...local, ...remote].every(action => action.effect === "read"));
-  assert.ok(remote.every(action => action.availability === "bridge" && !action.callerOrigins.includes("*")));
+  assert.ok(remote.every(action => action.availability === "bridge" && action.callerOrigins.length === 1 && action.callerOrigins[0] === "*"));
   assert.deepEqual(BRIDGE_CALLER_ORIGINS, ["https://rightsmesh-desk.vercel.app", "https://iksanpolo.github.io", "https://velogrid-privacy.vercel.app"]);
   assert.deepEqual(MCP_ALLOWED_ORIGINS, ["https://statuteclock-peer.vercel.app", ...BRIDGE_CALLER_ORIGINS]);
 });

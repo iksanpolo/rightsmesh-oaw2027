@@ -317,3 +317,31 @@ test("Sprint 3 Desk: actions registry, metadata-only trace, strict CSP, and CALL
   assert.ok(frontInstructions.length < 5000);
   assert.ok(frontInstructions.length + serializedTools.length < 16000);
 });
+
+test("Desk public bridge exposes only read-only public overview with wildcard callerOrigins and zero PII", async () => {
+  const { registerActions: registerBridgeActions } = await import("../sites/desk/bridge/bridge-actions.js");
+  const { assertNoPii } = await import("../sites/desk/kit/privacy-guard.mjs");
+  const registered = [];
+  registerBridgeActions({ register: action => registered.push(action) });
+  assert.equal(registered.length, 1);
+  assert.equal(registered[0].name, "get_desk_state");
+  assert.equal(registered[0].effect, "read");
+  assert.equal(registered[0].availability, "bridge");
+  assert.deepEqual(registered[0].callerOrigins, ["*"]);
+
+  const res = registered[0].execute({});
+  assert.equal(res.ok, true);
+  assert.equal(res.data.mode, "public-bridge-readonly");
+  assert.equal(res.data.vaultCount, 0);
+  assert.equal(res.data.hasActiveDraft, false);
+  assert.equal(res.data.publicRetentionComparison.length, 6);
+  assert.ok(res.data.limitations.length >= 4);
+  assert.equal(assertNoPii(res, "deskBridge").ok, true);
+
+  const bridgeManifest = JSON.parse(read("sites/desk/bridge/agent-manifest.json"));
+  assert.equal(bridgeManifest.actions.module, "./bridge-actions.js");
+  const vercel = JSON.parse(read("sites/desk/vercel.json"));
+  const bridgeHeaders = vercel.headers.find(h => h.source === "/bridge/action-bridge.html")?.headers || [];
+  const bridgeCsp = Object.fromEntries(bridgeHeaders.map(h => [h.key, h.value]))["Content-Security-Policy"] || "";
+  assert.match(bridgeCsp, /frame-ancestors https:/);
+});
