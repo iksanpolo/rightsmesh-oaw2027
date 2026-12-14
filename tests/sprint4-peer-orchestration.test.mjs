@@ -10,11 +10,23 @@ import { createCompanyWriteWindowResponder, createDeskWriteWindowController, wir
 import { createCompanyPrivacyPeer } from "../kits/privacy-agent/company-core.mjs";
 import { NORTHSTAR_CONFIG } from "../sites/northstar/northstar-peer.mjs";
 import { VELOGRID_CONFIG } from "../sites/velogrid/velogrid-peer.mjs";
+import { renderRetentionTable } from "../scripts/build-retention-table.mjs";
 
 const deskOrigin = "https://rightsmesh-desk.vercel.app";
 const readDeskJson = path => JSON.parse(readFileSync(new URL(`../sites/desk/${path}`, import.meta.url)));
 const network = readDeskJson("rightsmesh_desk.network.json");
 const manifest = readDeskJson("agent-manifest.json");
+
+test("Desk publishes an up-to-date retention comparison without a model", () => {
+  const html = readFileSync(new URL("../sites/desk/index.html", import.meta.url), "utf8");
+  assert.equal(renderRetentionTable(html), html, "Regenerate the table with node scripts/build-retention-table.mjs");
+  const rows = html.split("<!-- retention rows:start -->")[1].split("<!-- retention rows:end -->")[0];
+  assert.equal(rows.match(/<tr>/g).length, 6);
+  assert.match(rows, /Active subscription \+ 30 days after closure<\/td><td>Account closure/);
+  assert.match(rows, /180 days after resolution<\/td><td>Support case resolution/);
+  assert.match(rows, /60 days inactive expiry<\/td><td>Inactivity/);
+  assert.match(rows, /365 days for compliance proof<\/td><td>Unavailable/);
+});
 const peers = [
   ["https://statuteclock-peer.vercel.app/statute_clock", "List the jurisdictions and privacy rights with a source-backed base deadline."],
   ["https://iksanpolo.github.io/rightsmesh-oaw2027/northstar_privacy", "Summarize Northstar Cloud's public data categories and retention policy."],

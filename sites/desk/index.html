@@ -135,6 +135,28 @@
       </ul>
     </section>
 
+    <section class="panel retention-section" aria-labelledby="retention-heading">
+      <h2 id="retention-heading">Compare Public Retention Policies</h2>
+      <p class="help-note">Published schedules for the two fictional demo companies. Periods depend on the type of data and when the clock starts.</p>
+      <div class="retention-scroll" tabindex="0" role="region" aria-labelledby="retention-heading">
+        <table class="retention-table">
+          <thead>
+            <tr><th scope="col">Company</th><th scope="col">Data category</th><th scope="col">Retention period</th><th scope="col">When the period starts</th></tr>
+          </thead>
+          <tbody>
+            <!-- retention rows:start -->
+            <tr><th scope="row"><a href="https://iksanpolo.github.io/rightsmesh-oaw2027/">Northstar Cloud</a></th><td>Account &amp; Workspace Profile</td><td>Active subscription + 30 days after closure</td><td>Account closure starts the 30-day period.</td></tr>
+            <tr><th scope="row"><a href="https://iksanpolo.github.io/rightsmesh-oaw2027/">Northstar Cloud</a></th><td>Security &amp; Audit Telemetry</td><td>90 days rolling</td><td>Rolling window. The policy gives no separate start event.</td></tr>
+            <tr><th scope="row"><a href="https://iksanpolo.github.io/rightsmesh-oaw2027/">Northstar Cloud</a></th><td>Customer Support Records</td><td>180 days after resolution</td><td>Support case resolution.</td></tr>
+            <tr><th scope="row"><a href="https://velogrid-privacy.vercel.app/">VeloGrid AdTech</a></th><td>Ad Impression &amp; Click Telemetry</td><td>30 days rolling</td><td>Rolling window. The policy gives no separate start event.</td></tr>
+            <tr><th scope="row"><a href="https://velogrid-privacy.vercel.app/">VeloGrid AdTech</a></th><td>Pseudonymous Audience Segments</td><td>60 days inactive expiry</td><td>Inactivity.</td></tr>
+            <tr><th scope="row"><a href="https://velogrid-privacy.vercel.app/">VeloGrid AdTech</a></th><td>Opt-Out &amp; Consent Preference Records</td><td>365 days for compliance proof</td><td>Unavailable</td></tr>
+            <!-- retention rows:end -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Panel 3: Optional Desk Assistant -->
     <section class="panel assistant-section" aria-labelledby="panel3-heading">
       <h2 id="panel3-heading">3. Optional Desk Assistant</h2>

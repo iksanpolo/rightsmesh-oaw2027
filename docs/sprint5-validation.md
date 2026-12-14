@@ -39,6 +39,13 @@ At a 375 px browser viewport, all four local pages loaded their advertised actio
 3. Confirm the Devpost team name before submitting the ecosystem PR. Record the independent QA and documentation sign-offs on the same revision before tagging `v1.0.0`.
 ## S5 follow-up candidate
 
+Desk shows a six-row public retention comparison without requiring an AI key.
+The HTML is generated from the two companies' policy definitions and the test
+suite checks that it is current. Each row links to the company source. Periods
+are listed in policy order, with unavailable start conditions marked explicitly.
+The whole table fits on desktop. On the 375 px mobile viewport, only the table
+region scrolls horizontally.
+
 Desk now asks the assistant to show the company, data category, duration and start
 event for each public retention schedule. The existing partner requests are unchanged.
 The assistant may compare durations only when both sources specify equivalent
@@ -54,7 +61,7 @@ an existing ticket before trying again.
 Browser checks used clean local Desk sessions at 375 px and 1280 px. Local draft
 generation worked without a key. Canceling a receipt lock left the Vault unchanged.
 Confirming on desktop produced one synthetic receipt with separate date labels.
-The four network build checks and all 54 automated tests passed, including a
+The four network build checks and all 55 automated tests passed, including a
 missing consent decision that now declines instead of falling back to approval.
 
 Elma reviewed the preceding public candidate `c0a3c55` and held G3. Open findings
