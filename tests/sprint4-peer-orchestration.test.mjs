@@ -10,11 +10,23 @@ import { createCompanyWriteWindowResponder, createDeskWriteWindowController, wir
 import { createCompanyPrivacyPeer } from "../kits/privacy-agent/company-core.mjs";
 import { NORTHSTAR_CONFIG } from "../sites/northstar/northstar-peer.mjs";
 import { VELOGRID_CONFIG } from "../sites/velogrid/velogrid-peer.mjs";
+import { renderRetentionTable } from "../scripts/build-retention-table.mjs";
 
 const deskOrigin = "https://rightsmesh-desk.vercel.app";
 const readDeskJson = path => JSON.parse(readFileSync(new URL(`../sites/desk/${path}`, import.meta.url)));
 const network = readDeskJson("rightsmesh_desk.network.json");
 const manifest = readDeskJson("agent-manifest.json");
+
+test("Desk publishes an up-to-date retention comparison without a model", () => {
+  const html = readFileSync(new URL("../sites/desk/index.html", import.meta.url), "utf8");
+  assert.equal(renderRetentionTable(html), html, "Regenerate the table with node scripts/build-retention-table.mjs");
+  const rows = html.split("<!-- retention rows:start -->")[1].split("<!-- retention rows:end -->")[0];
+  assert.equal(rows.match(/<tr>/g).length, 6);
+  assert.match(rows, /Active subscription \+ 30 days after closure<\/td><td>Account closure/);
+  assert.match(rows, /180 days after resolution<\/td><td>Support case resolution/);
+  assert.match(rows, /60 days inactive expiry<\/td><td>Inactivity/);
+  assert.match(rows, /365 days for compliance proof<\/td><td>Unavailable/);
+});
 const peers = [
   ["https://statuteclock-peer.vercel.app/statute_clock", "List the jurisdictions and privacy rights with a source-backed base deadline."],
   ["https://iksanpolo.github.io/rightsmesh-oaw2027/northstar_privacy", "Summarize Northstar Cloud's public data categories and retention policy."],
@@ -156,7 +168,7 @@ for (const [url, request] of peers) {
 test("Declined, unavailable consent and an unlisted destination never resolve a peer", async () => {
   const [url, request] = peers[0];
   const failResolve = () => assert.fail("Partner must not be contacted");
-  for (const onConsent of [undefined, () => "decline"]) {
+  for (const onConsent of [undefined, () => undefined, () => "decline"]) {
     const ctx = deskContext(onConsent, failResolve);
     assert.match(await dispatchToolCall(ctx, { kind: "remote", url }, { request }, null, []), /^The user declined/);
   }
@@ -211,4 +223,55 @@ test("Desk produces a CRUSE table when the visitor allows one partner and declin
   assert.deepEqual(accepted, [peers[1][0]]);
   assert.equal(result.presentation.components[0].kind, "table");
   assert.deepEqual(result.presentation.components[0].rows[1], ["VeloGrid AdTech", "Unavailable"]);
+});
+
+test("Desk blocks personal data typed directly into chat and blocks PII in peer output", async () => {
+  let calledTurn = 0;
+  const engine = {
+    async runTurn() {
+      calledTurn += 1;
+      return { text: "ok" };
+    },
+    async requestConsent() { return "allow"; },
+    async resolveRemote() {
+      return { invoke: async () => ({ text: "Contact alice@example.com for deletion." }) };
+    }
+  };
+  guardPeerCalls(engine);
+
+  const blockedChat = await engine.runTurn("My email is alice@example.com, please delete my account.");
+  assert.equal(blockedChat.refused, true);
+  assert.match(blockedChat.text, /Personal data/);
+  assert.equal(calledTurn, 0);
+
+  const allowedChat = await engine.runTurn("Compare Northstar and VeloGrid retention.");
+  assert.equal(allowedChat.text, "ok");
+  assert.equal(calledTurn, 1);
+
+  const remote = await engine.resolveRemote(peers[1][0]);
+  await assert.rejects(() => remote.invoke("test"), /personal data/i);
+});
+
+test("Desk action registry reports tool refusals as refused rather than succeeded", async () => {
+  const { ActionRegistry } = await import("../sites/desk/runtime/actions.js");
+  const { createRightsMeshDesk, DESK_TOOLS } = await import("../sites/desk/desk-core.mjs");
+  const desk = createRightsMeshDesk();
+  const registry = new ActionRegistry();
+  const tool = DESK_TOOLS.find(item => item.name === "set_jurisdiction_and_right");
+  assert.ok(tool);
+  registry.register({ base: deskOrigin, network: "rightsmesh_desk" }, {
+    ...tool,
+    execute: args => desk.callTool(tool.name, args || {})
+  });
+
+  const entry = [...registry.entries.values()][0];
+  const plan = registry.prepare({
+    kind: "action",
+    action: entry.ref,
+    arguments: { jurisdiction: "gdpr_eu", right: "access", expectedVersion: 99 }
+  });
+  const receipts = await registry.execute(plan, async () => true, "inv-refusal-1");
+  assert.equal(receipts.length, 1);
+  assert.equal(receipts[0].status, "refused");
+  assert.match(receipts[0].error, /Version conflict/);
 });

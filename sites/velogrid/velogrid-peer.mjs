@@ -29,21 +29,24 @@ export const VELOGRID_CONFIG = Object.freeze({
       sharedWithThirdParties: false
     }
   ],
-  retentionSummary: "VeloGrid AdTech expires raw ad impression logs after 30 days, refreshes audience segment links after 60 days, and keeps consent/opt-out enforcement proofs for 365 days.",
+  retentionSummary: "VeloGrid AdTech expires raw ad impression logs on a rolling 30-day basis, expires audience segment links after 60 days of inactivity, and keeps consent and opt-out enforcement proofs for 365 days.",
   retentionSchedules: [
     {
       categoryId: "ad_impression_events",
       retentionPeriod: "30 days rolling",
+      startsWhen: "Rolling window. The policy gives no separate start event.",
       deletionMethod: "Automated streaming bucket expiration"
     },
     {
       categoryId: "audience_segments",
       retentionPeriod: "60 days inactive expiry",
+      startsWhen: "Inactivity.",
       deletionMethod: "Immediate suppression key tombstone and segment unlink"
     },
     {
       categoryId: "consent_signals",
       retentionPeriod: "365 days for compliance proof",
+      startsWhen: null,
       deletionMethod: "Scheduled expiry after legal retention window"
     }
   ]

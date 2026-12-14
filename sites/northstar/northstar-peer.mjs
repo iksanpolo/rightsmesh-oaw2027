@@ -34,16 +34,19 @@ export const NORTHSTAR_CONFIG = Object.freeze({
     {
       categoryId: "account_identity",
       retentionPeriod: "Active subscription + 30 days after closure",
+      startsWhen: "Account closure starts the 30-day period.",
       deletionMethod: "Cryptographic erasure of tenant encryption keys and primary record purge"
     },
     {
       categoryId: "workspace_audit_logs",
       retentionPeriod: "90 days rolling",
+      startsWhen: "Rolling window. The policy gives no separate start event.",
       deletionMethod: "Automated TTL partition drop"
     },
     {
       categoryId: "support_tickets",
       retentionPeriod: "180 days after resolution",
+      startsWhen: "Support case resolution.",
       deletionMethod: "Scheduled database hard-delete and attachment scrub"
     }
   ]

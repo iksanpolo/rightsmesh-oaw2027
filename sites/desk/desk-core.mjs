@@ -287,6 +287,8 @@ export function createRightsMeshDesk(config = {}) {
       vaultCount: vaultEntries.length
     });
     const previewHash = await sha256Hex(previewCanonical);
+    const current = validateSelectionAndVersion(args);
+    if (!current.ok) return current;
     jurisdiction = args.jurisdiction;
     right = args.right;
     version += 1;
