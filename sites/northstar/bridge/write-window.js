@@ -12,7 +12,7 @@ export class WriteWindow {
 
   static FIELDS = [
     {
-      name: "demoIdentifier",
+      fieldKey: "demoIdentifier",
       label: "Demo account identifier (fictional only, stays in this window)",
       type: "text",
       autocomplete: "off",
@@ -85,7 +85,7 @@ export class WriteWindow {
       WriteWindow.form(state, box)
     );
     document.body.append(WriteWindow.header(), box);
-    state.form.elements[WriteWindow.FIELDS[0].name].focus();
+    state.form.elements[WriteWindow.FIELDS[0].fieldKey].focus();
   }
 
   static addStyles() {
@@ -148,21 +148,21 @@ export class WriteWindow {
   }
 
   static field(state, field) {
-    const id = `write-${field.name}`;
+    const id = `write-${field.fieldKey}`;
     const wrap = WriteWindow.element("div", "", "field");
     const label = WriteWindow.element("label", field.label);
     label.htmlFor = id;
     const input = document.createElement("input");
     input.id = id;
-    input.name = field.name;
+    input.name = field.fieldKey;
     input.type = field.type;
     input.autocomplete = field.autocomplete;
     input.maxLength = field.maxLength;
     input.placeholder = "e.g. demo-workspace-01";
     input.required = true;
-    state.messages[field.name] = WriteWindow.message(field.name);
-    input.setAttribute("aria-describedby", state.messages[field.name].id);
-    wrap.append(label, input, state.messages[field.name]);
+    state.messages[field.fieldKey] = WriteWindow.message(field.fieldKey);
+    input.setAttribute("aria-describedby", state.messages[field.fieldKey].id);
+    wrap.append(label, input, state.messages[field.fieldKey]);
     return wrap;
   }
 
