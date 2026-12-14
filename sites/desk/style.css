@@ -95,6 +95,15 @@ main.workbench {
   font-size: 0.95rem;
 }
 
+.draft-details {
+  margin: 1rem 0;
+}
+
+.draft-details > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
 .field {
   margin-bottom: 0.8rem;
 }

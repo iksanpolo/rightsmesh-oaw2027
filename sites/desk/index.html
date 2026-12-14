@@ -47,30 +47,36 @@
         Select a privacy law area and request type, then generate your local draft.
       </div>
 
-      <h3>Your details for your draft (optional)</h3>
-      <p class="help-note">
-        This stays in this browser, only to fill in your letter or email draft. It is not sent to the assistant or the chat, and it is never added to a receipt.
-      </p>
-
-      <div class="field">
-        <label for="local-company-email">Company Privacy Email (optional, stays in this browser)</label>
-        <input id="local-company-email" type="email" placeholder="privacy@company.example" autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="local-name">Your Full Name (optional, stays in this browser)</label>
-        <input id="local-name" type="text" placeholder="Your name for the letter" autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="local-email">Your Contact Email (optional, stays in this browser)</label>
-        <input id="local-email" type="email" placeholder="you@example.com" autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="local-account-ref">Account or Customer Reference (optional, stays in this browser)</label>
-        <input id="local-account-ref" type="text" placeholder="Account or order reference" autocomplete="off">
-      </div>
-
       <div class="btn-row">
         <button id="btn-generate-draft" type="button">Generate Local Draft</button>
+        <a href="#desk-company">Try a demo company request</a>
+      </div>
+
+      <details class="draft-details">
+        <summary>Your details for your draft (optional)</summary>
+        <p class="help-note">
+          This stays in this browser, only to fill in your letter or email draft. It is not sent to the assistant or the chat, and it is never added to a receipt.
+        </p>
+
+        <div class="field">
+          <label for="local-company-email">Company Privacy Email (optional, stays in this browser)</label>
+          <input id="local-company-email" type="email" placeholder="privacy@company.example" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="local-name">Your Full Name (optional, stays in this browser)</label>
+          <input id="local-name" type="text" placeholder="Your name for the letter" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="local-email">Your Contact Email (optional, stays in this browser)</label>
+          <input id="local-email" type="email" placeholder="you@example.com" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="local-account-ref">Account or Customer Reference (optional, stays in this browser)</label>
+          <input id="local-account-ref" type="text" placeholder="Account or order reference" autocomplete="off">
+        </div>
+      </details>
+
+      <div class="btn-row">
         <a id="btn-open-email" class="btn secondary" href="#" aria-disabled="true">Open in Email App</a>
       </div>
       <p class="help-note">
@@ -108,12 +114,12 @@
 
       <div class="info-box">
         <strong>Company target date:</strong> the date the company says it aims to answer by. This is the company's own promise.<br>
-        <strong>Statutory deadline:</strong> the legal time limit, shown separately by StatuteClock. These two dates are not the same, and the company date does not replace the legal one.
+        <strong>Estimated statutory response date:</strong> <a href="https://statuteclock-peer.vercel.app/">estimate the legal response date in StatuteClock</a>. The company's target is a separate promise.
       </div>
 
       <div id="unknown-outcome-banner" class="warn-box" hidden>
         <strong>We are not sure this went through</strong><br>
-        We could not confirm whether the company received your request. Do not send it again yet — first check whether you already have a ticket for this request. Sending it again could create a duplicate.
+        Keep the company window open if it shows a receipt and save its ticket number. Check the Vault and the company window for your ticket before trying again. Sending the request again could create a duplicate.
       </div>
 
       <div id="vault-feedback" class="ok-box" hidden></div>
@@ -136,7 +142,7 @@
         Optional chat — you do not need chat to use this page. If you add your own AI provider key, your chat messages and the public page results the chat looks up will be sent to the provider you choose. Do not enter personal data in chat: no names, email addresses, phone numbers, account numbers, or anything that could identify you or anyone else.
       </p>
       <p class="help-note">
-        In AI model settings, use Connect with Otari to link your own key. Chat can ask partner sites for public information after you approve the lookup.
+        In AI model settings, use Connect with Otari to link your own key. Each partner lookup shows the public question before you approve it. “Always allow” applies to that partner until you reload this page.
       </p>
       <p class="help-note">
         Open

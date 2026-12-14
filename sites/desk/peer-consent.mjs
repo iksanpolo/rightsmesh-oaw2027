@@ -17,6 +17,14 @@ function waitForPeer(start, remainingMs) {
 
 // Check the exact outgoing text before the runtime can show or reuse consent.
 export function guardPeerCalls(engine, { timeoutMs = 20_000 } = {}) {
+  if (typeof engine.onConsent === "function") {
+    const showConsent = engine.onConsent.bind(engine);
+    engine.onConsent = async info => {
+      const decision = await showConsent(info);
+      return decision === "allow" || decision === "always" ? decision : "decline";
+    };
+  }
+
   const requestConsent = engine.requestConsent.bind(engine);
   engine.requestConsent = async info => {
     const expectedRequest = requestsByHost.get(info.peerOrigin);

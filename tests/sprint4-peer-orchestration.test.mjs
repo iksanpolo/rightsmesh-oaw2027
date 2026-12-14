@@ -156,7 +156,7 @@ for (const [url, request] of peers) {
 test("Declined, unavailable consent and an unlisted destination never resolve a peer", async () => {
   const [url, request] = peers[0];
   const failResolve = () => assert.fail("Partner must not be contacted");
-  for (const onConsent of [undefined, () => "decline"]) {
+  for (const onConsent of [undefined, () => undefined, () => "decline"]) {
     const ctx = deskContext(onConsent, failResolve);
     assert.match(await dispatchToolCall(ctx, { kind: "remote", url }, { request }, null, []), /^The user declined/);
   }

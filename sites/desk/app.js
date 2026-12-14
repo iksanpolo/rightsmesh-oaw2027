@@ -121,8 +121,8 @@ function renderVault() {
       ? `Company target date: ${item.dueDate}`
       : "No company target date was given for this request.";
     const statutoryLabel = item.statutoryDueDate
-      ? `Statutory deadline (StatuteClock): ${item.statutoryDueDate}`
-      : "Statutory deadline: shown separately by StatuteClock.";
+      ? `Estimated statutory response date (StatuteClock): ${item.statutoryDueDate}`
+      : "Estimated statutory response date: calculate separately in StatuteClock.";
 
     const title = document.createElement("strong");
     title.textContent = `${item.ticketId} — ${item.sourceLabel}`;

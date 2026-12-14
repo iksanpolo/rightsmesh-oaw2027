@@ -37,3 +37,30 @@ At a 375 px browser viewport, all four local pages loaded their advertised actio
 1. Compare the public preview metadata against the candidate, then rerun Atlas on the three changed canonical origins after deployment.
 2. Rehearse the [110-second demo](sprint4-rc1.md#demo-outline) at the canonical origins. Verify both synthetic company receipts in Desk, the live Otari policy comparison, and a refused partner consent card.
 3. Confirm the Devpost team name before submitting the ecosystem PR. Record the independent QA and documentation sign-offs on the same revision before tagging `v1.0.0`.
+## S5 follow-up candidate
+
+Desk now asks the assistant to show the company, data category, duration and start
+event for each public retention schedule. The existing partner requests are unchanged.
+The assistant may compare durations only when both sources specify equivalent
+categories and start conditions. This is model guidance and needs a live Otari
+rehearsal for the candidate.
+
+The local Desk draft action is visible on the first mobile screen. Optional details
+can be opened separately. The Vault distinguishes a company target date from the
+estimated statutory response date and points to StatuteClock. If a receipt may
+have been lost, the page asks the visitor to check the company window and Vault for
+an existing ticket before trying again.
+
+Browser checks used clean local Desk sessions at 375 px and 1280 px. Local draft
+generation worked without a key. Canceling a receipt lock left the Vault unchanged.
+Confirming on desktop produced one synthetic receipt with separate date labels.
+The four network build checks and all 54 automated tests passed, including a
+missing consent decision that now declines instead of falling back to approval.
+
+Elma reviewed the preceding public candidate `c0a3c55` and held G3. Open findings
+include unrestricted text typed directly into chat, the use of free-form peer
+summaries, and refusal results reported as successful by the assistant runtime.
+Ask for an independent recheck of the final revision. Muse reviewed the UX
+criteria in text. Miku identified first-screen visibility and consent wording
+issues on the previous production revision. The revised candidate still needs
+canonical-host acceptance and final UX sign-off.
