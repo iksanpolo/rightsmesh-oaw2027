@@ -224,3 +224,54 @@ test("Desk produces a CRUSE table when the visitor allows one partner and declin
   assert.equal(result.presentation.components[0].kind, "table");
   assert.deepEqual(result.presentation.components[0].rows[1], ["VeloGrid AdTech", "Unavailable"]);
 });
+
+test("Desk blocks personal data typed directly into chat and blocks PII in peer output", async () => {
+  let calledTurn = 0;
+  const engine = {
+    async runTurn() {
+      calledTurn += 1;
+      return { text: "ok" };
+    },
+    async requestConsent() { return "allow"; },
+    async resolveRemote() {
+      return { invoke: async () => ({ text: "Contact alice@example.com for deletion." }) };
+    }
+  };
+  guardPeerCalls(engine);
+
+  const blockedChat = await engine.runTurn("My email is alice@example.com, please delete my account.");
+  assert.equal(blockedChat.refused, true);
+  assert.match(blockedChat.text, /Personal data/);
+  assert.equal(calledTurn, 0);
+
+  const allowedChat = await engine.runTurn("Compare Northstar and VeloGrid retention.");
+  assert.equal(allowedChat.text, "ok");
+  assert.equal(calledTurn, 1);
+
+  const remote = await engine.resolveRemote(peers[1][0]);
+  await assert.rejects(() => remote.invoke("test"), /personal data/i);
+});
+
+test("Desk action registry reports tool refusals as refused rather than succeeded", async () => {
+  const { ActionRegistry } = await import("../sites/desk/runtime/actions.js");
+  const { createRightsMeshDesk, DESK_TOOLS } = await import("../sites/desk/desk-core.mjs");
+  const desk = createRightsMeshDesk();
+  const registry = new ActionRegistry();
+  const tool = DESK_TOOLS.find(item => item.name === "set_jurisdiction_and_right");
+  assert.ok(tool);
+  registry.register({ base: deskOrigin, network: "rightsmesh_desk" }, {
+    ...tool,
+    execute: args => desk.callTool(tool.name, args || {})
+  });
+
+  const entry = [...registry.entries.values()][0];
+  const plan = registry.prepare({
+    kind: "action",
+    action: entry.ref,
+    arguments: { jurisdiction: "gdpr_eu", right: "access", expectedVersion: 99 }
+  });
+  const receipts = await registry.execute(plan, async () => true, "inv-refusal-1");
+  assert.equal(receipts.length, 1);
+  assert.equal(receipts[0].status, "refused");
+  assert.match(receipts[0].error, /Version conflict/);
+});

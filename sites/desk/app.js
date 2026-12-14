@@ -85,6 +85,7 @@ function showFeedback(message, isWarning = false) {
 
 function refreshLocalMailto() {
   if (!latestDraft) {
+    draftPreviewEl.value = "";
     emailLink.href = "#";
     emailLink.setAttribute("aria-disabled", "true");
     return;
@@ -147,13 +148,30 @@ function renderVault() {
   }
 }
 
-async function handleGenerateDraft() {
-  const state = deskInstance.getDeskState().data;
-  const res = await deskInstance.draftDsarLetter({
+function selectedCase() {
+  return {
     jurisdiction: jurisdictionEl.value,
     right: rightEl.value,
-    expectedVersion: state.version
-  });
+    expectedVersion: deskInstance.getDeskState().data.version
+  };
+}
+
+function handleSelectionChange() {
+  const res = deskInstance.setJurisdictionAndRight(selectedCase());
+  if (!res.ok) {
+    showFeedback(res.reason, true);
+    return;
+  }
+  latestDraft = null;
+  pendingLock = null;
+  legalNoteEl.textContent = "Generate a local draft for the selected privacy law and request type.";
+  refreshLocalMailto();
+  renderVault();
+  feedbackEl.hidden = true;
+}
+
+async function handleGenerateDraft() {
+  const res = await deskInstance.draftDsarLetter(selectedCase());
   if (!res.ok) {
     showFeedback(res.reason, true);
     return;
@@ -217,6 +235,8 @@ function handleExportVault() {
 }
 
 generateBtn?.addEventListener("click", handleGenerateDraft);
+jurisdictionEl?.addEventListener("change", handleSelectionChange);
+rightEl?.addEventListener("change", handleSelectionChange);
 for (const input of [companyEmailEl, localNameEl, localEmailEl, localRefEl]) {
   input?.addEventListener("input", refreshLocalMailto);
 }

@@ -1,3 +1,5 @@
+import { assertNoPii, PARTNER_OUTPUT_MAX_CHARS } from "./kit/privacy-guard.mjs";
+
 const publicRequests = new Map([
   ["https://statuteclock-peer.vercel.app/statute_clock", "List the jurisdictions and privacy rights with a source-backed base deadline."],
   ["https://iksanpolo.github.io/rightsmesh-oaw2027/northstar_privacy", "Summarize Northstar Cloud's public data categories and retention policy."],
@@ -15,8 +17,23 @@ function waitForPeer(start, remainingMs) {
   return Promise.race([Promise.resolve().then(start), timeout]).finally(() => clearTimeout(timer));
 }
 
-// Check the exact outgoing text before the runtime can show or reuse consent.
+// Check the exact outgoing text before the runtime can show or reuse consent,
+// and block personal data typed directly into chat before it reaches the model or trace.
 export function guardPeerCalls(engine, { timeoutMs = 20_000 } = {}) {
+  if (typeof engine.runTurn === "function") {
+    const runTurn = engine.runTurn.bind(engine);
+    engine.runTurn = async (userText, options = {}) => {
+      const piiCheck = assertNoPii(userText, "chatInput");
+      if (!piiCheck.ok) {
+        return {
+          text: `${piiCheck.reason} Use the local form on this page instead of typing personal details into chat.`,
+          refused: true
+        };
+      }
+      return runTurn(userText, options);
+    };
+  }
+
   if (typeof engine.onConsent === "function") {
     const showConsent = engine.onConsent.bind(engine);
     engine.onConsent = async info => {
@@ -44,8 +61,13 @@ export function guardPeerCalls(engine, { timeoutMs = 20_000 } = {}) {
       async invoke(...args) {
         const result = await waitForPeer(() => session.invoke(...args), deadline - performance.now());
         const text = typeof result === "string" ? result : result?.text;
-        // Only bounded text reaches Desk's model. Drop forms, action refs and private context.
-        return typeof text === "string" ? text.slice(0, 2000) : "";
+        const cleanText = typeof text === "string" ? text : "";
+        const piiCheck = assertNoPii(cleanText, "partnerOutput");
+        if (!piiCheck.ok) {
+          throw new Error("Partner output contained personal data and was blocked.");
+        }
+        // Only bounded, PII-free text reaches Desk's model. Drop forms, action refs and private context.
+        return cleanText.slice(0, PARTNER_OUTPUT_MAX_CHARS);
       }
     };
   };

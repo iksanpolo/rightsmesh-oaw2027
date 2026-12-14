@@ -22,6 +22,17 @@ import { createCompanyPrivacyPeer } from "../kits/privacy-agent/company-core.mjs
 const root = new URL("../", import.meta.url);
 const read = rel => readFileSync(new URL(rel, root), "utf8");
 
+test("Changing the Desk selection during draft generation prevents a stale draft from being locked", async () => {
+  const desk = createRightsMeshDesk();
+  const drafting = desk.draftDsarLetter({ jurisdiction: "gdpr_eu", right: "access", expectedVersion: 1 });
+  const selection = desk.setJurisdictionAndRight({ jurisdiction: "gdpr_eu", right: "delete", expectedVersion: 1 });
+  assert.equal(selection.ok, true);
+  assert.match((await drafting).reason, /Version conflict/);
+  assert.equal(desk.getDeskState().data.activeDraft, null);
+  const draft = await desk.draftDsarLetter({ jurisdiction: "gdpr_eu", right: "delete", expectedVersion: 2 });
+  assert.equal(draft.data.right, "delete");
+});
+
 test("Sprint 3 Desk: 4 contract actions enforce expectedVersion, confirmedPreviewHash, 3-field receipt, and zero-PII boundary", async () => {
   const desk = createRightsMeshDesk({
     nowIso: () => "2026-12-08T10:00:00Z"
