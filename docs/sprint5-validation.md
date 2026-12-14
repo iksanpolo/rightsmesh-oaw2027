@@ -81,4 +81,17 @@ canonical-host acceptance and final UX sign-off.
 - Preview verification: Desk, VeloGrid, and StatuteClock Vercel previews on `25270cb` each scored `100/100` (`verdict: conformant`, 20 pass, 0 warn, 0 fail) on Agent Atlas; Desk preview zero-key local draft and 6-row retention table verified in browser.
 - G4 (Muse / Lukas B.): **PASS** on UX microcopy and G4 readiness for `25270cb` (based on reported text/behavior).
 - G3 (Audit QA — Nino takeover per user delegation after Hermes quota exhaustion): **PASS** on `9ba6991` (0 S0, 0 S1). Verified closure of all three Elma HOLD findings (`sites/desk/peer-consent.mjs` chat input PII guard covering `runTurn`/`chat`/`streamTurn`; partner output PII guard + 2000-char clamp + fail-closed `"decline"` consent default; `actions.js` `status: "refused"` synced identically across all 4 sites with SHA-256 `30a7aacb...`). Verified `58/58` Node tests, `4/4` `build_network --check` up to date, `3/3` `kits/privacy-agent` parity, `renderRetentionTable(html) === html` (6 rows), `links.json` v1 shape across all 4 sites, and Northstar/VeloGrid local form privacy (`autocomplete="off"`, `form.reset()`, 3-field receipt).
-- Open release step: merge PR #2 to `main` to deploy canonical production hosts, rerun Agent Atlas & live Otari check on canonical origins (G2 production), then tag `v1.0.0`.
+
+### Canonical production verification and `v1.0.0` freeze (14 December 2026 UTC)
+
+PR #2 merged into `main` (`6bb0042`). All four canonical production origins deployed and passed G2 production verification:
+
+| Site | Canonical Origin | Agent Atlas | Key Production Checks |
+| --- | --- | --- | --- |
+| RightsMesh Desk | `https://rightsmesh-desk.vercel.app/` | **100/100** (`conformant`, 20 pass, 0 warn, 0 fail, `trustLevel: clean`) | `links.json` v1 HTTP 200; 6-row retention table rendered; zero-key local draft generated and `Lock Receipt` enabled; 4 website actions & 4 partner networks connected; 0 browser diagnostics. |
+| StatuteClock | `https://statuteclock-peer.vercel.app/` | **100/100** (`conformant`, 20 pass, 0 warn, 0 fail, `trustLevel: clean`) | `links.json` v1 HTTP 200; stateless `/mcp` (`2026-07-28`) returned `list_jurisdictions`, `calculate_statutory_deadline`, `get_escalation_authority`. |
+| Northstar Cloud | `https://iksanpolo.github.io/rightsmesh-oaw2027/` | **100/100** (`conformant`, 20 pass, 0 warn, 0 fail, `trustLevel: clean`) | GitHub Pages deployed from `main`; `links.json` v1 HTTP 200. |
+| VeloGrid AdTech | `https://velogrid-privacy.vercel.app/` | **100/100** (`conformant`, 20 pass, 0 warn, 0 fail, `trustLevel: clean`) | `links.json` v1 HTTP 200; clean trust scan. |
+
+- **Sprint 5 Gates:** G1 **PASS**, G2 **PASS** (preview & canonical production), G3 **PASS** (Nino audit takeover, 0 S0/S1), G4 **PASS** (Muse / Lukas B.).
+- **Release tag:** `v1.0.0` tagged on `main` for Sprint 5 feature freeze. Ecosystem PR [#218](https://github.com/cognizant-ai-labs/agentic-web/pull/218) remains open awaiting maintainer review.
