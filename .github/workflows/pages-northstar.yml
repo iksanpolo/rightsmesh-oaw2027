@@ -1,4 +1,5 @@
 name: Deploy Northstar (GitHub Pages)
+# Triggers on Northstar site updates and workflow edits.
 on:
   push:
     branches: [main]
