@@ -224,6 +224,10 @@ export function createCompanyWriteWindowResponder({
     }
 
     const ctx = activeContext;
+    // Lock single-use transaction immediately before async submission starts (G3-04).
+    usedNonces.add(ctx.nonce);
+    activeContext = null;
+
     const result = await submitHandler({
       jurisdiction: ctx.jurisdiction,
       right: ctx.right,
@@ -241,8 +245,6 @@ export function createCompanyWriteWindowResponder({
       dueDate: receiptCheck.data.dueDate,
       sha256Receipt: receiptCheck.data.sha256Receipt
     };
-    usedNonces.add(ctx.nonce);
-    activeContext = null;
     ctx.opener.postMessage(envelope, configuredDeskOrigin);
     return { ok: true, data: receiptCheck.data };
   }
@@ -263,6 +265,7 @@ export function wireCompanyRequestForm({ window, document, peer, configuredDeskO
   const submit = document.querySelector("#submit-btn");
   const banner = document.querySelector("#write-window-banner");
   const context = document.querySelector("#write-window-context");
+  const preflightEl = document.querySelector("#preflight-summary");
   const receipt = document.querySelector("#receipt-box");
   const output = document.querySelector("#receipt-output");
   const linked = new URL(window.location.href).searchParams.get("rightsmesh") === "desk";
@@ -271,6 +274,23 @@ export function wireCompanyRequestForm({ window, document, peer, configuredDeskO
     submitHandler: args => peer.submitLocalDsar({ ...args, expectedVersion: peer.getState().version })
   });
   let complete = false;
+
+  function renderPreflightSummary() {
+    if (!preflightEl || typeof peer.preflightLocalDsar !== "function") return;
+    const check = peer.preflightLocalDsar({
+      jurisdiction: jurisdiction.value,
+      right: right.value,
+      expectedVersion: peer.getState().version
+    });
+    if (!check.ok) {
+      preflightEl.textContent = check.reason;
+      return;
+    }
+    const targetText = check.data.claimedDueDate
+      ? `company service target ${check.data.claimedDueDate} (not a statutory deadline)`
+      : "no company target date (refer to StatuteClock for statutory deadlines)";
+    preflightEl.textContent = `Summary: ${check.data.companyName} · ${check.data.jurisdiction} · ${check.data.right} · ${targetText}. Local demo receipt only.`;
+  }
 
   if (linked) {
     submit.disabled = true;
@@ -286,9 +306,15 @@ export function wireCompanyRequestForm({ window, document, peer, configuredDeskO
       right.disabled = true;
       confirmed.checked = false;
       submit.disabled = false;
+      renderPreflightSummary();
       context.textContent = "RightsMesh Desk verified the selection. Enter a demo identifier and confirm to return the receipt.";
     });
     window.opener?.postMessage({ type: "rm.ready" }, configuredDeskOrigin);
+  } else {
+    submit.disabled = false;
+    jurisdiction.addEventListener("change", renderPreflightSummary);
+    right.addEventListener("change", renderPreflightSummary);
+    renderPreflightSummary();
   }
 
   form.addEventListener("submit", async event => {

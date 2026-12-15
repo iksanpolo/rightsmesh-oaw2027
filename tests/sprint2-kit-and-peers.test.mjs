@@ -309,3 +309,45 @@ test("Sprint 2 backlog: frozen 4x6 jurisdiction/right statutory matrix matches v
     }
   }
 });
+
+test("G3-02 & G3-03 hardening: Northstar and VeloGrid forms fail closed without JS and omit name on local verifier", () => {
+  for (const site of ["northstar", "velogrid"]) {
+    const html = readFileSync(new URL(`../sites/${site}/index.html`, import.meta.url), "utf8");
+    assert.match(html, /<form id="dsar-form" method="dialog">/, `${site} form must use method="dialog"`);
+    assert.doesNotMatch(html, /id="local-verifier"[^>]*\bname=/, `${site} local-verifier must not have a name attribute`);
+    assert.match(html, /<button type="submit" id="submit-btn" disabled>/, `${site} submit button must start disabled until JS handler attaches`);
+    assert.match(html, /id="preflight-summary"/, `${site} form must include preflight summary element`);
+  }
+});
+
+test("G3-04 hardening: concurrent confirmAndSend locks single-use nonce immediately before async submitHandler resolves", async () => {
+  const opener = { messages: [], postMessage(msg, target) { this.messages.push({ msg, target }); } };
+  let calls = 0;
+  let releaseSubmit;
+  const responder = createCompanyWriteWindowResponder({
+    configuredDeskOrigin: "https://rightsmesh-desk.vercel.app",
+    submitHandler: async () => {
+      calls += 1;
+      await new Promise(resolve => { releaseSubmit = resolve; });
+      return { ok: true, data: { ticketId: "NS-DSAR-0099", dueDate: "2026-12-29", sha256Receipt: "a".repeat(64) } };
+    }
+  });
+  const nonce = "b".repeat(48);
+  const accepted = responder.acceptContext({
+    origin: "https://rightsmesh-desk.vercel.app",
+    source: opener,
+    data: { type: "rm.context", nonce, jurisdiction: "gdpr_eu", right: "access" }
+  }, opener);
+  assert.equal(accepted.ok, true);
+
+  const firstPromise = responder.confirmAndSend({ localPiiProvided: true, confirmed: true });
+  const secondResult = await responder.confirmAndSend({ localPiiProvided: true, confirmed: true });
+  assert.equal(secondResult.ok, false);
+  assert.match(secondResult.reason, /No verified Desk write-window context/i);
+  assert.equal(calls, 1);
+
+  releaseSubmit();
+  const firstResult = await firstPromise;
+  assert.equal(firstResult.ok, true);
+  assert.equal(opener.messages.length, 1);
+});

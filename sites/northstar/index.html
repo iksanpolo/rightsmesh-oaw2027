@@ -32,7 +32,7 @@
 
       <section class="panel">
         <h2>Submit Local Privacy Request (Zero-PII Receipt)</h2>
-        <form id="dsar-form">
+        <form id="dsar-form" method="dialog">
           <label>
             Jurisdiction
             <select id="jurisdiction" name="jurisdiction">
@@ -54,14 +54,15 @@
             </select>
           </label>
           <label>
-            Demo verification ID. Use a made-up value. It stays in this window and is excluded from the receipt.
-            <input id="local-verifier" name="localVerifier" type="text" autocomplete="off" placeholder="e.g. demo-workspace-ref" required>
+            Demo verification ID. Use a made-up value (never real personal data). It stays in this browser window and is excluded from the receipt and URL.
+            <input id="local-verifier" type="text" autocomplete="off" placeholder="e.g. demo-workspace-ref" required>
           </label>
+          <p id="preflight-summary" class="notice" aria-live="polite"></p>
           <label class="checkbox">
             <input id="confirm-submit" type="checkbox" required>
             <span>I reviewed the selected jurisdiction, right, and 14-day company service promise notice and confirm submission.</span>
           </label>
-          <button type="submit" id="submit-btn">Submit Privacy Request</button>
+          <button type="submit" id="submit-btn" disabled>Submit Privacy Request</button>
         </form>
         <div id="receipt-box" class="receipt" hidden>
           <h3>Non-PII Receipt</h3>
