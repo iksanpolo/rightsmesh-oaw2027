@@ -62,9 +62,10 @@ export function getPublicDeskOverview() {
       supportedJurisdictions: [...VALID_JURISDICTIONS],
       supportedRights: [...VALID_RIGHTS],
       zeroKeyFeatures: [
-        "Local DSAR letter drafting in the browser without an AI key",
+        "Local DSAR letter drafting in the browser without an AI key, with 5 industry sector checklists (SaaS, AdTech, E-Commerce, Fintech, Healthcare)",
         "Six-row public retention comparison for Northstar Cloud and VeloGrid AdTech",
-        "Local SHA-256 Evidence Vault storing three-field receipts (ticketId, dueDate, sha256Receipt)"
+        "Local SHA-256 Evidence Vault storing three-field receipts (ticketId, dueDate, sha256Receipt)",
+        "Independent SHA-256 receipt integrity verifier (zero-key, browser-local)"
       ],
       limitations: [
         "Does not provide legal advice or determine claim validity",

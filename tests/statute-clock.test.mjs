@@ -301,16 +301,42 @@ test("MCP HTTP handler validates modern headers, exact origins and security head
   assert.equal(rejectedOrigin.headers["Cache-Control"], "no-store");
 });
 
-test("local and bridge action registries expose only read-only tools; public reads allow any caller while MCP origins stay exact", () => {
+test("bridge action registry exposes only read-only tools while local registry adds browser-local watchlist writes; MCP origins stay exact", () => {
   const local = [], remote = [];
   registerLocalActions({ register: action => local.push(action) });
   registerBridgeActions({ register: action => remote.push(action) });
-  assert.equal(local.length, 3);
+  assert.equal(local.length, 5);
+  assert.deepEqual(local.filter(a => a.effect === "read").map(a => a.name), ["list_jurisdictions", "calculate_statutory_deadline", "get_escalation_authority"]);
+  assert.deepEqual(local.filter(a => a.effect === "write").map(a => a.name), ["save_deadline_watch", "clear_deadline_watch"]);
   assert.equal(remote.length, 3);
-  assert.ok([...local, ...remote].every(action => action.effect === "read"));
+  assert.ok(remote.every(action => action.effect === "read"));
   assert.ok(remote.every(action => action.availability === "bridge" && action.callerOrigins.length === 1 && action.callerOrigins[0] === "*"));
   assert.deepEqual(BRIDGE_CALLER_ORIGINS, ["https://rightsmesh-desk.vercel.app", "https://iksanpolo.github.io", "https://velogrid-privacy.vercel.app"]);
   assert.deepEqual(MCP_ALLOWED_ORIGINS, ["https://statuteclock-peer.vercel.app", ...BRIDGE_CALLER_ORIGINS]);
+});
+
+test("StatuteClock local deadline watchlist saves verified calculations, refuses null dueDate, and clears cleanly", async () => {
+  const { saveDeadlineWatch, clearDeadlineWatch, getDeadlineWatchlist } = await import("../sites/statuteclock/statute-watchlist.mjs");
+  clearDeadlineWatch();
+  const saved = saveDeadlineWatch({
+    jurisdiction: "pdp_id",
+    right: "access",
+    receivedAt: "2026-12-15T10:00:00+07:00"
+  });
+  assert.equal(saved.ok, true);
+  assert.equal(saved.data.count, 1);
+  assert.equal(saved.data.saved.dueDate, "2026-12-18");
+  const refusedNull = saveDeadlineWatch({
+    jurisdiction: "pdp_id",
+    right: "delete",
+    receivedAt: "2026-12-15T10:00:00+07:00"
+  });
+  assert.equal(refusedNull.ok, false);
+  assert.equal(refusedNull.reason, "no_verified_due_date_to_save");
+  assert.equal(getDeadlineWatchlist().data.count, 1);
+  const cleared = clearDeadlineWatch();
+  assert.equal(cleared.ok, true);
+  assert.equal(cleared.data.count, 0);
 });
 
 test("info widgets accept both field maps and {label, value} rows", async () => {

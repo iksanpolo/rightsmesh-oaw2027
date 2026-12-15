@@ -1,6 +1,11 @@
 import { STATUTE_TOOLS } from "./statute-tools.mjs";
+import { STATUTE_LOCAL_WRITE_TOOLS } from "./site-actions.js";
 
-const loggedTools = new Set(["render_cruse", ...STATUTE_TOOLS.map(tool => `website_${tool.name}`)]);
+const loggedTools = new Set([
+  "render_cruse",
+  ...STATUTE_TOOLS.map(tool => `website_${tool.name}`),
+  ...STATUTE_LOCAL_WRITE_TOOLS.map(tool => `website_${tool.name}`)
+]);
 
 // The chat still uses the visitor's messages during the conversation. Its
 // developer log and JSON export retain execution metadata only.

@@ -1,13 +1,18 @@
 import { calculateStatutoryDeadline } from "./statute-clock.mjs";
+import { clearDeadlineWatch, getDeadlineWatchlist, onWatchlistChange, saveDeadlineWatch } from "./statute-watchlist.mjs";
 
-export const App = { page: { calculateStatutoryDeadline } };
+export const App = { page: { calculateStatutoryDeadline, saveDeadlineWatch, clearDeadlineWatch, getDeadlineWatchlist } };
 
 const form = document.querySelector("#deadline-form");
 const output = document.querySelector("#result");
+const saveWatchBtn = document.querySelector("#save-watch-btn");
+const clearWatchBtn = document.querySelector("#clear-watch-btn");
+const watchlistEl = document.querySelector("#watchlist-items");
 const jurisdictionSelect = form.elements.namedItem("jurisdiction");
 const jurisdictionFields = form.querySelectorAll("[data-jurisdiction]");
 const euHolidaysConfirmed = form.elements.namedItem("euHolidaysConfirmed");
 const changedInputsMessage = "Details changed. Select Calculate for a new estimate.";
+let lastValidInput = null;
 const validationMessages = {
   receivedAt_must_be_valid_iso8601_with_offset: "Enter the receipt date and time with a time zone offset, for example 2026-12-03T09:00:00+07:00.",
   receipt_time_zone_required_for_ccpa_ca: "Enter the business receipt time zone, for example America/Los_Angeles.",
@@ -15,6 +20,27 @@ const validationMessages = {
   invalid_eu_holiday_dates: "Enter up to 50 public holiday dates as YYYY-MM-DD, separated by commas.",
   deadline_outside_supported_year_range: "The response date is outside the supported year range."
 };
+
+function renderWatchlist(items = getDeadlineWatchlist().data.items) {
+  if (!watchlistEl) return;
+  watchlistEl.replaceChildren();
+  if (!items.length) {
+    const empty = document.createElement("li");
+    empty.textContent = "No saved comparisons yet.";
+    watchlistEl.append(empty);
+  } else {
+    for (const item of items) {
+      const li = document.createElement("li");
+      li.textContent = `${item.jurisdiction} · ${item.right} · received ${item.receivedAt} → due ${item.dueDate}${item.dueAt ? ` (${item.dueAt})` : ""} [${item.sourceId}]`;
+      watchlistEl.append(li);
+    }
+  }
+  if (clearWatchBtn) clearWatchBtn.disabled = items.length === 0;
+}
+
+onWatchlistChange(renderWatchlist);
+renderWatchlist();
+
 function showJurisdictionFields() {
   for (const fields of jurisdictionFields) {
     fields.hidden = fields.dataset.jurisdiction !== jurisdictionSelect.value;
@@ -27,6 +53,8 @@ function invalidateResult(event) {
   if (event.target.name === "receivedAt" || event.target.name === "euHolidayDates") {
     euHolidaysConfirmed.checked = false;
   }
+  lastValidInput = null;
+  if (saveWatchBtn) saveWatchBtn.disabled = true;
   if (output.dataset.calculated === "true") {
     output.textContent = changedInputsMessage;
     delete output.dataset.calculated;
@@ -53,9 +81,13 @@ form.addEventListener("submit", event => {
   output.replaceChildren();
   output.dataset.calculated = "true";
   if (!result.ok) {
+    lastValidInput = null;
+    if (saveWatchBtn) saveWatchBtn.disabled = true;
     output.textContent = validationMessages[result.reason] ?? "Check the jurisdiction, right, and receipt details.";
     return;
   }
+  lastValidInput = result.data.dueDate ? input : null;
+  if (saveWatchBtn) saveWatchBtn.disabled = !lastValidInput;
   const line = document.createElement("strong");
   line.textContent = result.data.dueDate ? `Estimated response date: ${result.data.dueDate}${result.data.dueAt ? ` · ${result.data.dueAt}` : ""}` : "No estimate available";
   const explanation = document.createElement("p");
@@ -64,4 +96,15 @@ form.addEventListener("submit", event => {
   source.textContent = `Source register ID: ${result.data.sourceId}`;
   output.append(line, explanation, source);
 });
+if (saveWatchBtn) {
+  saveWatchBtn.addEventListener("click", () => {
+    if (!lastValidInput) return;
+    App.page.saveDeadlineWatch(lastValidInput);
+  });
+}
+if (clearWatchBtn) {
+  clearWatchBtn.addEventListener("click", () => {
+    App.page.clearDeadlineWatch();
+  });
+}
 form.querySelector('button[type="submit"]').disabled = false;

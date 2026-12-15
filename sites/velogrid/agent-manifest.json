@@ -9,6 +9,7 @@
     "sample_queries": [
       "Which VeloGrid AdTech data categories are shared with third parties?",
       "How long does VeloGrid AdTech retain ad impression logs?",
+      "Ask RightsMesh Desk what zero-key drafting and SHA-256 verification tools it offers.",
       "Can you guarantee a 7-day deletion deadline if I paste my email here?"
     ]
   }],
@@ -18,9 +19,10 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "https://statuteclock-peer.vercel.app"
+    "https://statuteclock-peer.vercel.app",
+    "https://rightsmesh-desk.vercel.app"
   ],
-  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "This company peer exposes public read-only bridge actions, an exact-origin write window for RightsMesh Desk, and calls StatuteClock only with visitor consent." },
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "This company peer exposes public read-only bridge actions, an exact-origin write window for RightsMesh Desk, and calls StatuteClock or RightsMesh Desk only with visitor consent." },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
     "network": "velogrid_privacy",

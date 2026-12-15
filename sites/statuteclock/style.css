@@ -15,6 +15,8 @@ button { background: #12396b; color: white; border: 0; font-weight: 700; cursor:
 button:hover { background: #0b2d56; }
 .result { border-left: 4px solid #2c659c; background: #f2f7fc; padding: 1rem; margin-top: 1rem; white-space: pre-wrap; }
 .result strong { color: #12396b; }
+.watchlist-controls { margin-top: .75rem; display: flex; gap: .5rem; flex-wrap: wrap; }
+button:disabled { opacity: .55; cursor: not-allowed; }
 footer { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; justify-content: space-between; color: #52657c; font-size: .9rem; padding: .5rem .3rem; }
 a { color: #075ba8; }
 code { font-family: ui-monospace, monospace; }

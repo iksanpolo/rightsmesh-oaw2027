@@ -4,11 +4,12 @@
     "name": "statute_clock",
     "front_man": "statuteclock_assistant",
     "hocon": "./statute_clock.network.json",
-    "description": "Source-backed base privacy request deadline estimates.",
-    "tags": ["agentified-website", "privacy", "read-only"],
+    "description": "Source-backed base privacy request deadline estimates, browser-local comparison tracking, and RightsMesh Desk handoff.",
+    "tags": ["agentified-website", "privacy", "statute-clock", "rightsmesh-peer"],
     "sample_queries": [
       "What is the EU GDPR access response date for 31 January 2025 at 12:00 UTC if no public holidays apply near the deadline?",
       "Which Indonesia UU PDP rights have an encoded 72-hour period?",
+      "Ask RightsMesh Desk what zero-key drafting and SHA-256 verification tools it offers.",
       "Can you submit a deletion request for me?"
     ]
   }],
@@ -17,8 +18,10 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
-  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "This site calls no partner networks." },
+  "allowed_peers": [
+    "https://rightsmesh-desk.vercel.app"
+  ],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "This site exposes public read-only bridge actions and /mcp, keeps deadline comparison tracking local to the browser, and calls RightsMesh Desk only with visitor consent." },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
     "network": "statute_clock",
@@ -50,6 +53,12 @@
     "version": 1,
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
-    "agentTools": ["list_jurisdictions", "calculate_statutory_deadline", "get_escalation_authority"]
+    "agentTools": [
+      "list_jurisdictions",
+      "calculate_statutory_deadline",
+      "get_escalation_authority",
+      "save_deadline_watch",
+      "clear_deadline_watch"
+    ]
   }
 }

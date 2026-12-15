@@ -1,4 +1,22 @@
 import { callStatuteTool, STATUTE_TOOLS } from "./statute-tools.mjs";
+import { clearDeadlineWatch, saveDeadlineWatch } from "./statute-watchlist.mjs";
+
+const calcSchema = STATUTE_TOOLS.find(tool => tool.name === "calculate_statutory_deadline").inputSchema;
+
+export const STATUTE_LOCAL_WRITE_TOOLS = Object.freeze([
+  {
+    name: "save_deadline_watch",
+    description: "Calculate a verified statutory base deadline and pin the anonymous comparison entry (jurisdiction, right, receipt timestamp, due date, source ID) to this browser's local comparison list. Stores no personal data.",
+    effect: "write",
+    inputSchema: calcSchema
+  },
+  {
+    name: "clear_deadline_watch",
+    description: "Clear all anonymous statutory deadline comparison entries saved in this browser's local comparison list.",
+    effect: "write",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false }
+  }
+]);
 
 export function registerActions(registry) {
   for (const tool of STATUTE_TOOLS) {
@@ -10,4 +28,12 @@ export function registerActions(registry) {
       execute: args => callStatuteTool(tool.name, args)
     });
   }
+  registry.register({
+    ...STATUTE_LOCAL_WRITE_TOOLS[0],
+    execute: args => saveDeadlineWatch(args)
+  });
+  registry.register({
+    ...STATUTE_LOCAL_WRITE_TOOLS[1],
+    execute: args => clearDeadlineWatch(args)
+  });
 }

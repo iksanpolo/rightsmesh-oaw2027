@@ -6,7 +6,7 @@
   }, { "source": "/(.*)", "headers": [
     { "key": "X-Content-Type-Options", "value": "nosniff" },
     { "key": "Referrer-Policy", "value": "no-referrer" },
-    { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'self' https://rightsmesh-desk.vercel.app https://iksanpolo.github.io https://velogrid-privacy.vercel.app; form-action 'self'" }
+    { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-src 'self' https://rightsmesh-desk.vercel.app; img-src 'self' data:; base-uri 'none'; frame-ancestors 'self' https://rightsmesh-desk.vercel.app https://iksanpolo.github.io https://velogrid-privacy.vercel.app; form-action 'self'" }
   ] }, { "source": "/bridge/action-bridge.html", "headers": [
     { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors https: http://localhost:* http://127.0.0.1:*; form-action 'none'" }
   ] }]

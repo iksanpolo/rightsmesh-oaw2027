@@ -275,3 +275,20 @@ test("Desk action registry reports tool refusals as refused rather than succeede
   assert.equal(receipts[0].status, "refused");
   assert.match(receipts[0].error, /Version conflict/);
 });
+
+test("Northstar, VeloGrid, and StatuteClock link back to RightsMesh Desk with consent label and exact allowed_peers", () => {
+  const deskNetUrl = "https://rightsmesh-desk.vercel.app/rightsmesh_desk";
+  const peersToCheck = [
+    ["sites/northstar/northstar_privacy.network.json", "sites/northstar/agent-manifest.json"],
+    ["sites/velogrid/velogrid_privacy.network.json", "sites/velogrid/agent-manifest.json"],
+    ["sites/statuteclock/statute_clock.network.json", "sites/statuteclock/agent-manifest.json"]
+  ];
+  for (const [netPath, manifestPath] of peersToCheck) {
+    const net = JSON.parse(readFileSync(new URL(`../${netPath}`, import.meta.url), "utf8"));
+    const manifest = JSON.parse(readFileSync(new URL(`../${manifestPath}`, import.meta.url), "utf8"));
+    const frontTools = net.tools[0].tools || [];
+    assert.ok(frontTools.includes(deskNetUrl), `${netPath} must include ${deskNetUrl} in tools`);
+    assert.equal(net.link_labels?.[deskNetUrl], "RightsMesh Desk", `${netPath} must label RightsMesh Desk`);
+    assert.ok(manifest.allowed_peers.includes("https://rightsmesh-desk.vercel.app"), `${manifestPath} must allow Desk origin`);
+  }
+});
