@@ -69,6 +69,16 @@ export function generateCompanyPeer({ industry, outDir, companyName, originUrl }
   );
 
   writeFileSync(
+    resolve(targetDir, "site-actions.js"),
+    `import { callPeerTool, PEER_TOOLS } from "./peer-config.mjs";\n\n` +
+    `export function registerActions(registry) {\n` +
+    `  for (const { name, description, effect, inputSchema } of PEER_TOOLS) {\n` +
+    `    registry.register({ name, description, effect, inputSchema, execute: args => callPeerTool(name, args) });\n` +
+    `  }\n` +
+    `}\n`
+  );
+
+  writeFileSync(
     resolve(targetDir, "bridge/bridge-actions.js"),
     `import { callPeerTool, PEER_TOOLS } from "../peer-config.mjs";\n\n` +
     `const TOOLS_BY_NAME = Object.fromEntries(PEER_TOOLS.map(tool => [tool.name, tool]));\n\n` +
@@ -99,6 +109,15 @@ export function generateCompanyPeer({ industry, outDir, companyName, originUrl }
     `    callerOrigins: ["*"],\n` +
     `    inputSchema: TOOLS_BY_NAME.get_retention_policy.inputSchema,\n` +
     `    execute: args => callPeerTool("get_retention_policy", args)\n` +
+    `  });\n\n` +
+    `  registry.register({\n` +
+    `    name: "get_dsar_status",\n` +
+    `    description: TOOLS_BY_NAME.get_dsar_status.description,\n` +
+    `    effect: "read",\n` +
+    `    availability: "top-level",\n` +
+    `    callerOrigins: ["*"],\n` +
+    `    inputSchema: TOOLS_BY_NAME.get_dsar_status.inputSchema,\n` +
+    `    execute: args => callPeerTool("get_dsar_status", args)\n` +
     `  });\n` +
     `}\n`
   );
@@ -138,7 +157,7 @@ export function generateCompanyPeer({ industry, outDir, companyName, originUrl }
             required: ["request"]
           }
         },
-        instructions: `You are the ${name} privacy assistant.\n{grounding_rules}\nHow to work:\n- Call website_get_privacy_profile before quoting jurisdictions, rights, or service promises.\n- Call website_get_data_categories for collected data categories and third-party sharing.\n- Call website_get_retention_policy for retention schedules and always report the start event for each category.\n- For statutory deadline rules, call statute_clock with: List the jurisdictions and privacy rights with a source-backed base deadline.\n{partner_rules}`,
+        instructions: `You are the ${name} privacy assistant.\n{grounding_rules}\nHow to work:\n- Call website_get_privacy_profile before quoting jurisdictions, rights, or service promises.\n- Call website_get_data_categories for collected data categories and third-party sharing.\n- Call website_get_retention_policy for retention schedules and always report the start event for each category.\n- For ticket status, call website_get_dsar_status with only the exact receipt ticket ID. Report not_found only for the visible browser-local ledger.\n- For statutory deadline rules, call statute_clock with: List the jurisdictions and privacy rights with a source-backed base deadline.\n{partner_rules}`,
         tools: ["https://statuteclock-peer.vercel.app/statute_clock"]
       }
     ]
@@ -189,6 +208,7 @@ export function generateCompanyPeer({ industry, outDir, companyName, originUrl }
         "get_privacy_profile",
         "get_data_categories",
         "get_retention_policy",
+        "get_dsar_status",
         "submit_dsar_window",
         "submit_local_dsar"
       ]
@@ -228,6 +248,7 @@ export function generateCompanyPeer({ industry, outDir, companyName, originUrl }
     originUrl: originUrl || "(set your production origin URL when hosting)",
     files: [
       "peer-config.mjs",
+      "site-actions.js",
       "bridge/bridge-actions.js",
       `${networkName}.hocon`,
       "agent-manifest.json",

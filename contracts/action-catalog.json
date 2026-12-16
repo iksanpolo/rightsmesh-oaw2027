@@ -10,21 +10,28 @@
     "statuteclock": [
       "list_jurisdictions",
       "calculate_statutory_deadline",
-      "get_escalation_authority"
+      "get_escalation_authority",
+      "audit_statutory_extension",
+      "save_deadline_watch",
+      "clear_deadline_watch"
     ],
     "northstar": [
       "get_privacy_profile",
       "submit_local_dsar",
       "get_data_categories",
       "get_retention_policy",
-      "submit_dsar_window"
+      "submit_dsar_window",
+      "submit_company_dsar",
+      "get_dsar_status"
     ],
     "velogrid": [
       "get_privacy_profile",
       "submit_local_dsar",
       "get_data_categories",
       "get_retention_policy",
-      "submit_dsar_window"
+      "submit_dsar_window",
+      "submit_company_dsar",
+      "get_dsar_status"
     ]
   },
   "receiptFields": [

@@ -202,11 +202,11 @@ test("MCP stateless discovery advertises the pinned protocol", () => {
   assert.deepEqual(unsupported.body.error.data, { supported: ["2026-07-28"], requested: "2025-06-18" });
 });
 
-test("MCP exposes only the three read-only tools in stable order", () => {
+test("MCP exposes only the four read-only tools in stable order", () => {
   const result = handleMcpMessage({ jsonrpc: "2.0", id: 2, method: "tools/list", params: { _meta: mcpMeta } });
   assert.equal(result.body.result.resultType, "complete");
   assert.equal(result.body.result.cacheScope, "public");
-  assert.deepEqual(result.body.result.tools.map(x => x.name), ["list_jurisdictions", "calculate_statutory_deadline", "get_escalation_authority"]);
+  assert.deepEqual(result.body.result.tools.map(x => x.name), ["list_jurisdictions", "calculate_statutory_deadline", "get_escalation_authority", "audit_statutory_extension"]);
   assert.ok(result.body.result.tools.every(x => x.inputSchema.additionalProperties === false));
   assert.match(result.body.result.tools[1].inputSchema.properties.receiptTimeZone.description, /IANA business receipt time zone/);
   // Input timestamps are ISO 8601 instants, not date-only JSON Schema values.
@@ -257,7 +257,7 @@ test("MCP HTTP handler validates modern headers, exact origins and security head
   assert.equal(response.statusCode, 200);
   assert.equal(response.headers["Access-Control-Allow-Origin"], "https://rightsmesh-desk.vercel.app");
   assert.equal(response.headers["X-Content-Type-Options"], "nosniff");
-  assert.deepEqual(JSON.parse(response.body).result.tools.map(x => x.name), ["list_jurisdictions", "calculate_statutory_deadline", "get_escalation_authority"]);
+  assert.deepEqual(JSON.parse(response.body).result.tools.map(x => x.name), ["list_jurisdictions", "calculate_statutory_deadline", "get_escalation_authority", "audit_statutory_extension"]);
   const forbiddenResponse = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(body = "") { this.body = body; } };
   mcpHandler({ ...request, headers: { ...request.headers, origin: "https://evil.example" } }, forbiddenResponse);
   assert.equal(forbiddenResponse.statusCode, 403);
@@ -305,10 +305,10 @@ test("bridge action registry exposes only read-only tools while local registry a
   const local = [], remote = [];
   registerLocalActions({ register: action => local.push(action) });
   registerBridgeActions({ register: action => remote.push(action) });
-  assert.equal(local.length, 5);
-  assert.deepEqual(local.filter(a => a.effect === "read").map(a => a.name), ["list_jurisdictions", "calculate_statutory_deadline", "get_escalation_authority"]);
+  assert.equal(local.length, 6);
+  assert.deepEqual(local.filter(a => a.effect === "read").map(a => a.name), ["list_jurisdictions", "calculate_statutory_deadline", "get_escalation_authority", "audit_statutory_extension"]);
   assert.deepEqual(local.filter(a => a.effect === "write").map(a => a.name), ["save_deadline_watch", "clear_deadline_watch"]);
-  assert.equal(remote.length, 3);
+  assert.equal(remote.length, 4);
   assert.ok(remote.every(action => action.effect === "read"));
   assert.ok(remote.every(action => action.availability === "bridge" && action.callerOrigins.length === 1 && action.callerOrigins[0] === "*"));
   assert.deepEqual(BRIDGE_CALLER_ORIGINS, ["https://rightsmesh-desk.vercel.app", "https://iksanpolo.github.io", "https://velogrid-privacy.vercel.app"]);

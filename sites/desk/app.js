@@ -1,4 +1,6 @@
 import { buildLocalMailtoDraft, deskInstance, verifyReceiptJsonPayload } from "./desk-core.mjs";
+import { createVaultUi, downloadText } from "./desk-vault-ui.js";
+import { createSweepUi } from "./desk-sweep-ui.js";
 
 const jurisdictionEl = document.querySelector("#desk-jurisdiction");
 const rightEl = document.querySelector("#desk-right");
@@ -13,8 +15,7 @@ const emailLink = document.querySelector("#btn-open-email");
 const draftPreviewEl = document.querySelector("#draft-preview");
 const lockBtn = document.querySelector("#btn-lock-receipt");
 const exportBtn = document.querySelector("#btn-export-vault");
-const vaultCountEl = document.querySelector("#vault-count");
-const vaultListEl = document.querySelector("#vault-list");
+
 const feedbackEl = document.querySelector("#vault-feedback");
 const unknownBannerEl = document.querySelector("#unknown-outcome-banner");
 const lockDialog = document.querySelector("#lock-confirm-dialog");
@@ -39,6 +40,8 @@ const companyPages = new Map([
   ["northstar", "https://iksanpolo.github.io/rightsmesh-oaw2027/"],
   ["velogrid", "https://velogrid-privacy.vercel.app/"]
 ]);
+const sweepUi = createSweepUi({ openCompanyForm });
+const vaultUi = createVaultUi({ showFeedback, onImport: () => sweepUi.render() });
 
 function finishCompanyRequest() {
   clearInterval(companyRequest.timer);
@@ -46,25 +49,25 @@ function finishCompanyRequest() {
   openCompanyBtn.disabled = false;
 }
 
-function openCompanyForm() {
-  if (companyRequest) return;
-  const companyPage = companyPages.get(companySelect.value);
-  if (!companyPage) return;
+function openCompanyForm({ companyId = companySelect.value, jurisdiction = jurisdictionEl.value, right = rightEl.value, sweepId } = {}) {
+  if (companyRequest) return false;
+  const companyPage = companyPages.get(companyId);
+  if (!companyPage) return false;
   const url = new URL(companyPage);
   url.searchParams.set("rightsmesh", "desk");
   const started = deskInstance.writeWindowController.beginRequest({
-    companyOrigin: url.origin, jurisdiction: jurisdictionEl.value, right: rightEl.value
+    companyOrigin: url.origin, jurisdiction, right
   });
   if (!started.ok) {
     companyStatus.textContent = started.reason;
-    return;
+    return false;
   }
-  const { nonce, companyOrigin, jurisdiction, right, expiresAt } = started.data;
+  const { nonce, companyOrigin, expiresAt } = started.data;
   const child = window.open(url.href, "_blank", "popup");
   if (!child) {
     deskInstance.writeWindowController.resolveClosedOrTimedOut(nonce);
     companyStatus.textContent = "Your browser blocked the form window. Allow pop-ups and try again.";
-    return;
+    return false;
   }
   deskInstance.writeWindowController.attachWindowRef(nonce, child);
   unknownBannerEl.hidden = true;
@@ -76,11 +79,13 @@ function openCompanyForm() {
     finishCompanyRequest();
     companyStatus.textContent = outcome.reason;
     unknownBannerEl.hidden = false;
+    if (sweepId) sweepUi.message(`${outcome.reason} Check the company window and the Vault before retrying.`, true);
   }, 250);
   companyRequest = {
-    child, timer, companyOrigin,
+    child, timer, companyOrigin, companyId, sweepId,
     context: { type: "rm.context", nonce, jurisdiction, right, expiresAt }
   };
+  return true;
 }
 
 function showFeedback(message, isWarning = false) {
@@ -112,48 +117,8 @@ function refreshLocalMailto() {
 }
 
 function renderVault() {
-  const state = deskInstance.getDeskState().data;
-  vaultCountEl.textContent = String(state.vaultCount);
-  lockBtn.disabled = !state.activeDraft;
-
-  if (state.vaultReceipts.length === 0) {
-    vaultListEl.innerHTML = '<li class="help-note">No receipts saved yet. Generate a local draft and lock it, or import a company receipt.</li>';
-    return;
-  }
-
-  vaultListEl.textContent = "";
-  for (const item of state.vaultReceipts) {
-    const li = document.createElement("li");
-    li.className = "vault-card";
-
-    const targetLabel = item.dueDate
-      ? `Company target date: ${item.dueDate}`
-      : "No company target date was given for this request.";
-    const statutoryLabel = item.statutoryDueDate
-      ? `Estimated statutory response date (StatuteClock): ${item.statutoryDueDate}`
-      : "Estimated statutory response date: calculate separately in StatuteClock.";
-
-    const title = document.createElement("strong");
-    title.textContent = `${item.ticketId} — ${item.sourceLabel}`;
-    li.appendChild(title);
-
-    const targetP = document.createElement("div");
-    targetP.textContent = targetLabel;
-    li.appendChild(targetP);
-
-    const statP = document.createElement("div");
-    statP.textContent = statutoryLabel;
-    li.appendChild(statP);
-
-    const codeDiv = document.createElement("div");
-    codeDiv.textContent = "Verification code: ";
-    const codeEl = document.createElement("code");
-    codeEl.textContent = item.sha256Receipt;
-    codeDiv.appendChild(codeEl);
-    li.appendChild(codeDiv);
-
-    vaultListEl.appendChild(li);
-  }
+  lockBtn.disabled = !deskInstance.getDeskState().data.activeDraft;
+  vaultUi.render();
 }
 
 function selectedCase() {
@@ -228,18 +193,13 @@ async function handleConfirmLock() {
     return;
   }
   renderVault();
+  sweepUi.render();
   showFeedback(`Locked receipt ${res.data.ticketId} in the Evidence Vault without personal details.`);
 }
 
 function handleExportVault() {
-  const bundle = deskInstance.exportNonPiiVaultBundle();
-  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "rightsmesh-evidence-vault-non-pii.json";
-  link.click();
-  URL.revokeObjectURL(url);
+  const bundle = deskInstance.exportNonPiiVaultBundle({ includeEvidence: true });
+  downloadText(JSON.stringify(bundle, null, 2), "rightsmesh-evidence-vault-non-pii.json", "application/json");
 }
 
 generateBtn?.addEventListener("click", handleGenerateDraft);
@@ -306,7 +266,7 @@ async function handleTamperDemo() {
 }
 
 exportBtn?.addEventListener("click", handleExportVault);
-openCompanyBtn?.addEventListener("click", openCompanyForm);
+openCompanyBtn?.addEventListener("click", () => openCompanyForm());
 loadLatestReceiptBtn?.addEventListener("click", handleLoadLatestReceipt);
 verifyReceiptBtn?.addEventListener("click", handleVerifyReceipt);
 tamperDemoBtn?.addEventListener("click", handleTamperDemo);
@@ -324,14 +284,23 @@ window.addEventListener("message", event => {
   if (!result.ignored && result.ok) {
     finishCompanyRequest();
     const imported = deskInstance.importCompanyReceipt(result.data, {
-      sourceLabel: "Verified Company Write Window"
+      sourceLabel: request.companyId === "northstar" ? "Northstar Cloud (Company Write Window)" : "VeloGrid AdTech (Company Write Window)",
+      caseContext: { jurisdiction: request.context.jurisdiction, right: request.context.right, companyId: request.companyId }
     });
     if (imported.ok) {
       if (unknownBannerEl) unknownBannerEl.hidden = true;
       renderVault();
+      if (request.sweepId) {
+        const update = deskInstance.updateSweepCompanyStatus({
+          sweepId: request.sweepId, companyId: request.companyId, status: "submitted", ticketId: imported.data.ticketId
+        });
+        sweepUi.message(update.ok ? "Company receipt saved. Link the receipt in the queue to mark its evidence as locked." : `Receipt saved, but sweep queue not updated: ${update.reason}`, !update.ok);
+      }
+      sweepUi.render();
       companyStatus.textContent = `Saved company receipt ${imported.data.ticketId} to the Evidence Vault.`;
     } else {
       companyStatus.textContent = imported.reason;
+      if (request.sweepId) sweepUi.message(imported.reason, true);
     }
   }
 });

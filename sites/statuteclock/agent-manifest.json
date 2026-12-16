@@ -57,6 +57,7 @@
       "list_jurisdictions",
       "calculate_statutory_deadline",
       "get_escalation_authority",
+      "audit_statutory_extension",
       "save_deadline_watch",
       "clear_deadline_watch"
     ]

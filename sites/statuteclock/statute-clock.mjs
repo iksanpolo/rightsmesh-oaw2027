@@ -177,4 +177,69 @@ export function calculateStatutoryDeadline(input = {}) {
   return { ok: true, data: { dueDate: formatDate(due), dueAt, kind: "statutory", sourceId, explanation: `Base statutory period: ${amount} ${unit} from the applicable trigger. This calculation is informational and does not assess exceptions or whether a request is valid.${special}` } };
 }
 
+const EXTENSION_CITATIONS = {
+  gdpr_eu: "EU GDPR Article 12(3) — https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+  uk_gdpr: "UK GDPR Article 12A(3)–(4), inserted by Data (Use and Access) Act 2025 section 76 — https://www.legislation.gov.uk/ukpga/2025/18/section/76; ICO right-of-access timing guidance — https://ico.org.uk/media2/5txar1ff/right-of-access.pdf",
+  ccpa_ca: "Cal. Civ. Code § 1798.130(a)(2) — https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1798.130.; 11 CCR § 7021(b) — https://cppa.ca.gov/regulations/pdf/ccpa_regs_coic.pdf"
+};
+const PDP_ARTICLES = { access: "32(2)", correct: "30(1)", withdraw_consent: "40(2)", restrict_processing: "41(1)", delete: "43" };
+
+function extensionCitation(jurisdiction, right) {
+  if (jurisdiction === "pdp_id") {
+    const article = PDP_ARTICLES[right];
+    return `Indonesia Law No. 27 of 2022 (UU PDP)${article ? ` Article ${article}` : ""} — https://peraturan.bpk.go.id/Download/224884/UU%20Nomor%2027%20Tahun%2022.pdf`;
+  }
+  return EXTENSION_CITATIONS[jurisdiction];
+}
+
+export function auditStatutoryExtension(input = {}) {
+  const allowed = new Set(["jurisdiction", "right", "submittedAt", "companyClaimedDueDate", "clockStartAt", "ukRegion", "euHolidayDates", "businessTimeZone"]);
+  if (!input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).some(key => !allowed.has(key))) return { ok: false, reason: "invalid_arguments" };
+  const { jurisdiction, right, submittedAt, companyClaimedDueDate, clockStartAt, ukRegion, euHolidayDates, businessTimeZone } = input;
+  const base = calculateStatutoryDeadline({ jurisdiction, right, receivedAt: submittedAt, clockStartAt, ukHolidayRegion: ukRegion, euHolidayDates, receiptTimeZone: businessTimeZone });
+  if (!isCalendarDate(companyClaimedDueDate)) return { ok: false, reason: "companyClaimedDueDate_must_be_valid_yyyy_mm_dd" };
+  let missingBaseReason;
+  if (!base.ok) {
+    if (base.reason === "receivedAt_must_be_valid_iso8601_with_offset" && submittedAt === undefined) {
+      missingBaseReason = "Provide the submission timestamp with its UTC offset to verify the base deadline.";
+    } else if (base.reason === "receipt_time_zone_required_for_ccpa_ca" && businessTimeZone === undefined) {
+      missingBaseReason = "Provide the business time zone to verify the California base deadline.";
+    } else {
+      return base;
+    }
+  }
+  const baseDueDate = base.data?.dueDate ?? null;
+  const articleCitation = extensionCitation(jurisdiction, right);
+  if (baseDueDate === null) {
+    const reason = missingBaseReason ?? base.data.explanation;
+    return { ok: true, data: { verdict: "unverifiable_base_deadline", reason, baseDueDate, maxExtendedDueDate: null, extensionPermitted: null, daysBeyondBase: null, daysBeyondMax: null, articleCitation, summary: `No extension ceiling can be verified without a base deadline. ${reason}` } };
+  }
+  const baseDate = parseOffsetTimestamp(`${baseDueDate}T00:00:00Z`);
+  const claim = parseOffsetTimestamp(`${companyClaimedDueDate}T00:00:00Z`);
+  const extensionPermitted = jurisdiction !== "pdp_id";
+  let maxDate = baseDate;
+  if (jurisdiction === "gdpr_eu" || jurisdiction === "uk_gdpr") {
+    const uk = jurisdiction === "uk_gdpr";
+    if (uk) {
+      const start = parseOffsetTimestamp(clockStartAt);
+      const ukStart = datePartsInTimeZone(start.epoch, "Europe/London");
+      maxDate = nextWorkingDay(localDeadline(ukStart, "calendar_month", 3), UK_BANK_HOLIDAYS[ukRegion], FIRST_HOLIDAY_YEAR, LAST_HOLIDAY_YEAR);
+    } else {
+      maxDate = nextWorkingDay(localDeadline(baseDate, "calendar_month", 2), new Set(euHolidayDates), 1, 9999);
+    }
+  } else if (jurisdiction === "ccpa_ca") {
+    maxDate = localDeadline(baseDate, "calendar_days", 45);
+  }
+  if (!maxDate || maxDate.y > 9999) return { ok: false, reason: "extension_limit_outside_supported_calendar" };
+  const maxExtendedDueDate = formatDate(maxDate);
+  const daysBeyond = date => Math.max(0, (claim.epoch - utcTimestamp(date.y, date.mo, date.d)) / 86_400_000);
+  const daysBeyondBase = daysBeyond(baseDate);
+  const daysBeyondMax = daysBeyond(maxDate);
+  const verdict = !daysBeyondBase ? "within_base_deadline" : !extensionPermitted ? "extension_not_permitted" : daysBeyondMax ? "exceeds_statutory_limit" : "within_statutory_extension";
+  const limit = extensionPermitted ? `estimated extension ceiling ${maxExtendedDueDate}` : "no extension is encoded for the 3 × 24-hour rule";
+  const ukNote = jurisdiction === "uk_gdpr" ? " Per ICO guidance, the UK GDPR three-month extension ceiling is counted from the original verified clock start in UK local time, then rolled forward if it falls on a weekend or regional bank holiday." : "";
+  const summary = `Claimed date ${companyClaimedDueDate}; base deadline ${baseDueDate}; ${limit}. This calendar comparison does not verify notice or eligibility.${ukNote}`;
+  return { ok: true, data: { verdict, daysBeyondBase, daysBeyondMax, articleCitation, extensionPermitted, baseDueDate, maxExtendedDueDate, summary } };
+}
+
 export const statuteClockInternals = Object.freeze({ parseOffsetTimestamp, localDeadline, formatOffsetInstant });

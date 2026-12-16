@@ -224,18 +224,21 @@ test("Northstar and VeloGrid bridges expose public reads with wildcard callerOri
 
     assert.deepEqual(
       local.map(t => t.name).sort(),
-      ["get_data_categories", "get_privacy_profile", "get_retention_policy", "submit_dsar_window", "submit_local_dsar"],
+      ["get_data_categories", "get_dsar_status", "get_privacy_profile", "get_retention_policy", "submit_dsar_window", "submit_local_dsar"],
       label
     );
     assert.deepEqual(
       bridge.map(t => t.name).sort(),
-      ["get_data_categories", "get_privacy_profile", "get_retention_policy", "submit_company_dsar"],
+      ["get_data_categories", "get_dsar_status", "get_privacy_profile", "get_retention_policy", "submit_company_dsar"],
       label
     );
     const reads = bridge.filter(t => t.effect === "read");
     const writes = bridge.filter(t => t.effect !== "read");
-    assert.equal(reads.length, 3, label);
-    assert.ok(reads.every(t => t.availability === "bridge" && t.callerOrigins.length === 1 && t.callerOrigins[0] === "*"), label);
+    assert.equal(reads.length, 4, label);
+    for (const read of reads) {
+      assert.equal(read.availability, read.name === "get_dsar_status" ? "top-level" : "bridge", label);
+      assert.deepEqual(read.callerOrigins, ["*"], label);
+    }
     assert.equal(writes.length, 1, label);
     assert.equal(writes[0].name, "submit_company_dsar", label);
     assert.equal(writes[0].effect, "irreversible", label);

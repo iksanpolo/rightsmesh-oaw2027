@@ -12,6 +12,11 @@ import {
 } from "./kit/receipt.mjs";
 import { createDeskWriteWindowController } from "./kit/write-window.mjs";
 import { getIndustryPreset } from "./kit/industry-presets.mjs";
+import { buildEscalationDossier, fail, parseTicketStatusSnapshot, validOptionalDate } from "./desk-evidence.mjs";
+import { createSweepController } from "./desk-sweep.mjs";
+import { auditVault, exportVaultBundle, parseVaultJson } from "./desk-vault.mjs";
+export { buildEscalationDossier, evaluateReceiptCompliance, REGULATOR_AUTHORITIES, TICKET_STATUSES } from "./desk-evidence.mjs";
+export { highlightRetentionRisks, SWEEP_COMPANIES, validateCustomSweepCompany } from "./desk-sweep.mjs";
 
 const EMPTY_OBJECT_SCHEMA = Object.freeze({
   type: "object",
@@ -253,6 +258,14 @@ export function createRightsMeshDesk(config = {}) {
   const vaultEntries = [];
 
   const nowIso = config.nowIso || (() => new Date().toISOString());
+  const sweepController = createSweepController({
+    nowIso,
+    legalBasis: LEGAL_BASIS_BY_JURISDICTION,
+    findReceipt: ticketId => {
+      const matches = vaultEntries.filter(entry => entry.ticketId === ticketId);
+      return matches.length === 1 ? matches[0] : null;
+    }
+  });
   const writeWindowController = createDeskWriteWindowController({
     allowlistedOrigins: config.allowlistedOrigins || DESK_ALLOWLISTED_COMPANY_ORIGINS,
     now: config.now
@@ -416,7 +429,9 @@ export function createRightsMeshDesk(config = {}) {
 
     lockInFlight = true;
     const reservedVersion = version + 1;
-    const reservedCounter = ticketCounter + 1;
+    const previousCounter = ticketCounter;
+    let reservedCounter = previousCounter + 1;
+    while (vaultEntries.some(entry => entry.ticketId === `RM-ESC-${String(reservedCounter).padStart(4, "0")}`)) reservedCounter += 1;
     version = reservedVersion;
     ticketCounter = reservedCounter;
     try {
@@ -450,14 +465,14 @@ export function createRightsMeshDesk(config = {}) {
       };
     } catch (err) {
       version = reservedVersion - 1;
-      ticketCounter = reservedCounter - 1;
+      ticketCounter = previousCounter;
       throw err;
     } finally {
       lockInFlight = false;
     }
   }
 
-  function importCompanyReceipt(rawReceipt, { sourceLabel = "Company Peer Receipt", statutoryDueDate = null } = {}) {
+  function importCompanyReceipt(rawReceipt, { sourceLabel = "Company Peer Receipt", statutoryDueDate = null, caseContext } = {}) {
     const piiCheck = assertNoPii({ rawReceipt, sourceLabel, statutoryDueDate }, "vaultImport");
     if (!piiCheck.ok) return piiCheck;
     const parsed = toAgentReceipt(rawReceipt);
@@ -472,10 +487,36 @@ export function createRightsMeshDesk(config = {}) {
       statutoryDueDate,
       lockedAt: nowIso(),
       verifiableLocally: false,
-      record: null
+      record: null,
+      ...(VALID_JURISDICTIONS.includes(caseContext?.jurisdiction) && VALID_RIGHTS.includes(caseContext?.right) && {
+        jurisdiction: caseContext.jurisdiction,
+        right: caseContext.right,
+        ...(["northstar", "velogrid"].includes(caseContext.companyId) && { companyId: caseContext.companyId })
+      })
     });
     version += 1;
     return { ok: true, data: parsed.data };
+  }
+
+  function getVaultEntries() {
+    return structuredClone(vaultEntries);
+  }
+
+  function recordTicketStatusSnapshot(input) {
+    const parsed = parseTicketStatusSnapshot(input);
+    if (!parsed.ok) return parsed;
+    const { snapshot } = parsed;
+    const matches = vaultEntries.filter(entry => entry.ticketId === snapshot.ticketId);
+    if (matches.length !== 1) return fail("The ticket is missing or ambiguous in the Vault.");
+    const [entry] = matches;
+    if (entry.statusSnapshot && snapshot.status === "not_found" && entry.statusSnapshot.status !== "not_found") {
+      return fail("A lookup miss (not_found) cannot overwrite an existing recorded ticket status.");
+    }
+    if (entry.statusSnapshot && Date.parse(snapshot.updatedAt) < Date.parse(entry.statusSnapshot.updatedAt)) {
+      return fail("An older snapshot cannot replace the latest ticket status.");
+    }
+    entry.statusSnapshot = snapshot;
+    return { ok: true, snapshot: { ...snapshot } };
   }
 
   async function verifyVaultEntry(ticketId) {
@@ -520,21 +561,40 @@ export function createRightsMeshDesk(config = {}) {
     };
   }
 
-  function exportNonPiiVaultBundle() {
-    return {
-      schema: "rightsmesh-evidence-vault/v1",
-      exportedAt: nowIso(),
-      personalDataIncluded: false,
-      entries: vaultEntries.map(e => ({
-        ticketId: e.ticketId,
-        dueDate: e.dueDate,
-        sha256Receipt: e.sha256Receipt,
-        sourceLabel: e.sourceLabel,
-        companyTargetDate: e.companyTargetDate,
-        statutoryDueDate: e.statutoryDueDate,
-        lockedAt: e.lockedAt
-      }))
-    };
+  function exportNonPiiVaultBundle({ includeEvidence = false } = {}) {
+    const entries = includeEvidence ? vaultEntries : vaultEntries.map(({
+      ticketId, dueDate, sha256Receipt, sourceLabel, companyTargetDate, statutoryDueDate, lockedAt
+    }) => ({ ticketId, dueDate, sha256Receipt, sourceLabel, companyTargetDate, statutoryDueDate, lockedAt }));
+    return exportVaultBundle(entries, nowIso());
+  }
+
+  function importVaultJson(rawJsonText) {
+    if (lockInFlight) return fail("Wait for the current receipt lock to finish before importing.");
+    const parsed = parseVaultJson(rawJsonText);
+    if (!parsed.ok) return parsed;
+    const tickets = new Set(vaultEntries.map(entry => entry.ticketId));
+    const additions = parsed.entries.filter(entry => {
+      if (tickets.has(entry.ticketId)) return false;
+      tickets.add(entry.ticketId);
+      return true;
+    });
+    if (additions.length) {
+      vaultEntries.unshift(...additions);
+      version += 1;
+    }
+    return { ok: true, importedCount: additions.length, skippedDuplicateCount: parsed.entries.length - additions.length, totalCount: vaultEntries.length };
+  }
+
+  function verifyAllVaultReceipts() {
+    return auditVault(vaultEntries);
+  }
+
+  function setReceiptStatutoryDueDate({ ticketId, sha256Receipt, statutoryDueDate }) {
+    if (!validOptionalDate(statutoryDueDate)) return fail("Use a valid StatuteClock date (YYYY-MM-DD) or leave it blank.");
+    const entry = vaultEntries.find(item => item.ticketId === ticketId && item.sha256Receipt === sha256Receipt);
+    if (!entry) return fail("Receipt not found in the Vault.");
+    entry.statutoryDueDate = statutoryDueDate ?? null;
+    return { ok: true };
   }
 
   async function callTool(name, args = {}) {
@@ -554,14 +614,21 @@ export function createRightsMeshDesk(config = {}) {
 
   return {
     getDeskState,
+    ...sweepController,
+    buildEscalationDossier: args => buildEscalationDossier(args, nowIso),
     setJurisdictionAndRight,
     draftDsarLetter,
     preflightLockEscalationReceipt,
     lockEscalationReceipt,
     importCompanyReceipt,
+    getVaultEntries,
+    recordTicketStatusSnapshot,
     verifyVaultEntry,
     getReceiptForVerification,
     exportNonPiiVaultBundle,
+    importVaultJson,
+    verifyAllVaultReceipts,
+    setReceiptStatutoryDueDate,
     writeWindowController,
     callTool
   };

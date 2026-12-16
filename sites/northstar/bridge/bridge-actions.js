@@ -40,5 +40,16 @@ export function registerActions(registry) {
     execute: args => callNorthstarTool("get_retention_policy", args)
   });
 
+  registry.register({
+    name: "get_dsar_status",
+    description: TOOLS_BY_NAME.get_dsar_status.description,
+    effect: "read",
+    // Run the read in the company's own window to access its first-party ledger.
+    availability: "top-level",
+    callerOrigins: ["*"],
+    inputSchema: TOOLS_BY_NAME.get_dsar_status.inputSchema,
+    execute: args => callNorthstarTool("get_dsar_status", args)
+  });
+
   registry.register(WriteWindow.definition());
 }

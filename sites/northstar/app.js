@@ -42,3 +42,51 @@ export const NorthstarPage = {
 };
 
 renderPublicData();
+
+const statusForm = document.querySelector("#ticket-status-form");
+const statusInput = document.querySelector("#ticket-status-id");
+const statusButton = document.querySelector("#ticket-status-submit");
+const statusOutput = document.querySelector("#ticket-status-result");
+if (statusForm && statusInput && statusButton && statusOutput) {
+  const runStatusCheck = (notifyDesk = false) => {
+    const result = northstarPeer.getDsarStatus({ ticketId: statusInput.value });
+    statusOutput.textContent = !result.ok ? result.reason : !result.found ? result.message : [
+      `Status: ${result.status.replaceAll("_", " ")}.`,
+      `Updated: ${result.updatedAt}.`,
+      `Company target (not a statutory deadline): ${result.companyTargetDate ?? "none"}.`,
+      `Extension claimed: ${result.extensionClaimed ? "yes" : "no"}.`,
+      result.extensionReason ? `Reason: ${result.extensionReason}.` : ""
+    ].filter(Boolean).join(" ");
+    if (notifyDesk && result.ok && window.opener && !window.opener.closed) {
+      if (result.found) {
+        window.opener.postMessage({
+          type: "rightsmesh.status_snapshot",
+          payload: {
+            ticketId: result.ticketId,
+            status: result.status,
+            updatedAt: result.updatedAt,
+            companyTargetDate: result.companyTargetDate ?? null,
+            extensionClaimed: Boolean(result.extensionClaimed),
+            extensionReason: result.extensionReason ?? null
+          }
+        }, CONFIGURED_DESK_ORIGIN);
+      } else {
+        window.opener.postMessage({
+          type: "rightsmesh.status_lookup_miss",
+          payload: { ticketId: result.ticketId, message: result.message }
+        }, CONFIGURED_DESK_ORIGIN);
+      }
+    }
+  };
+  statusForm.addEventListener("submit", event => {
+    event.preventDefault();
+    runStatusCheck(true);
+  });
+  statusInput.addEventListener("input", () => { statusOutput.textContent = ""; });
+  statusButton.disabled = false;
+  const checkTicket = new URLSearchParams(window.location.search).get("checkTicket");
+  if (checkTicket) {
+    statusInput.value = checkTicket;
+    runStatusCheck(true);
+  }
+}

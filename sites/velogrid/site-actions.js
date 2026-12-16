@@ -1,6 +1,7 @@
 import { callVelogridTool, VELOGRID_TOOLS } from "./velogrid-peer.mjs";
 
 export function registerActions(registry) {
+  // get_dsar_status is a catalog read; local ticket updates are not agent tools.
   for (const tool of VELOGRID_TOOLS) {
     registry.register({
       name: tool.name,

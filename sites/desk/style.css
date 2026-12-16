@@ -271,3 +271,74 @@ dialog.confirm-dialog::backdrop {
   white-space: nowrap;
   border: 0;
 }
+
+.case-editor {
+  border-top: 1px solid var(--border);
+  margin-top: 1rem;
+  padding-top: .25rem;
+}
+
+.field input[type="date"] {
+  max-width: 100%;
+  min-height: 2.5rem;
+  padding: .4rem .55rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.badge-row { display: flex; flex-wrap: wrap; gap: .3rem; margin: .35rem 0; }
+.desk-badge {
+  display: inline-block;
+  padding: .12rem .45rem;
+  border: 1px solid var(--border);
+  border-radius: .85rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: .78rem;
+  font-weight: 600;
+}
+.desk-badge-warning { border-color: var(--warn-border); background: var(--warn-bg); color: #624013; }
+.document-preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 32rem;
+  overflow: auto;
+  padding: .75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  font: .85rem/1.5 ui-monospace, monospace;
+}
+
+.sweep-section { grid-column: 1 / -1; }
+.sweep-options { min-inline-size: 0; margin: 0 0 .75rem; border: 1px solid var(--border); border-radius: 6px; }
+#sweep-company-options { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+.sweep-option { display: inline-flex; align-items: center; gap: .35rem; overflow-wrap: anywhere; }
+.sweep-option input { flex: none; }
+.sweep-custom-form { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; }
+.sweep-custom-form .field { margin: 0; flex: 1 1 14rem; min-width: 0; }
+#sweep-progress { display: block; width: 100%; accent-color: var(--accent); }
+#sweep-queue .vault-card > .desk-badge { margin-inline-start: .5rem; }
+.sweep-link { margin-block: .75rem .25rem; }
+.sweep-link > button { margin-top: .4rem; }
+.retention-highlight > * { background: var(--warn-bg); }
+.retention-reason { font-weight: 600; margin-top: .25rem; }
+.retention-flags .desk-badge { margin: .25rem .25rem 0 0; }
+:where(button, a, select, input, pre, [tabindex]):focus-visible { outline: 2px solid #235ca1; outline-offset: 2px; }
+
+@media print {
+  @page { margin: 16mm; }
+  body, #evidence-vault, .vault-card, .document-preview { background: white; color: black; }
+  header.hero, .workbench > :not(#evidence-vault), dialog, button, .btn-row, .no-print,
+  #verify-receipt-panel, #unknown-outcome-banner, #vault-feedback { display: none !important; }
+  main.workbench { display: block; max-width: none; margin: 0; padding: 0; }
+  #evidence-vault { border: none; box-shadow: none; padding: 0; }
+  .vault-list { display: block; }
+  .vault-card { break-inside: avoid; margin-bottom: .5rem; }
+  .document-preview { overflow: visible; max-height: none; border: none; padding: 0; }
+  .print-dossier-only #evidence-vault > :not(#dossier-output) { display: none !important; }
+  .print-dossier-only #dossier-output { border: none; margin: 0; padding: 0; }
+}

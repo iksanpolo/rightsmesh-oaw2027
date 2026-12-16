@@ -19,6 +19,7 @@ export const STATUTE_LOCAL_WRITE_TOOLS = Object.freeze([
 ]);
 
 export function registerActions(registry) {
+  // Share the read-only catalog (including audit_statutory_extension) with MCP.
   for (const tool of STATUTE_TOOLS) {
     registry.register({
       name: tool.name,

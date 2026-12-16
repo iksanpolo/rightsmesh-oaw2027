@@ -36,7 +36,7 @@
         <div data-jurisdiction="gdpr_eu" hidden>
           <label for="euHolidayDates">Public holidays for the country that applies to your request</label>
           <input id="euHolidayDates" name="euHolidayDates" type="text" placeholder="2026-12-25, 2026-12-28" aria-describedby="euHolidaysHelp" autocomplete="off">
-          <small id="euHolidaysHelp">Check the official calendar around one month after receipt. Include consecutive holidays through the next working day. Enter dates as YYYY-MM-DD, separated by commas.</small>
+          <small id="euHolidaysHelp">Check the official calendar around one month after receipt. For an extension audit, also check around two months after the base response date. Include consecutive holidays through the next working day. Enter dates as YYYY-MM-DD, separated by commas.</small>
           <label class="checkbox-label"><input id="euHolidaysConfirmed" name="euHolidaysConfirmed" type="checkbox"> I checked the official calendar and entered every holiday that applies. An empty list means I checked and found none.</label>
         </div>
         <div data-jurisdiction="ccpa_ca" hidden>
@@ -64,6 +64,16 @@
         <button id="save-watch-btn" type="button" disabled>Save to comparison list</button>
         <button id="clear-watch-btn" type="button" disabled>Clear comparison list</button>
       </div>
+    </section>
+    <section aria-labelledby="extension-audit-title">
+      <h2 id="extension-audit-title">Audit a Company Extension Claim</h2>
+      <p>This check uses the current case details above. It compares dates only; it does not verify notice or eligibility.</p>
+      <form id="extension-audit-form" method="dialog" data-nsdeploy-ignore>
+        <label for="companyClaimedDueDate">Company's claimed response date</label>
+        <input id="companyClaimedDueDate" name="companyClaimedDueDate" type="date" required>
+        <button type="submit" disabled>Audit Extension Claim</button>
+      </form>
+      <div id="extension-audit-result" class="result" aria-live="polite" role="status">Enter the date the company claims it will respond by.</div>
     </section>
     <section aria-labelledby="watchlist-title">
       <h2 id="watchlist-title">Saved deadline comparisons (local)</h2>

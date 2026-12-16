@@ -71,6 +71,17 @@
       </section>
     </div>
 
+    <section class="panel" aria-labelledby="ticket-status-heading">
+      <h2 id="ticket-status-heading">Check Ticket Status (Zero-PII)</h2>
+      <p>Use only the ticket ID on your receipt. This checks the company ledger available in this browser.</p>
+      <form id="ticket-status-form" method="dialog" data-nsdeploy-ignore>
+        <label for="ticket-status-id">Receipt ticket ID</label>
+        <input id="ticket-status-id" type="text" required maxlength="64" autocomplete="off" spellcheck="false">
+        <button id="ticket-status-submit" type="submit" disabled>Check Status</button>
+      </form>
+      <p id="ticket-status-result" role="status"></p>
+    </section>
+
     <section class="panel assistant-section" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading">Optional Northstar Privacy Assistant</h2>
       <p class="assistant-note">Optional browser chat. If you add your own AI provider key below, chat messages and public page tool results are sent to your chosen provider. Do not enter personal data in chat.</p>

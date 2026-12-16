@@ -2,7 +2,7 @@ import { callStatuteTool, STATUTE_TOOLS } from "../statute-tools.mjs";
 
 const PROTOCOL = "2026-07-28";
 const SERVER_INFO = { name: "rightsmesh-statuteclock", version: "0.1.0" };
-const INSTRUCTIONS = "Stateless, read-only, source-backed deadline tools. Unsupported or unverified dates are null.";
+const INSTRUCTIONS = "Stateless, read-only, source-backed deadline tools, including a calendar-only audit of company extension claims. Unsupported or unverified dates are null. The audit does not verify notice or eligibility.";
 // Browser clients are the StatuteClock app itself plus the three peer origins.
 export const MCP_ALLOWED_ORIGINS = Object.freeze([
   "https://statuteclock-peer.vercel.app",

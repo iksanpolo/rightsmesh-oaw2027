@@ -42,4 +42,14 @@ export function registerActions(registry) {
     inputSchema: TOOLS_BY_NAME.get_escalation_authority.inputSchema,
     execute: args => callStatuteTool("get_escalation_authority", args)
   });
+
+  registry.register({
+    name: "audit_statutory_extension",
+    description: TOOLS_BY_NAME.audit_statutory_extension.description,
+    effect: "read",
+    availability: "bridge",
+    callerOrigins: ["*"],
+    inputSchema: TOOLS_BY_NAME.audit_statutory_extension.inputSchema,
+    execute: args => callStatuteTool("audit_statutory_extension", args)
+  });
 }
