@@ -1,3 +1,5 @@
+import {logEvent} from "./services.js";
+import { setupPersonal } from "./personal-ui.js";
 import { buildLocalMailtoDraft, deskInstance, verifyReceiptJsonPayload } from "./desk-core.mjs";
 import { createVaultUi, downloadText } from "./desk-vault-ui.js";
 import { createSweepUi } from "./desk-sweep-ui.js";
@@ -43,6 +45,8 @@ const companyPages = new Map([
 const sweepUi = createSweepUi({ openCompanyForm });
 const vaultUi = createVaultUi({ showFeedback, onImport: () => sweepUi.render() });
 
+const validateLetter = setupPersonal({generate:handleGenerateDraft,change:handleSelectionChange,refresh:refreshLocalMailto,renderVault});
+
 function finishCompanyRequest() {
   clearInterval(companyRequest.timer);
   companyRequest = null;
@@ -81,6 +85,7 @@ function openCompanyForm({ companyId = companySelect.value, jurisdiction = juris
     unknownBannerEl.hidden = false;
     if (sweepId) sweepUi.message(`${outcome.reason} Check the company window and the Vault before retrying.`, true);
   }, 250);
+  logEvent("Opened a practice company form.");
   companyRequest = {
     child, timer, companyOrigin, companyId, sweepId,
     context: { type: "rm.context", nonce, jurisdiction, right, expiresAt }
@@ -98,13 +103,13 @@ function showFeedback(message, isWarning = false) {
 function refreshLocalMailto() {
   if (!latestDraft) {
     draftPreviewEl.value = "";
-    emailLink.href = "#";
+    validateLetter("");
     emailLink.setAttribute("aria-disabled", "true");
     return;
   }
   const { filledBody, mailtoHref } = buildLocalMailtoDraft({
     templateSubject: latestDraft.templateSubject,
-    templateBody: latestDraft.templateBody,
+    templateBody: localRefEl.value.trim() ? latestDraft.templateBody : latestDraft.templateBody.replace("- Account or customer reference: [YOUR ACCOUNT REFERENCE]\n", ""),
     industrySector: industryEl?.value || "general",
     recipientEmail: companyEmailEl.value,
     requesterName: localNameEl.value,
@@ -112,8 +117,7 @@ function refreshLocalMailto() {
     requesterAccountRef: localRefEl.value
   });
   draftPreviewEl.value = filledBody;
-  emailLink.href = mailtoHref;
-  emailLink.removeAttribute("aria-disabled");
+  validateLetter(filledBody, mailtoHref);
 }
 
 function renderVault() {
@@ -150,6 +154,7 @@ async function handleGenerateDraft() {
     return;
   }
   latestDraft = res.data;
+  logEvent("Prepared a letter on this device.");
   legalNoteEl.textContent = `${res.data.legalBasisLabel} (${res.data.legalCitation}) — ${res.data.legalBasisNote}`;
   refreshLocalMailto();
   renderVault();
@@ -210,7 +215,9 @@ for (const input of [companyEmailEl, localNameEl, localEmailEl, localRefEl]) {
   input?.addEventListener("input", refreshLocalMailto);
 }
 emailLink?.addEventListener("click", event => {
-  if (!latestDraft) event.preventDefault();
+  refreshLocalMailto();
+  if (!latestDraft || !emailLink.hasAttribute("href")) event.preventDefault();
+  else logEvent("Asked your email app to open the letter. Delivery is unknown.");
 });
 lockBtn?.addEventListener("click", handleOpenLockDialog);
 confirmLockBtn?.addEventListener("click", handleConfirmLock);
@@ -277,6 +284,7 @@ window.addEventListener("message", event => {
   if (event.data?.type === "rm.ready" && !request.contextSent && Date.now() < request.context.expiresAt) {
     request.contextSent = true;
     request.child.postMessage(request.context, request.companyOrigin);
+    logEvent("Shared the selected region, request type and a temporary verification code with "+request.companyOrigin+".");
     companyStatus.textContent = "Review and confirm the demo request in the company window.";
     return;
   }
@@ -297,6 +305,7 @@ window.addEventListener("message", event => {
         sweepUi.message(update.ok ? "Company receipt saved. Link the receipt in the queue to mark its evidence as locked." : `Receipt saved, but sweep queue not updated: ${update.reason}`, !update.ok);
       }
       sweepUi.render();
+      logEvent("Saved a practice company receipt in this tab.");
       companyStatus.textContent = `Saved company receipt ${imported.data.ticketId} to the Evidence Vault.`;
     } else {
       companyStatus.textContent = imported.reason;

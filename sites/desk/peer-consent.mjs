@@ -19,7 +19,7 @@ function waitForPeer(start, remainingMs) {
 
 // Check the exact outgoing text before the runtime can show or reuse consent,
 // and block personal data typed directly into chat before it reaches the model or trace.
-export function guardPeerCalls(engine, { timeoutMs = 20_000 } = {}) {
+export function guardPeerCalls(engine, { timeoutMs = 20_000, activity = () => {} } = {}) {
   if (typeof engine.runTurn === "function") {
     const runTurn = engine.runTurn.bind(engine);
     engine.runTurn = async (userText, options = {}) => {
@@ -49,7 +49,9 @@ export function guardPeerCalls(engine, { timeoutMs = 20_000 } = {}) {
       throw new Error("Desk only shares predefined public lookup requests with its listed partners.");
     }
     if (typeof engine.onConsent !== "function") return "decline";
-    return requestConsent(info);
+    const answer = await requestConsent(info);
+    activity((answer==="allow" || answer==="always" ? "Allowed" : "Declined")+" a public lookup at "+info.peerOrigin+".");
+    return answer;
   };
 
   const resolveRemote = engine.resolveRemote.bind(engine);
@@ -59,6 +61,7 @@ export function guardPeerCalls(engine, { timeoutMs = 20_000 } = {}) {
     const session = await waitForPeer(() => resolveRemote(url, ...options), timeoutMs);
     return {
       async invoke(...args) {
+        activity("Requested public information from "+new URL(url).host+".");
         const result = await waitForPeer(() => session.invoke(...args), deadline - performance.now());
         const text = typeof result === "string" ? result : result?.text;
         const cleanText = typeof text === "string" ? text : "";
@@ -67,6 +70,7 @@ export function guardPeerCalls(engine, { timeoutMs = 20_000 } = {}) {
           throw new Error("Partner output contained personal data and was blocked.");
         }
         // Only bounded, PII-free text reaches Desk's model. Drop forms, action refs and private context.
+        activity("Checked the reply from "+new URL(url).host+" for personal details.");
         return cleanText.slice(0, PARTNER_OUTPUT_MAX_CHARS);
       }
     };

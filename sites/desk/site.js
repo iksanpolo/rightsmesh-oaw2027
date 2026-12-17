@@ -1,3 +1,4 @@
+import {logEvent} from "./services.js";
 import { DESK_TOOLS, deskInstance } from "./desk-core.mjs";
 import { guardPeerCalls } from "./peer-consent.mjs";
 
@@ -53,7 +54,7 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href
       });
       keepTraceMetadata(booted.trace);
-      guardPeerCalls(booted.engine);
+      guardPeerCalls(booted.engine,{activity:logEvent});
       AssistantMount.engine = booted.engine;
       const needsKey = !booted.engine.mockLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");

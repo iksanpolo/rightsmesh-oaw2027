@@ -342,3 +342,39 @@ dialog.confirm-dialog::backdrop {
   .print-dossier-only #evidence-vault > :not(#dossier-output) { display: none !important; }
   .print-dossier-only #dossier-output { border: none; margin: 0; padding: 0; }
 }
+
+.personal { border-top:4px solid #147365; overflow-wrap:anywhere }
+.personal .eyebrow { margin-top:1.3rem; color:#146459; font-weight:700 }
+.personal input,.personal select,#cases select { display:block; width:100%; min-height:44px; padding:.6rem; border:1px solid #8195aa; border-radius:7px; margin:.45rem 0 .85rem; font:inherit; background:white; color:var(--ink) }
+#goals,#matches { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.55rem; margin:.8rem 0 }
+#goals button,#matches button { text-align:left; min-height:52px; background:#edf6f4; color:#104c46; border:1px solid #bfded9 }
+#goals button:hover,#matches button:hover { background:#d3eae6 }
+#previous { margin-top:1rem }
+#cases article { border-top:1px solid var(--border); padding:.65rem 0 }
+#checks,#storage-note,#tracked { font-size:.95rem; font-weight:600 }
+#route { overflow-wrap:anywhere }
+#draft-preview { min-height:16rem }
+#btn-open-email[aria-disabled=true] { opacity:.55; cursor:not-allowed }
+[hidden] { display:none !important }
+
+.toolshelf { grid-column:1/-1; border-block:1px solid #9eafbf; background:white }
+.toolshelf details { padding:.85rem 1.1rem; overflow-wrap:anywhere }
+.toolshelf details+details { border-top:1px solid var(--border) }
+.toolshelf summary, .personal summary { color:#135a51; font-weight:650; cursor:pointer; padding:.35rem 0 }
+.toolshelf :is(input,select),.personal textarea { display:block; width:100%; max-width:36rem; padding:.65rem; border:1px solid #8195aa; border-radius:5px; margin:.45rem 0 .85rem; font:inherit }
+.toolshelf button,.personal button { white-space:normal; margin:.22rem .25rem .22rem 0; min-height:44px; overflow-wrap:anywhere }
+.toolshelf a { margin-right:.8rem }
+#cases article { margin-block:.9rem; border-left:3px solid #147365; padding-left:1rem }
+#cases article>p { margin:.35rem 0 }
+#cases details { margin:.6rem 0 }
+#cases input[type=checkbox] { display:inline; width:1.2rem; min-height:auto; height:1.2rem; vertical-align:middle; margin:.5rem }
+#cases label { display:block }
+#draft-risks:empty { display:none }
+#draft-risks,.caution { background:#fff4d6; color:#63430c; padding:.6rem .8rem; border-left:3px solid #a96908 }
+#events { max-height:16rem; overflow:auto }
+@media(max-width:560px){
+  main.workbench { padding:0 .7rem }
+  .personal,.toolshelf details { padding:.8rem }
+  .toolshelf button,.personal button { width:100%; margin:.25rem 0 }
+  .personal input,.personal select,.toolshelf select { min-width:0; font-size:16px }
+}

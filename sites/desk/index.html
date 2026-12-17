@@ -10,18 +10,87 @@
 <body>
   <header class="hero">
     <div class="hero-inner">
-      <p class="eyebrow">RightsMesh Origin 1 · Zero-Key Privacy Workbench</p>
+      <p class="eyebrow">Personal privacy requests</p>
       <h1>RightsMesh Desk</h1>
       <p class="hero-banner">
-        Prepare a privacy request without an AI key. Keep personal details in your local draft or enter a demo identifier in the company window. This workbench is for self-help and does not provide legal advice.
+        Write a request, keep the reply and plan your next step. You decide what to send. No AI key required. This tool does not provide legal advice.
       </p>
     </div>
   </header>
 
   <main class="workbench">
+    <div class="toolshelf">
+      <details id="practice">
+        <summary>Try a practice case</summary>
+        <p>These examples stay separate from your requests. Nothing gets sent or saved.</p>
+        <label for="scenario">Choose a situation</label>
+        <select id="scenario">
+          <option>Delete my data at two companies</option>
+          <option>I haven't heard back</option>
+          <option>Which request should I make?</option>
+        </select>
+        <div id="walkthrough" aria-live="polite"></div>
+      </details>
+      <details id="providers">
+        <summary>Find a privacy service</summary>
+        <p>Check a site’s public list of services. The site can see your IP address. We leave your letter and case details here.</p>
+        <div class="btn-row" id="known-sites"></div>
+        <label for="address">Or add a website you trust</label>
+        <input type="url" id="address" placeholder="https://company.example/privacy/" autocomplete="off">
+        <button id="inspect-site">Check website</button>
+        <div id="review-site" role="status"></div>
+        <div id="linked-sites"></div>
+      </details>
+      <details>
+        <summary>What happened to my data?</summary>
+        <p>Recent actions in this tab. Opening a site or an email app does not tell us if you submitted a request. Check the optional chat separately for its conversation history.</p>
+        <ol id="events" aria-live="polite"></ol>
+        <button id="clear-events" class="secondary">Clear activity</button>
+      </details>
+    </div>
+    <section class="panel personal" aria-labelledby="guide-title">
+      <div class="btn-row"><a href="#requests">My Privacy Requests</a><a href="#panel1-heading">Advanced builder</a></div>
+      <p class="eyebrow" id="progress">Step 1 of 3</p>
+      <h2 id="guide-title" tabindex="-1">What would you like to do?</h2>
+      <div id="goals"></div>
+      <div id="directory" hidden>
+        <label for="lookup">Search the company directory</label>
+        <input id="lookup" type="search" placeholder="Type a company name">
+        <div id="matches"></div>
+        <label for="other">Other company · public name only</label>
+        <input id="other" maxlength="90" autocomplete="off">
+        <button id="custom">Use this company</button>
+      </div>
+      <div id="region" hidden>
+        <label for="area">Choose the law that applies to this request. Check the company policy if unsure.</label>
+        <select id="area"><option value="">Select a region</option></select>
+        <button id="prepare" disabled>Prepare my draft</button>
+      </div>
+      <button class="secondary" id="previous" hidden>Back</button>
+    </section>
+    <section class="panel personal" id="requests" aria-labelledby="request-title">
+      <h2 id="request-title">My Privacy Requests</h2>
+      <p>Your case passport brings your requests and receipts together. You update the status yourself.</p>
+      <div id="cases"></div>
+      <button id="passport-download" disabled>Download case summary</button>
+      <p class="help-note">This plain text file lists companies, dates and ticket numbers. Keep it private.</p>
+      <p><a href="#evidence-vault" id="receipt-count">View saved receipts</a></p>
+      <details id="storage">
+        <summary>Encrypted local vault</summary>
+        <p>Save a snapshot of this list and Evidence Vault receipts in this browser. Your name, contact fields and letter text are excluded. Save again after changes. Clearing site data removes the snapshot. Forgotten passphrases cannot be recovered.</p>
+        <label for="phrase">Vault passphrase · at least 12 characters</label>
+        <input type="password" id="phrase" autocomplete="off">
+        <div class="btn-row">
+          <button id="persist">Save encrypted snapshot</button>
+          <button id="restore">Unlock saved snapshot</button>
+          <button id="forget" class="secondary">Delete saved snapshot</button>
+        </div>
+      </details>
+      <p role="status" id="storage-note"></p>
+    </section>
     <!-- Panel 1: Case Builder & Local DSAR Draft + mailto: -->
     <section class="panel" aria-labelledby="panel1-heading">
-      <h2 id="panel1-heading">1. Case Builder &amp; Local Draft</h2>
+      <h2 id="panel1-heading" tabindex="-1">1. Case Builder &amp; Local Draft</h2>
       <div class="field">
         <label for="desk-jurisdiction">Privacy Law Area</label>
         <select id="desk-jurisdiction">
@@ -63,22 +132,23 @@
         <a href="#desk-company">Try a demo company request</a>
       </div>
 
+      <div class="info-box" id="route" hidden></div>
       <details class="draft-details">
-        <summary>Your details for your draft (optional)</summary>
+        <summary>Your details · required for email or copy</summary>
         <p class="help-note">
           This stays in this browser, only to fill in your letter or email draft. It is not sent to the assistant or the chat, and it is never added to a receipt.
         </p>
 
         <div class="field">
-          <label for="local-company-email">Company Privacy Email (optional, stays in this browser)</label>
+          <label for="local-company-email">Company Privacy Email (for email only)</label>
           <input id="local-company-email" type="email" placeholder="privacy@company.example" autocomplete="off">
         </div>
         <div class="field">
-          <label for="local-name">Your Full Name (optional, stays in this browser)</label>
+          <label for="local-name">Your Full Name</label>
           <input id="local-name" type="text" placeholder="Your name for the letter" autocomplete="off">
         </div>
         <div class="field">
-          <label for="local-email">Your Contact Email (optional, stays in this browser)</label>
+          <label for="local-email">Your Contact Email</label>
           <input id="local-email" type="email" placeholder="you@example.com" autocomplete="off">
         </div>
         <div class="field">
@@ -87,17 +157,25 @@
         </div>
       </details>
 
-      <div class="btn-row">
-        <a id="btn-open-email" class="btn secondary" href="#" aria-disabled="true">Open in Email App</a>
-      </div>
-      <p class="help-note">
-        Your draft is made in this browser. 'Open in Email App' only opens your own email app with the draft filled in — read it carefully, then send it yourself if it looks right.
-      </p>
-
       <div class="field">
         <label for="draft-preview">Local Letter Preview</label>
         <textarea id="draft-preview" readonly placeholder="Generate a local draft to preview your letter here."></textarea>
       </div>
+      <p role="status" id="draft-risks"></p>
+      <p role="status" id="checks"></p>
+      <div class="btn-row">
+        <button id="copy-letter" disabled>Copy letter</button>
+        <button class="secondary" id="track" disabled>Track this request</button>
+      </div>
+      <p id="tracked" role="status"></p>
+      <div class="btn-row">
+        <a id="btn-open-email" class="btn secondary" aria-disabled="true">Open in Email App</a>
+      </div>
+      <p class="help-note" id="email-note">
+        Your draft is made in this browser. 'Open in Email App' only opens your own email app with the draft filled in — read it carefully, then send it yourself if it looks right.
+      </p>
+
+
 
       <h3>Try a Company Request</h3>
       <p class="help-note">Send the selected privacy law and request type to a fictional company form. Use a demo identifier. The company window returns a receipt after you confirm.</p>
@@ -143,7 +221,7 @@
         <button id="btn-audit-vault" type="button" class="secondary">Verify All Receipts</button>
         <button id="btn-print-vault" type="button" class="secondary">Print / Save PDF</button>
       </div>
-      <p class="help-note no-print">The Vault is local to this page session. Export it to save a portable copy. A company receipt without its canonical record cannot be verified here.</p>
+      <p class="help-note no-print">The Vault is local to this page session. Use My Privacy Requests to save an encrypted snapshot. Export it to save a portable copy. A company receipt without its canonical record cannot be verified here.</p>
       <p id="vault-audit-summary" role="status" hidden></p>
 
       <h3>Saved Receipts (<span id="vault-count">0</span>)</h3>
@@ -233,6 +311,7 @@
         <p id="sweep-active-case"></p>
         <label for="sweep-progress" id="sweep-counter" role="status"></label>
         <progress id="sweep-progress" value="0" max="1"></progress>
+        <button id="add-queue" class="secondary">Add these companies to My Privacy Requests</button>
         <ul id="sweep-queue" class="vault-list"></ul>
       </div>
     </section>
