@@ -103,7 +103,7 @@ test("company peer enforces expectedVersion, rejects PII, and distinguishes Nort
   assert.match(stale.reason, /Version conflict/);
   assert.equal(ns.getState().version, 1);
 
-  const piiAttempt = await ns.submitDsarWindow({
+  const piiAttempt = await ns.prepareDsarWindow({
     jurisdiction: "gdpr_eu",
     right: "delete",
     expectedVersion: 1,
@@ -122,6 +122,22 @@ test("company peer enforces expectedVersion, rejects PII, and distinguishes Nort
   assert.equal(vgReceipt.ok, true);
   assert.equal(vgReceipt.data.dueDate, null);
   assert.deepEqual(Object.keys(vgReceipt.data).sort(), ["dueDate", "sha256Receipt", "ticketId"]);
+});
+
+test("both preparation names leave the company request unsubmitted", async () => {
+  for (const config of [NORTHSTAR_CONFIG, VELOGRID_CONFIG]) {
+    const selection = { jurisdiction: "gdpr_eu", right: "access", expectedVersion: 1 };
+    const peer = createCompanyPrivacyPeer({ ...config, ticketStorage: null });
+    const legacyPeer = createCompanyPrivacyPeer({ ...config, ticketStorage: null });
+    const prepared = await peer.callTool("prepare_dsar_window", selection);
+
+    assert.equal(prepared.ok, true);
+    assert.equal(prepared.data.ticketId, undefined);
+    assert.equal(peer.getState().pendingWindow.right, selection.right);
+    assert.deepEqual(peer.getState().receipts, []);
+    assert.deepEqual(await legacyPeer.callTool("submit_dsar_window", selection), prepared);
+    assert.deepEqual(legacyPeer.getState().receipts, []);
+  }
 });
 
 test("write-window handshake verifies exact origin, source, single-use nonce, expiry, and unknown_outcome", async () => {
@@ -224,7 +240,7 @@ test("Northstar and VeloGrid bridges expose public reads with wildcard callerOri
 
     assert.deepEqual(
       local.map(t => t.name).sort(),
-      ["get_data_categories", "get_dsar_status", "get_privacy_profile", "get_retention_policy", "submit_dsar_window", "submit_local_dsar", ...(label==="northstar"?["simulate_deletion","inspect_retention","issue_deletion_receipt"]:["simulate_consent","trace_data_flow","issue_consent_receipt"])].sort(),
+      ["get_data_categories", "get_dsar_status", "get_privacy_profile", "get_retention_policy", "prepare_dsar_window", "submit_local_dsar", ...(label==="northstar"?["simulate_deletion","inspect_retention","issue_deletion_receipt"]:["simulate_consent","trace_data_flow","issue_consent_receipt"])].sort(),
       label
     );
     assert.deepEqual(

@@ -40,8 +40,10 @@ export async function inspect(value, read = fetch) {
   if(!services.length) throw Error("No privacy service");
   const names = {get_privacy_profile:"Read privacy information",get_data_categories:"List data types",
     get_retention_policy:"Check how long data is kept",get_dsar_status:"Look up a ticket",
-    submit_dsar_window:"Open a request form",calculate_statutory_deadline:"Estimate a deadline"};
-  const tools=Array.isArray(data.actions?.agentTools)?data.actions.agentTools:[];
+    prepare_dsar_window:"Open a request form",calculate_statutory_deadline:"Estimate a deadline"};
+  const tools=Array.isArray(data.actions?.agentTools)
+    ? data.actions.agentTools.map(name => name === "submit_dsar_window" ? "prepare_dsar_window" : name)
+    : [];
   const capabilities=Object.entries(names).filter(([key])=>tools.includes(key)).map(([,text])=>text);
   return {url:base.href,host:base.hostname,capabilities,services:services.slice(0,6).map(n=>({
     name:n.name,description:typeof n.description==="string"?n.description.slice(0,220):""

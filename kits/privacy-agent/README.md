@@ -6,7 +6,7 @@ Reusable zero-dependency ES module kit that turns any static company website int
 
 | File | Purpose |
 | --- | --- |
-| `company-core.mjs` | Implements the 5 contract actions (`get_privacy_profile`, `get_data_categories`, `get_retention_policy`, `submit_dsar_window`, `submit_local_dsar`), optimistic `expectedVersion` checks, and strict schemas. |
+| `company-core.mjs` | Implements the 5 contract actions (`get_privacy_profile`, `get_data_categories`, `get_retention_policy`, `prepare_dsar_window`, `submit_local_dsar`), optimistic `expectedVersion` checks, and strict schemas. |
 | `receipt.mjs` | Deterministic canonical non-PII SHA-256 receipt builder and verifier (`{ticketId, dueDate, sha256Receipt}`). |
 | `privacy-guard.mjs` | Rejects PII fields/patterns in partner arguments and receipts, and enforces the 2,000-character partner output bound. |
 | `write-window.mjs` | Exact-origin `postMessage` handshake with single-use 5-minute nonce, `event.source` verification, and `unknown_outcome` handling. |

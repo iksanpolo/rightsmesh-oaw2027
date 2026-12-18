@@ -27,7 +27,9 @@ Status: **Nino implementation revision 1.7, 3 December 2026; Rem's final audit/s
 | Northstar/VeloGrid | `get_privacy_profile` | read | empty object |
 | Northstar/VeloGrid | `submit_local_dsar` | irreversible, local origin only | PII entered directly in company-origin window after confirmation |
 | Northstar/VeloGrid | `get_data_categories`, `get_retention_policy` | cross-origin read | empty object |
-| Northstar/VeloGrid | `submit_dsar_window` | opens company-origin window | `jurisdiction`, `right`, `expectedVersion`; no PII |
+| Northstar/VeloGrid | `prepare_dsar_window` | write (local preparation only) | `jurisdiction`, `right`, `expectedVersion`; no PII |
+
+The shared kit still accepts `submit_dsar_window` through its direct API for existing callers. The published tool is `website_prepare_dsar_window`.
 
 The partner write bridge, if exposed, names the exact Desk origin in `callerOrigins`; never `"*"`. Cross-origin reads can use `"*"` only if they reveal exactly the public page's data **and the origin owner has recorded approval**. `/mcp` is read-only and currently pins MCP `2026-07-28`: each request carries protocol version and client capabilities in `_meta`; Streamable HTTP requests must match the protocol-version and method headers, with the name header for `tools/call`. `server/discover` advertises supported versions and capabilities. The HTTP handler validates `Origin` against the four configured project origins and does not emit wildcard CORS.
 

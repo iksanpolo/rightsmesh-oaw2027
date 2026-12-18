@@ -209,7 +209,7 @@ export function generateCompanyPeer({ industry, outDir, companyName, originUrl }
         "get_data_categories",
         "get_retention_policy",
         "get_dsar_status",
-        "submit_dsar_window",
+        "prepare_dsar_window",
         "submit_local_dsar"
       ]
     }

@@ -86,7 +86,7 @@ export const COMPANY_TOOLS = Object.freeze([
     }
   },
   {
-    name: "submit_dsar_window",
+    name: "prepare_dsar_window",
     effect: "write",
     bridge: false,
     description: "Prepare a zero-PII company-origin write window for a supported jurisdiction and privacy right.",
@@ -328,7 +328,7 @@ export function createCompanyPrivacyPeer(config) {
     return { ok: true };
   }
 
-  function submitDsarWindow(args = {}) {
+  function prepareDsarWindow(args = {}) {
     const check = validateDsarSelection(args);
     if (!check.ok) return check;
     version += 1;
@@ -463,8 +463,9 @@ export function createCompanyPrivacyPeer(config) {
         return getRetentionPolicy(args);
       case "get_dsar_status":
         return getDsarStatus(args);
-      case "submit_dsar_window":
-        return submitDsarWindow(args);
+      case "prepare_dsar_window":
+      case "submit_dsar_window": // Compatibility for direct v1 kit callers.
+        return prepareDsarWindow(args);
       case "submit_local_dsar":
         return submitLocalDsar(args);
       default:
@@ -479,7 +480,8 @@ export function createCompanyPrivacyPeer(config) {
     getRetentionPolicy,
     getDsarStatus,
     updateTicketStatus,
-    submitDsarWindow,
+    prepareDsarWindow,
+    submitDsarWindow: prepareDsarWindow,
     preflightLocalDsar,
     submitLocalDsar,
     callTool
