@@ -529,7 +529,7 @@ export function createRightsMeshDesk(config = {}) {
           ticketId: entry.ticketId,
           verified: null,
           mode: "opaque_company_receipt",
-          note: "This verification code came from a company site. Desk stores it intact without personal data; only that company can re-compute the hash."
+          note: "This verification code came from a company site. Desk stores it as received. Ticket numbers may identify you. Keep this receipt private."
         }
       };
     }
@@ -565,7 +565,7 @@ export function createRightsMeshDesk(config = {}) {
     const entries = includeEvidence ? vaultEntries : vaultEntries.map(({
       ticketId, dueDate, sha256Receipt, sourceLabel, companyTargetDate, statutoryDueDate, lockedAt
     }) => ({ ticketId, dueDate, sha256Receipt, sourceLabel, companyTargetDate, statutoryDueDate, lockedAt }));
-    return exportVaultBundle(entries, nowIso());
+    return exportVaultBundle(entries, nowIso(), includeEvidence);
   }
 
   function importVaultJson(rawJsonText) {

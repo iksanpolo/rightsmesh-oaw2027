@@ -37,7 +37,7 @@ export class AssistantMount {
             ["Request", preflight.data.right],
             ["Company Target Date", "No company target date was given for this request."],
             ["Statutory Deadline", "Shown separately by StatuteClock."],
-            ["Privacy Guarantee", "A saved receipt has only three things: a ticket number, a company target date if the company gave one, and a verification code. It never contains your personal details."]
+            ["Receipt privacy", "Receipts can include tickets, dates, verification codes, company details, region, request type and status notes. A ticket may identify you to the company. Keep these records private."]
           ]
         };
       }

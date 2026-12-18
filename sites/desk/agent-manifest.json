@@ -4,7 +4,7 @@
     "name": "rightsmesh_desk",
     "front_man": "rightsmesh_desk_assistant",
     "hocon": "./rightsmesh_desk.network.json",
-    "description": "Zero-PII privacy workbench for DSAR drafting, SHA-256 Evidence Vault locking, and cross-origin coordination.",
+    "description": "Local-first privacy workbench for DSAR drafting, SHA-256 Evidence Vault locking, and cross-origin coordination.",
     "tags": ["agentified-website", "privacy", "rightsmesh-desk"],
     "sample_queries": [
       "Prepare a zero-PII GDPR deletion request draft for me to personalize locally.",

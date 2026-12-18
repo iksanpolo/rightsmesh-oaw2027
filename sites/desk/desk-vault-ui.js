@@ -1,5 +1,5 @@
 import { deskInstance, evaluateReceiptCompliance, TICKET_STATUSES } from "./desk-core.mjs";
-import { MAX_VAULT_JSON } from "./desk-vault.mjs";
+import { MAX_PORTABLE_BYTES, encryptVault, readVault, receiptCounts } from "./portable.mjs";
 
 export const byId = id => document.getElementById(id);
 export function element(tag, text = "", className = "") {
@@ -238,23 +238,64 @@ export function createVaultUi({ showFeedback, onImport }) {
     finally { document.body.classList.remove("print-dossier-only"); }
   });
 
+  const exportButton = byId("btn-export-vault");
+  const passwordField = byId("vault-password");
+  const confirmField = byId("vault-confirm");
+  const locked = () => document.body.hasAttribute("data-locked");
+  const takePassword = () => {
+    const password = passwordField.value;
+    const repeated = confirmField.value;
+    passwordField.value = confirmField.value = "";
+    return {password, repeated};
+  };
+  exportButton.addEventListener("click", async () => {
+    if (locked()) return;
+    const {password, repeated} = takePassword();
+    const bundle = deskInstance.exportNonPiiVaultBundle({includeEvidence:true});
+    if (!bundle.entries.length) return showFeedback("Save a receipt before exporting.", true);
+    if (password.trim().length < 12 || repeated !== password)
+      return showFeedback("Enter the same file passphrase twice. Use at least 12 characters.", true);
+    const counts = receiptCounts(bundle.entries);
+    if (!confirm(`Encrypt ${counts.receipts} receipt(s), including ${counts.withRecord} original record(s) and ${counts.withStatus} status update(s)? The file may include ticket numbers, companies, dates, request types, regions, notes and verification codes. Keep the passphrase separately. It cannot be recovered.`)) return;
+    exportButton.disabled = true;
+    try {
+      const output = await encryptVault(bundle, password);
+      if (locked()) return;
+      downloadText(output, "rightsmesh-vault-encrypted.json", "application/json");
+      showFeedback("Encrypted file prepared. Keep your passphrase separate from the file.");
+    } catch {
+      if (!locked()) showFeedback("Could not encrypt this Vault. Check the size and contents. No file was exported.", true);
+    } finally {
+      exportButton.disabled = false;
+    }
+  });
+  byId("vault-counts").addEventListener("click", () => {
+    if (locked()) return;
+    const counts = receiptCounts(deskInstance.getVaultEntries());
+    if (confirm(`Download plain counts only? Receipts: ${counts.receipts}. With records: ${counts.withRecord}. With status updates: ${counts.withStatus}. This cannot restore your Vault.`))
+      downloadText(JSON.stringify(counts), "rightsmesh-counts.json", "application/json");
+  });
   const fileInput = byId("vault-import-file");
   const importButton = byId("btn-import-vault");
   importButton.addEventListener("click", () => fileInput.click());
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files[0];
     fileInput.value = "";
-    if (!file) return;
-    if (file.size > MAX_VAULT_JSON || !/\.json$/i.test(file.name)) return showFeedback("Choose a local .json Vault file under 2 MB.", true);
+    if (!file || locked()) return;
+    const {password} = takePassword();
+    if (file.size > MAX_PORTABLE_BYTES || !/\.json$/i.test(file.name)) return showFeedback("Choose a local .json Vault file up to 4 MB.", true);
     importButton.disabled = true;
     try {
-      const result = deskInstance.importVaultJson(await file.text());
+      const raw = await readVault(await file.text(), password, () => !locked() &&
+        confirm("This file is unencrypted. Anyone with a copy can read the receipts. Import it into this session? The original file will remain unencrypted."));
+      if (!raw || locked()) return;
+      const result = deskInstance.importVaultJson(raw);
       if (!result.ok) return showFeedback(result.reason, true);
       render();
       onImport();
       showFeedback(`Imported ${result.importedCount}; skipped ${result.skippedDuplicateCount} duplicate(s). Vault total: ${result.totalCount}.`);
     } catch {
-      showFeedback("The local Vault file could not be read.", true);
+      if (!locked()) showFeedback("Could not open the Vault. Check your file passphrase and choose an intact Vault file.", true);
     } finally {
       importButton.disabled = false;
     }

@@ -77,6 +77,7 @@ export async function sampleReceipt() {
 export function nextStep(item){
   if(item.stage==="Closed") return "Closed. Keep a copy if you need one.";
   if(item.stage==="Reply received") return "Review the reply before closing this request.";
+  if(item.proof && !item.ack) return "Check the issuer independently before relying on this ticket. Review your submission before sending again.";
   if(item.ack && item.stage==="Draft") return "A receipt is linked. Check whether you submitted this request before sending it again.";
   if(item.ack) return "Check the company’s response date.";
   if(item.stage==="Sent by me") return "Check for a confirmation from the company.";

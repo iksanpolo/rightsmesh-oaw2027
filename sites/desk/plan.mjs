@@ -27,7 +27,7 @@ export function warnings(item, all) {
   })) {
     result.push('Ask to get your data before deletion. You have both requests open at this company.');
   }
-  if (item.stage === 'Sent by me' && !item.ack) {
+  if (item.stage === 'Sent by me' && !item.ack && !item.proof) {
     result.push('You marked this request as sent, but no receipt is linked here.');
   }
   if (validDate(item.target) && validDate(item.due) && item.target > item.due) {

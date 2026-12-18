@@ -4,6 +4,7 @@ import { assertZeroPii, fail, boundedText, parseTicketStatusSnapshot, receiptPii
 
 export const MAX_VAULT_JSON = 2_000_000;
 const SCHEMA = "rightsmesh-evidence-vault/v1";
+const PRIVATE_SCHEMA = "rightsmesh-evidence-vault/v2";
 const BUNDLE_KEYS = ["schema", "exportedAt", "personalDataIncluded", "entries"];
 const ENTRY_KEYS = ["ticketId", "dueDate", "sha256Receipt", "sourceLabel", "companyTargetDate", "statutoryDueDate", "lockedAt", "record", "statusSnapshot", "jurisdiction", "right", "companyId"];
 const RECORD_KEYS = ["ticketId", "dueDate", "jurisdiction", "right", "originId", "policyVersion", "receivedAt"];
@@ -16,8 +17,11 @@ export function parseVaultJson(text) {
   let bundle;
   try { bundle = JSON.parse(text); }
   catch { return fail("Vault JSON could not be parsed."); }
-  if (!onlyKeys(bundle, BUNDLE_KEYS) || bundle.schema !== SCHEMA || bundle.personalDataIncluded !== false ||
-      !validTimestamp(bundle.exportedAt) || !Array.isArray(bundle.entries)) return fail("Expected a non-PII RightsMesh Evidence Vault v1 bundle.");
+  const validHeader = bundle?.schema === PRIVATE_SCHEMA
+    ? onlyKeys(bundle, ["schema","exportedAt","entries"])
+    : onlyKeys(bundle, BUNDLE_KEYS) && bundle.schema === SCHEMA && bundle.personalDataIncluded === false;
+  if (!validHeader ||
+      !validTimestamp(bundle.exportedAt) || !Array.isArray(bundle.entries)) return fail("Expected a RightsMesh Evidence Vault file.");
 
   const entries = [];
   for (const input of bundle.entries) {
@@ -58,9 +62,9 @@ export function parseVaultJson(text) {
   return { ok: true, entries };
 }
 
-export function exportVaultBundle(entries, exportedAt) {
+export function exportVaultBundle(entries, exportedAt, includeEvidence = false) {
   return {
-    schema: SCHEMA, exportedAt, personalDataIncluded: false,
+    exportedAt, ...(includeEvidence ? {schema:PRIVATE_SCHEMA} : {schema:SCHEMA, personalDataIncluded:false}),
     entries: structuredClone(entries.map(entry => Object.fromEntries(ENTRY_KEYS
       .filter(key => Object.hasOwn(entry, key)).map(key => [key, entry[key]]))))
   };

@@ -1,7 +1,7 @@
 import {logEvent} from "./services.js";
 import { setupPersonal } from "./personal-ui.js";
 import { buildLocalMailtoDraft, deskInstance, verifyReceiptJsonPayload } from "./desk-core.mjs";
-import { createVaultUi, downloadText } from "./desk-vault-ui.js";
+import { createVaultUi } from "./desk-vault-ui.js";
 import { createSweepUi } from "./desk-sweep-ui.js";
 
 const jurisdictionEl = document.querySelector("#desk-jurisdiction");
@@ -16,7 +16,6 @@ const generateBtn = document.querySelector("#btn-generate-draft");
 const emailLink = document.querySelector("#btn-open-email");
 const draftPreviewEl = document.querySelector("#draft-preview");
 const lockBtn = document.querySelector("#btn-lock-receipt");
-const exportBtn = document.querySelector("#btn-export-vault");
 
 const feedbackEl = document.querySelector("#vault-feedback");
 const unknownBannerEl = document.querySelector("#unknown-outcome-banner");
@@ -199,12 +198,7 @@ async function handleConfirmLock() {
   }
   renderVault();
   sweepUi.render();
-  showFeedback(`Locked receipt ${res.data.ticketId} in the Evidence Vault without personal details.`);
-}
-
-function handleExportVault() {
-  const bundle = deskInstance.exportNonPiiVaultBundle({ includeEvidence: true });
-  downloadText(JSON.stringify(bundle, null, 2), "rightsmesh-evidence-vault-non-pii.json", "application/json");
+  showFeedback(`Locked receipt ${res.data.ticketId} in the Evidence Vault. Keep ticket numbers private.`);
 }
 
 generateBtn?.addEventListener("click", handleGenerateDraft);
@@ -272,7 +266,6 @@ async function handleTamperDemo() {
   await handleVerifyReceipt();
 }
 
-exportBtn?.addEventListener("click", handleExportVault);
 openCompanyBtn?.addEventListener("click", () => openCompanyForm());
 loadLatestReceiptBtn?.addEventListener("click", handleLoadLatestReceipt);
 verifyReceiptBtn?.addEventListener("click", handleVerifyReceipt);

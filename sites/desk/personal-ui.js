@@ -1,3 +1,4 @@
+import {watchSession} from "./session-lock.mjs";
 import {setupPassport,passportRow} from "./passport-ui.js";
 import {setupServices,logEvent} from "./services.js";
 import {checkReceipt} from "./passport.mjs";
@@ -52,6 +53,17 @@ function renderList(){
 }
 
 function setupStorage(renderVault){
+  const session = watchSession(key,()=>saved,()=>!!fingerprint,()=>{
+    document.body.dataset.locked="true";
+    requests=[];
+    saved=fingerprint=null;
+    for (const input of document.querySelectorAll("input,textarea")) input.value="";
+    document.body.replaceChildren(element("p","Desk locked. Reload to start a fresh session."));
+    location.reload();
+  });
+  $("lock-tabs").onclick=()=>{
+    if(confirm("Lock open Desk tabs in this browser? Unsaved work will be lost. Encrypted snapshots and downloads stay on this device.")) session.lockAll();
+  };
   const buttons = ["persist","restore","forget"];
   function controls(){
     $("persist").disabled=busy || (saved!==null && !fingerprint);
@@ -71,23 +83,27 @@ function setupStorage(renderVault){
   }
   controls();
   async function operate(id){
-    if(busy) return;
+    if(busy || session.closed()) return;
+    if(id!=="restore" && !navigator.locks) return note("Saving and deleting require a browser with Web Locks. Use a supported browser on HTTPS.");
+    const expected=saved;
     busy=true;
     controls();
     const password=$("phrase").value;
     $("phrase").value="";
     try {
       if(id==="forget"){
-        if(!confirm("Permanently delete the encrypted snapshot from this browser? Open session data stays until reload.")) return;
-        if(localStorage.getItem(key)!==saved) throw Error();
-        localStorage.removeItem(key);
-        saved=null;
-        fingerprint=null;
-        note("Snapshot deleted. Reload to clear open records.");
+        if(!confirm("Delete the encrypted snapshot and clear open Desk tabs in this browser? Unsaved work will be lost. Existing downloads and clipboard copies remain.")) return;
+        const deleted=await session.mutate(expected,()=>{
+          localStorage.removeItem(key);
+          saved=null;
+          fingerprint=null;
+          session.lockAll();
+        });
+        if(!deleted && !session.closed()) note("Snapshot changed elsewhere. Reload before deleting.");
         return;
       }
       if(id==="restore"){
-        const changed=()=>localStorage.getItem(key)!==saved;
+        const changed=()=>session.closed() || localStorage.getItem(key)!==saved;
         const stale="Saved snapshot changed or was deleted in another tab. Reload before unlocking.";
         if(changed()) return note(stale);
         const data=await unseal(saved,password);
@@ -105,29 +121,39 @@ function setupStorage(renderVault){
         fingerprint=signature(snapshot());
         renderList();
         renderVault();
-        note("Snapshot unlocked. Save again after changes. Reload to lock.");
+        note("Snapshot unlocked. Save again after changes. Use Lock Desk tabs when finished.");
         return;
       }
       if(password.trim().length<12) return note("Use a passphrase of 12 or more characters.");
-      if(saved!==null) await unseal(saved,password);
+      if(saved!==null) {
+        if(!confirm("Replace the snapshot? Other tabs using the old snapshot will lock and lose unsaved changes.")) return;
+        await unseal(saved,password);
+      }
+      if(session.closed()) return;
       const data=structuredClone(snapshot());
       const encrypted=await seal(data,password);
-      if(localStorage.getItem(key)!==saved) return note("Snapshot changed elsewhere. Reload before saving.");
-      localStorage.setItem(key,encrypted);
-      saved=encrypted;
+      if(session.closed()) return;
+      const written=await session.mutate(expected,()=>{
+        localStorage.setItem(key,encrypted);
+        saved=encrypted;
+      });
+      if(session.closed()) return;
+      if(!written) return note("Snapshot changed elsewhere. Reload before saving.");
       logEvent("Saved an encrypted snapshot in this browser.");
       fingerprint=signature(data);
-      note(fingerprint===signature(snapshot())?"Encrypted snapshot saved. Reload to lock.":"Saved earlier changes. Save again for newer edits.");
+      note(fingerprint===signature(snapshot())?"Encrypted snapshot saved. Use Lock Desk tabs when finished.":"Saved earlier changes. Save again for newer edits.");
     } catch {
+      if(session.closed()) return;
       note("Unable to complete. Check your passphrase, storage space and snapshot integrity.");
     } finally {
       busy=false;
-      controls();
+      if(!session.closed()) controls();
     }
   }
   buttons.forEach(id=>$(id).onclick=()=>operate(id));
   const receipts=$("vault-list");
   new MutationObserver(()=>{
+    if(session.closed()) return;
     $("passport-download").disabled=!requests.length && !deskInstance.getVaultEntries().length;
     $("receipt-count").textContent="View receipts ("+deskInstance.getVaultEntries().length+")";
     if(fingerprint && fingerprint!==signature(snapshot())) note("Unsaved changes. Save your snapshot again.");
@@ -259,7 +285,7 @@ export function setupPersonal({generate,change,refresh,renderVault}){
   };
   $("track").onclick=()=>{
     if(requests.includes(tracked)) return $("requests").scrollIntoView();
-    tracked={id:crypto.randomUUID(),demo:!!company?.demo,origin:company?.source?new URL(company.source).origin:"",company:company?.name || target.value.split("@")[1] || "Manual request",
+    tracked={id:crypto.randomUUID(),demo:!!company?.demo,policyOrigin:company?.source?new URL(company.source).origin:"",company:company?.name || target.value.split("@")[1] || "Manual request",
       area:law.selectedOptions[0].text,right:right.selectedOptions[0].text,stage:stages[0],date:new Date().toISOString()};
     requests.unshift(tracked);
     logEvent("Added a draft to this tab. Nothing was sent.");

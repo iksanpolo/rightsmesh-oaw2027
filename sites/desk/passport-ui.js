@@ -1,6 +1,7 @@
 import {byId as $, action, element, downloadText} from "./desk-vault-ui.js";
 import {checkReceipt, nextStep} from "./passport.mjs";
 import {warnings, calendar} from "./plan.mjs";
+import {receiptState} from "./issuer.mjs";
 import {logEvent} from "./services.js";
 
 function field(parent,text,type,value=""){
@@ -19,9 +20,9 @@ function verifyBox(row,item,refresh){
   box.append(element("summary","Check a signed receipt"),
     element("p","Use this request ID when contacting the company. Only services that support RightsMesh receipts can sign it."),
     element("code",item.id),
-    element("p","Get the public key separately from the company’s official website. A matching signature only proves that the owner of that key signed the receipt."));
-  const origin=field(box,"Company website origin, such as https://company.example","url",item.origin);
-  if(item.origin) origin.readOnly=true;
+    element("p","No company keys are currently approved. Get the public key separately from the company’s official website. A matching signature only proves that the owner of that key signed the receipt."));
+  const origin=field(box,"Receipt issuer origin, such as https://company.example","url",item.proof ? item.origin : "");
+  if(item.proof) origin.readOnly=true;
   const key=field(box,"Company public key file (JWK)","file");
   const file=field(box,"Signed receipt file (JSON)","file");
   const feedback=element("p");
@@ -36,10 +37,11 @@ function verifyBox(row,item,refresh){
       const data=await read(file);
       const jwk=await read(key);
       const issuer=origin.value.trim().replace(/\/$/,"");
-      if(item.origin && item.origin!==issuer) throw Error();
+      if(item.proof && item.origin!==issuer) throw Error();
       const fingerprint=await checkReceipt(data,jwk,item.id,issuer);
       if(item.proof && item.proof.fingerprint!==fingerprint) throw Error();
-      if(!confirm("Link ticket "+data.ticket+" from "+issuer+" to "+item.company+"? Only continue if you checked the key independently.")) return;
+      if(!box.isConnected || document.body.dataset.locked) return;
+      if(!confirm("Link ticket "+data.ticket+" claiming "+issuer+" to "+item.company+"?\nKey fingerprint (SHA-256, Base64)\n"+fingerprint+"\nCompare with an independent official source. Matching a supplied key alone does not verify the company.")) return;
       item.origin=issuer;
       item.proof={data,key:{kty:jwk.kty,crv:jwk.crv,x:jwk.x,y:jwk.y},fingerprint};
 
@@ -56,11 +58,15 @@ function verifyBox(row,item,refresh){
 
 export function passportRow(row,item,all,refresh){
   const proof=item.proof;
-  const state={...item,ack:!!proof};
+  const state=receiptState(item);
   row.append(element("p",nextStep(state)));
   if(proof){
-    row.append(element("p","Receipt matches the key you supplied for "+proof.data.issuer+" · "+proof.data.ticket+" · "+proof.data.received),
-      action("Save signed receipt",()=>downloadText(JSON.stringify(proof.data),"receipt.json","application/json")));
+    row.append(element("p",state.issuerNote+" "+proof.data.issuer+" · "+proof.data.ticket+" · "+proof.data.received),
+      element("p","Key fingerprint (SHA-256, Base64) · "+proof.fingerprint),
+      action("Save signed receipt (unencrypted)",()=>{
+        if(confirm("This file includes your request ID and ticket. Save an unencrypted copy?"))
+          downloadText(JSON.stringify(proof.data),"receipt.json","application/json");
+      }));
   }
   if(item.due || item.target || item.reminder) row.append(element("p",[
     item.due && "Estimated response "+item.due, item.target && "Company target "+item.target,
@@ -102,11 +108,11 @@ export function passportRow(row,item,all,refresh){
 export function summary(requests,entries){
   const lines=["RightsMesh case summary",new Date().toISOString(),"You set each status. A signature applies only to the ticket, request ID, issuer and receipt time.",""];
   for(const item of requests){
-    const state={...item,ack:!!item.proof};
+    const state=receiptState(item);
     lines.push((item.demo?"Practice · ":"")+item.company+" / "+item.right+" / "+item.area,item.stage,
       "Estimated response "+(item.due||"unknown")+" | Company target "+(item.target||"unknown"),
       "Follow up "+(item.reminder||"not set"),
-      item.proof?"Signature matched supplied key for "+item.proof.data.issuer+" / "+item.proof.data.ticket:
+      item.proof?state.issuerNote+" "+item.proof.data.issuer+" / "+item.proof.data.ticket:
       item.demoTicket?"Practice receipt "+item.demoTicket:"No signed receipt linked",
       ...warnings(state,requests),nextStep(state),"");
   }
@@ -116,6 +122,7 @@ export function summary(requests,entries){
 
 export function setupPassport(getList,refresh,desk){
   $("passport-download").onclick=()=>{
+    if(!confirm("Save an unencrypted summary with company names, dates and ticket numbers?")) return;
     downloadText(summary(getList(),desk.getVaultEntries()),"my-requests.txt","text/plain");
     logEvent("Created a private case summary on this device.");
   };

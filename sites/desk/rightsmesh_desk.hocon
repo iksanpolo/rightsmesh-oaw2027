@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "description": "Zero-PII privacy workbench assistant for RightsMesh Desk: case setup, local DSAR draft templates, and SHA-256 Evidence Vault locking.",
+    "description": "Local-first privacy workbench assistant for RightsMesh Desk: case setup, local DSAR draft templates, and SHA-256 Evidence Vault locking.",
     "sample_queries": [
       "Prepare a zero-PII GDPR deletion request draft for me to personalize locally.",
       "What is the current Desk version and how many receipts are in my Evidence Vault?",
