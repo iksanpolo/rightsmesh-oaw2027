@@ -54,6 +54,9 @@
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
+      "replay_case",
+      "evaluate_extension",
+      "identify_evidence_gaps",
       "list_jurisdictions",
       "calculate_statutory_deadline",
       "get_escalation_authority",

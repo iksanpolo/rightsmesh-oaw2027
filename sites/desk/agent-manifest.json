@@ -61,6 +61,11 @@
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
+      "check_practice_source",
+      "investigate_case",
+      "compare_evidence",
+      "simulate_alternative",
+      "generate_report",
       "get_desk_state",
       "set_jurisdiction_and_right",
       "draft_dsar_letter",

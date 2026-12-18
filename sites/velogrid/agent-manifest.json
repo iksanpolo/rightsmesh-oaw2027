@@ -55,6 +55,9 @@
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
+      "simulate_consent",
+      "trace_data_flow",
+      "issue_consent_receipt",
       "get_privacy_profile",
       "get_data_categories",
       "get_retention_policy",

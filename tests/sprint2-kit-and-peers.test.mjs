@@ -224,7 +224,7 @@ test("Northstar and VeloGrid bridges expose public reads with wildcard callerOri
 
     assert.deepEqual(
       local.map(t => t.name).sort(),
-      ["get_data_categories", "get_dsar_status", "get_privacy_profile", "get_retention_policy", "submit_dsar_window", "submit_local_dsar"],
+      ["get_data_categories", "get_dsar_status", "get_privacy_profile", "get_retention_policy", "submit_dsar_window", "submit_local_dsar", ...(label==="northstar"?["simulate_deletion","inspect_retention","issue_deletion_receipt"]:["simulate_consent","trace_data_flow","issue_consent_receipt"])].sort(),
       label
     );
     assert.deepEqual(

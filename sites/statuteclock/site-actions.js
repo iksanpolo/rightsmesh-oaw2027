@@ -1,3 +1,4 @@
+import { registerLab } from "./lab-core.mjs";
 import { callStatuteTool, STATUTE_TOOLS } from "./statute-tools.mjs";
 import { clearDeadlineWatch, saveDeadlineWatch } from "./statute-watchlist.mjs";
 
@@ -19,6 +20,7 @@ export const STATUTE_LOCAL_WRITE_TOOLS = Object.freeze([
 ]);
 
 export function registerActions(registry) {
+  registerLab(registry);
   // Share the read-only catalog (including audit_statutory_extension) with MCP.
   for (const tool of STATUTE_TOOLS) {
     registry.register({

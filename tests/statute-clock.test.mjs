@@ -305,8 +305,8 @@ test("bridge action registry exposes only read-only tools while local registry a
   const local = [], remote = [];
   registerLocalActions({ register: action => local.push(action) });
   registerBridgeActions({ register: action => remote.push(action) });
-  assert.equal(local.length, 6);
-  assert.deepEqual(local.filter(a => a.effect === "read").map(a => a.name), ["list_jurisdictions", "calculate_statutory_deadline", "get_escalation_authority", "audit_statutory_extension"]);
+  assert.equal(local.length, 9);
+  assert.deepEqual(local.filter(a => a.effect === "read").map(a => a.name), ["replay_case", "evaluate_extension", "identify_evidence_gaps", "list_jurisdictions", "calculate_statutory_deadline", "get_escalation_authority", "audit_statutory_extension"]);
   assert.deepEqual(local.filter(a => a.effect === "write").map(a => a.name), ["save_deadline_watch", "clear_deadline_watch"]);
   assert.equal(remote.length, 4);
   assert.ok(remote.every(action => action.effect === "read"));

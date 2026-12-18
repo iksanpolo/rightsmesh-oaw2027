@@ -39,3 +39,7 @@ See the [Sprint 5 community validation and release checks](docs/sprint5-validati
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## Practice studio
+
+[Run the four-site investigation lab and build the offline demo](docs/investigation.md).
