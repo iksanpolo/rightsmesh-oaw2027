@@ -19,7 +19,7 @@ const css=add(root,'link');
 css.rel='stylesheet';css.href=new URL('./lab-style.css',import.meta.url);
 const panel=add(root,'details');
 const summary=add(panel,'summary');
-add(summary,'small','RIGHTSMESH  /  PRACTICE');
+
 add(summary,'strong',model.title);
 add(summary,'span','Open lab ↗');
 panel.open=location.hash==='#investigation';
@@ -27,7 +27,10 @@ const body=add(panel,'div',undefined,'body');
 add(body,'p',model.intro);
 const desk=!!model.cases;
 const state=normalize(),inputs={},outputs={};
-const form=add(body,'div',undefined,'form');
+const workspace=add(body,'div',undefined,'workspace');
+const controls=add(workspace,'section',undefined,'controls');
+add(controls,'h2','Scenario');
+const form=add(controls,'div',undefined,'form');
 let timer,controller=new AbortController(),checks={},revision=0;
 function stop(){clearInterval(timer);timer=null;if(play)play.textContent='▶ Play'}
 for(const [key,[name,options,max]] of Object.entries(model.controls)){
@@ -46,7 +49,7 @@ for(const [key,[name,options,max]] of Object.entries(model.controls)){
     render();
   };
 }
-const bar=add(body,'div',undefined,'bar');
+const bar=add(controls,'div',undefined,'bar');
 let play,prev,next;
 if(inputs.stage){
   const last=Number(inputs.stage.max);
@@ -62,8 +65,9 @@ if(inputs.stage){
 if(inputs.ads)for(const [value,label] of [['on','Accept all'],['off','Reject optional']])
   button(bar,label,()=>{for(const k in inputs)state[k]=value;render()});
 button(bar,'Reset',()=>{stop();Object.assign(state,normalize());render()});
-const map=add(body,'div',undefined,'map');
-const result=add(body,'div');
+const findings=add(workspace,'section',undefined,'findings');
+const map=add(findings,'div',undefined,'map');
+const result=add(findings,'div');
 const foot=add(body,'div',undefined,'bar');
 const report=add(body,'p');
 report.role='status';
@@ -99,6 +103,7 @@ file.onchange=async()=>{
 };
 add(body,'p','Fictional data only. No request is sent or account changed. Downloads are unencrypted.','note');
 panel.ontoggle=()=>{if(!panel.open)stop()};
+let previousRows = new Map();
 function render(){
   controller.abort();controller=new AbortController();report.textContent='';
   const branch=state.story+':'+state.fork;
@@ -112,6 +117,7 @@ function render(){
   }
   if(prev){prev.disabled=state.stage===1;next.disabled=state.stage===Number(inputs.stage.max)}
   const data=run(state);
+  const restoreStepFocus = map.contains(root.activeElement);
   map.replaceChildren();
   if(inputs.stage){
     const labels=desk?['Claim','Cloud','Ads','Clock','Review']:['Receipt','Target','Notice'];
@@ -120,7 +126,10 @@ function render(){
       const step=index+1;
       const b=button(path,step+' · '+name,()=>{stop();state.stage=step;render()},
         step<state.stage?'done':step===state.stage?'current':'');
-      if(step===state.stage)b.setAttribute('aria-current','step');
+      if(step===state.stage){
+        b.setAttribute('aria-current','step');
+        if(restoreStepFocus)b.focus({preventScroll:true});
+      }
     });
     if(desk){
       for(const key of Object.keys(checks))if(!data.evidence.some(e=>e.peer===key))delete checks[key];
@@ -162,10 +171,17 @@ function render(){
     draw();graph.update=draw;
   }
   const list=add(result,'ol');
+  const currentRows = new Map();
   data.rows.forEach(([source,status,detail],i)=>{
     const row=add(list,'li');
+    const signature = JSON.stringify([status,detail]);
+    currentRows.set(source,signature);
     add(row,'b',source);
     const info=add(row,'div');
+    if(previousRows.has(source) && previousRows.get(source)!==signature){
+      row.classList.add('changed');
+      add(info,'small','Changed in this view','change-label');
+    }
     add(info,'strong',status);add(info,'p',detail);
     if(inputs.day && i<3){
       const days=[30,90,180][i];
@@ -202,5 +218,6 @@ function render(){
       });
     }
   });
+  previousRows = currentRows;
 }
 render();

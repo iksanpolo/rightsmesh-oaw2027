@@ -4,25 +4,45 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>RightsMesh Desk — Zero-Key Privacy Workbench &amp; Evidence Vault</title>
+  <link rel="icon" type="image/png" href="./rightsmesh-mark.png">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./assistant.css">
 </head>
 <body>
   <header class="hero">
     <div class="hero-inner">
-      <p class="eyebrow">Personal privacy requests</p>
-      <h1>RightsMesh Desk</h1>
+
+      <h1><img class="brand-mark" src="./rightsmesh-mark.png" width="52" height="52" alt="">RightsMesh Desk</h1>
       <p class="hero-banner">
-        Write a request, keep the reply and plan your next step. You decide what to send. No AI key required. This tool does not provide legal advice.
+        Prepare a privacy request and keep track of the reply. You choose what to send.
       </p>
     </div>
   </header>
 
   <main class="workbench">
+    <nav class="desk-nav" aria-label="Workspace">
+      <a href="#guide-title">New request</a><a href="#requests">My records</a><a href="#investigation">Practice</a><a href="#advanced">Advanced tools</a>
+    </nav>
+    <section id="advanced" class="tool-index panel">
+      <h2>Advanced tools</h2>
+      <p>Choose a tool to open its workspace.</p>
+      <nav aria-label="Tools">
+        <a href="#panel1-heading">Draft a request manually</a>
+        <a href="#evidence-vault">Inspect receipts and prepare a dossier</a>
+        <a href="#sweep-heading">Organize requests across companies</a>
+        <a href="#retention-heading">Compare retention policies</a>
+        <a href="#panel3-heading">Open the optional AI assistant</a>
+        <a href="#service-tools">Find services and inspect tab activity</a>
+      </nav>
+      <details><summary>Developer reference</summary>
+        <p>Desk reads the manifest to locate its agent network. The network describes the agents and their tools. Practice runs use fictional inputs. Checking a partner asks for permission before sending the sample choices.</p>
+        <a href="./agent-manifest.json">Site manifest (JSON)</a> · <a href="./rightsmesh_desk.network.json">Agent network (JSON)</a> · <a href="./lab-link.mjs">Partner check implementation</a>
+      </details>
+    </section>
     <div id="investigation"></div>
     <script type="module" src="./lab-ui.mjs"></script>
 
-    <div class="toolshelf">
+    <div class="toolshelf" id="service-tools">
       <details id="practice">
         <summary>Try a practice case</summary>
         <p>These examples stay separate from your requests. Nothing gets sent or saved.</p>
@@ -52,10 +72,11 @@
       </details>
     </div>
     <section class="panel personal" aria-labelledby="guide-title">
-      <div class="btn-row"><a href="#requests">My Privacy Requests</a><a href="#panel1-heading">Advanced builder</a></div>
+
       <p class="eyebrow" id="progress">Step 1 of 3</p>
       <h2 id="guide-title" tabindex="-1">What would you like to do?</h2>
       <div id="goals"></div>
+      <p class="help-note">No AI key required. This guide does not provide legal advice.</p>
       <div id="directory" hidden>
         <label for="lookup">Search the company directory</label>
         <input id="lookup" type="search" placeholder="Type a company name">
@@ -392,6 +413,7 @@
     </div>
   </dialog>
 
+  <script type="module" src="./workspace.js"></script>
   <script type="module" src="./app.js"></script>
   <script type="module" src="./site.js"></script>
 </body>

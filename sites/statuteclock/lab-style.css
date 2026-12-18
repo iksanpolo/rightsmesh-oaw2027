@@ -48,3 +48,44 @@ input[type=file]{max-width:100%;padding:8px 0}
 .contrast .active{border-color:#06776b}
 .contrast p{margin:4px 0;font-weight:600}
 @media(max-width:580px){.bar{gap:5px}.bar button{padding:7px;font-size:13px}.contrast{grid-template-columns:1fr}.path{gap:3px}.path button{font-size:12px;padding:5px;flex:1 1 48px}}
+
+.change-label {
+  display: block;
+  color: #754411;
+  margin-bottom: .3rem;
+}
+li.changed {
+  background: #fff7e6;
+  border-inline-start: 4px solid #a76517;
+  padding-inline: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  li.changed, .contrast .active {
+    animation: evidence-arrives 220ms ease-out;
+  }
+  @keyframes evidence-arrives {
+    from { transform: translateY(4px); opacity: .7; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+}
+
+/* The control column stays narrow so evidence reads like a case file. */
+.workspace { display:grid; gap:24px; margin:22px 0; }
+.controls,.findings { min-width:0; }
+.controls h2 { font-size:1rem; margin:0; }
+.controls .form { grid-template-columns:minmax(0,1fr); }
+.controls .form [hidden] { display:none; }
+:host>details { border-radius:4px; }
+:host>details>summary { background:#20453c; }
+.lead { background:#f2f5ec; border:0; border-block:1px solid #a6b6a8; border-radius:0; }
+.lead strong { font:500 clamp(1.55rem,3vw,2.2rem)/1.14 Georgia,serif; margin:.2em 0; }
+.graph div,.graph strong { border-radius:2px; }
+.findings .path { margin-top:0; }
+@media(min-width:780px) {
+  .workspace { grid-template-columns:minmax(185px,25%) minmax(0,1fr); }
+  .controls { border-right:1px solid #bccdc0; padding-right:20px; }
+}
+@media(max-width:779px) {
+  .controls { border-bottom:1px solid #bccdc0; }
+  .controls .form { grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); }
+}

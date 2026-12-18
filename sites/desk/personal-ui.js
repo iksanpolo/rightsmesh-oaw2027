@@ -1,3 +1,4 @@
+import {openDeskSection} from './workspace.js';
 import {watchSession} from "./session-lock.mjs";
 import {setupPassport,passportRow} from "./passport-ui.js";
 import {setupServices,logEvent} from "./services.js";
@@ -270,8 +271,7 @@ export function setupPersonal({generate,change,refresh,renderVault}){
     await generate();
     document.querySelector(".draft-details").open=true;
     go(0);
-    $("panel1-heading").focus();
-    $("panel1-heading").scrollIntoView();
+    openDeskSection("panel1-heading");
   };
   target.addEventListener("input",()=>{tracked=null;});
   for(const field of [law,right]) field.addEventListener("change",sync);
@@ -284,7 +284,7 @@ export function setupPersonal({generate,change,refresh,renderVault}){
     } catch { $("draft-preview").select(); $("tracked").textContent="Use your device’s Copy command."; }
   };
   $("track").onclick=()=>{
-    if(requests.includes(tracked)) return $("requests").scrollIntoView();
+    if(requests.includes(tracked)) return openDeskSection("requests");
     tracked={id:crypto.randomUUID(),demo:!!company?.demo,policyOrigin:company?.source?new URL(company.source).origin:"",company:company?.name || target.value.split("@")[1] || "Manual request",
       area:law.selectedOptions[0].text,right:right.selectedOptions[0].text,stage:stages[0],date:new Date().toISOString()};
     requests.unshift(tracked);
@@ -292,7 +292,7 @@ export function setupPersonal({generate,change,refresh,renderVault}){
     refresh();
     renderList();
     $("tracked").textContent="Added as a draft. Change status after submission.";
-    $("requests").scrollIntoView();
+    openDeskSection("requests");
   };
   return (body,href)=>{
     const portal=!!company?.source && !target.value;

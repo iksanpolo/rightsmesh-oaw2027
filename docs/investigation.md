@@ -19,3 +19,9 @@ Run `node scripts/build-investigation.mjs` after changes to kits/investigation o
 ## P2 design study
 
 Test whether users can identify the one changed fact and its effect without reading every exhibit. Try a short highlight confined to the changed row, preserve keyboard focus on the selected step and offer an instant transition under reduced motion. Compare phone and desktop recordings before adding animation. No animation is required to read the evidence.
+
+## Desk workspace navigation
+
+Start the four local sites with `node scripts/preview-investigation.mjs` and open http://127.0.0.1:8170/. Desk starts at the guided request. My records shows the case passport, Practice opens the fictional investigation, and Advanced tools links to individual tools and the developer reference.
+
+Workspace links use the existing element IDs as URL fragments. `sites/desk/workspace.js` shows the direct workbench panel containing the target. Panels stay mounted while hidden so inputs survive navigation. For a programmatic transition, call `openDeskSection(id)` after preparing the destination. Add advanced entry points to the tool index in `sites/desk/index.html`.

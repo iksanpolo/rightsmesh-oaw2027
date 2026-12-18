@@ -1,3 +1,4 @@
+import {openDeskSection} from './workspace.js';
 import {byId as $, action, element, downloadText} from "./desk-vault-ui.js";
 import {checkReceipt, nextStep} from "./passport.mjs";
 import {warnings, calendar} from "./plan.mjs";
@@ -144,6 +145,6 @@ export function setupPassport(getList,refresh,desk){
     }
     logEvent("Copied the company list into your case passport. Nothing was sent.");
     refresh();
-    $("requests").scrollIntoView();
+    openDeskSection("requests");
   };
 }
