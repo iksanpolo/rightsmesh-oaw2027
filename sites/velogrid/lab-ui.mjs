@@ -31,7 +31,116 @@ const workspace=add(body,'div',undefined,'workspace');
 const controls=add(workspace,'section',undefined,'controls');
 add(controls,'h2','Scenario');
 const form=add(controls,'div',undefined,'form');
-let timer,controller=new AbortController(),checks={},revision=0;
+const SVG_NS='http://www.w3.org/2000/svg';
+function svgEl(parent,tag,attrs={},text){
+  const node=document.createElementNS(SVG_NS,tag);
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));
+  if(text!==undefined)node.textContent=text;
+  parent.append(node);
+  return node;
+}
+function renderAgentFlow(graph,data,checks,pending,names){
+  graph.replaceChildren();
+  const peers=data.evidence;
+  const h=Math.max(120,peers.length*54+24);
+  const svg=svgEl(graph,'svg',{viewBox:`0 0 640 ${h}`,class:'flow-svg',role:'img','aria-label':'Agent network evidence flow'});
+  const hubY=h/2;
+  peers.forEach(({peer},idx)=>{
+    const y=peers.length===1?hubY:34+idx*((h-68)/(peers.length-1));
+    const status=pending[peer]?'Checking…':(checks[peer]||'Local only');
+    const kind=pending[peer]?'checking':status.startsWith('Matches')?'match':checks[peer]?'warning':'local';
+    const d=`M 204 ${y} C 315 ${y}, 345 ${hubY}, 442 ${hubY}`;
+    svgEl(svg,'path',{d,class:'wire-track'});
+    svgEl(svg,'path',{d,class:'wire-stream '+kind});
+    svgEl(svg,'circle',{cx:442,cy:hubY,r:4,class:'wire-dot '+kind});
+    const g=svgEl(svg,'g',{class:'node-peer '+kind});
+    svgEl(g,'rect',{x:12,y:y-21,width:192,height:42,rx:6});
+    svgEl(g,'text',{x:24,y:y-4,class:'node-title'},names[peer]);
+    svgEl(g,'text',{x:24,y:y+12,class:'node-sub'},status.split(' · ')[0]);
+  });
+  const hub=svgEl(svg,'g',{class:'node-hub'});
+  svgEl(hub,'rect',{x:442,y:hubY-32,width:186,height:64,rx:8});
+  svgEl(hub,'text',{x:535,y:hubY-5,'text-anchor':'middle',class:'hub-title'},'RightsMesh Desk');
+  svgEl(hub,'text',{x:535,y:hubY+15,'text-anchor':'middle',class:'hub-sub'},`${peers.length} model ${peers.length===1?'source':'sources'} · 0 verified`);
+  add(graph,'strong','Desk · '+peers.length+' model sources · 0 verified issuers','graph-caption');
+}
+function renderLifecycleFlow(container,data,state){
+  const card=add(container,'div',undefined,'viz-card viz-lifecycle');
+  const head=add(card,'div',undefined,'viz-head');
+  add(head,'small','Data lifecycle flow');
+  add(head,'span','Day '+state.day+' · '+(state.action==='close'?'Account closed':state.action==='pause'?'Deactivated only':'Consent withdrawn'));
+  const grid=add(card,'div',undefined,'lifecycle-grid');
+  const limits=[30,90,180,0];
+  data.rows.forEach(([label,status],i)=>{
+    const item=add(grid,'div',undefined,'chamber');
+    const notStarted=status.startsWith('Clock not');
+    const reached=status.startsWith('Window reached');
+    const unknown=status==='Unknown';
+    const kind=unknown?'unknown':notStarted?'waiting':reached?'reached':'active';
+    item.classList.add(kind);
+    const top=add(item,'div',undefined,'chamber-top');
+    add(top,'b',label);
+    add(top,'span',status,'chamber-badge');
+    const track=add(item,'div',undefined,'chamber-track');
+    const fill=add(track,'div',undefined,'chamber-fill');
+    const pct=unknown?100:notStarted?0:Math.min(100,Math.round((state.day/limits[i])*100));
+    fill.style.width=pct+'%';
+  });
+}
+function renderConsentFlow(container,state){
+  const card=add(container,'div',undefined,'viz-card viz-consent');
+  const head=add(card,'div',undefined,'viz-head');
+  add(head,'small','Live consent data flow');
+  const analyticsOn=state.analytics==='on';
+  const profileOn=state.profile==='on';
+  const shareOn=profileOn&&state.share==='on';
+  const adsOn=profileOn&&state.ads==='on';
+  add(head,'span',[analyticsOn,profileOn,shareOn,adsOn].filter(Boolean).length+' of 4 optional paths flowing');
+  const svg=svgEl(card,'svg',{viewBox:'0 0 640 186',class:'flow-svg',role:'img','aria-label':'Consent data flow diagram'});
+  const wire=(d,kind,cutX,cutY)=>{
+    svgEl(svg,'path',{d,class:'wire-track'+(kind==='blocked'?' blocked':'')});
+    if(kind!=='blocked')svgEl(svg,'path',{d,class:'wire-stream '+kind});
+    else if(cutX!==undefined){
+      svgEl(svg,'circle',{cx:cutX,cy:cutY,r:8,class:'cut-pill'});
+      svgEl(svg,'text',{x:cutX,y:cutY+3.5,'text-anchor':'middle',class:'cut-x'},'×');
+    }
+  };
+  wire('M 126 93 C 168 93, 178 32, 224 32',analyticsOn?'match':'blocked',176,58);
+  wire('M 126 93 L 224 93',profileOn?'match':'blocked',176,93);
+  wire('M 126 93 C 168 93, 178 154, 224 154','essential');
+  wire('M 392 93 C 424 93, 434 56, 466 56',shareOn?'match':'blocked',430,72);
+  wire('M 392 93 C 424 93, 434 128, 466 128',adsOn?'match':'blocked',430,112);
+  const box=(x,y,w,h,title,sub,cls)=>{
+    const g=svgEl(svg,'g',{class:'node-peer '+cls});
+    svgEl(g,'rect',{x,y,width:w,height:h,rx:6});
+    svgEl(g,'text',{x:x+10,y:y+18,class:'node-title'},title);
+    svgEl(g,'text',{x:x+10,y:y+33,class:'node-sub'},sub);
+  };
+  box(10,70,116,46,'Your Visit','Clicks & choice','local');
+  box(224,10,168,44,'Analytics',analyticsOn?'Flowing':'Blocked',analyticsOn?'match':'blocked');
+  box(224,71,168,44,'Audience Profile',profileOn?'Cycling inferred':'Stopped',profileOn?'match':'blocked');
+  box(224,132,168,44,'Essential Security','Fraud & consent log','essential');
+  box(466,34,164,44,'Partner Sharing',shareOn?'Active':'Cut off',shareOn?'match':'blocked');
+  box(466,106,164,44,'Personalized Ads',adsOn?'Targeted':'Contextual only',adsOn?'match':'blocked');
+}
+function renderClockFlow(container,data,state){
+  const card=add(container,'div',undefined,'viz-card viz-clock');
+  const head=add(card,'div',undefined,'viz-head');
+  add(head,'small','Dispute timeline');
+  add(head,'span','Step '+state.stage+' of 3');
+  const rail=add(card,'div',undefined,'clock-rail');
+  const steps=[
+    {label:'01 Receipt',val:data.rows[0][1],warn:data.rows[0][1]==='Unconfirmed',active:state.stage>=1},
+    {label:'02 Company target',val:data.proposedDate||'Pending',warn:Boolean(data.proposedDate&&data.ceiling&&data.proposedDate>data.ceiling),active:state.stage>=2},
+    {label:'03 Ceiling & notice',val:state.stage>=3?(data.ceiling||'Unknown'):'Pending',warn:state.stage>=3&&(state.notice!=='reason'||!data.ceiling),active:state.stage>=3}
+  ];
+  steps.forEach(s=>{
+    const node=add(rail,'div',undefined,'clock-node'+(s.active?' active':'')+(s.warn?' warn':''));
+    add(node,'small',s.label);
+    add(node,'strong',s.val);
+  });
+}
+let timer,controller=new AbortController(),checks={},pending={},revision=0;
 function stop(){clearInterval(timer);timer=null;if(play)play.textContent='▶ Play'}
 for(const [key,[name,options,max]] of Object.entries(model.controls)){
   const label=add(form,'label',name);
@@ -107,7 +216,7 @@ let previousRows = new Map();
 function render(){
   controller.abort();controller=new AbortController();report.textContent='';
   const branch=state.story+':'+state.fork;
-  if(map.dataset.branch!==branch)checks={};
+  if(map.dataset.branch!==branch){checks={};pending={}}
   map.dataset.branch=branch;
   const rev=++revision;
   if(desk)inputs.fork.options[1].textContent=model.cases[state.story][2];
@@ -158,18 +267,12 @@ function render(){
   }
   if(desk && data.evidence.length){
     const graph=add(result,'div',undefined,'graph');
-    function draw(){
-      graph.replaceChildren();
-      for(const {peer} of data.evidence){
-        const node=add(graph,'div');
-        const status=checks[peer]||'Local only';
-        add(node,'b',model.names[peer]);
-        add(node,'span',' ↓ '+status.split(' · ')[0],status.startsWith('Matches')?'match':checks[peer]?'warning':'');
-      }
-      add(graph,'strong','Desk · '+data.evidence.length+' model sources · 0 verified issuers');
-    }
+    const draw=()=>renderAgentFlow(graph,data,checks,pending,model.names);
     draw();graph.update=draw;
   }
+  if(inputs.day)renderLifecycleFlow(result,data,state);
+  else if(inputs.ads)renderConsentFlow(result,state);
+  else if(inputs.stage && !desk)renderClockFlow(result,data,state);
   const list=add(result,'ol');
   const currentRows = new Map();
   data.rows.forEach(([source,status,detail],i)=>{
@@ -204,16 +307,19 @@ function render(){
       }
       const b=button(info,'Check '+model.names[exhibit.peer],async()=>{
         stop();b.disabled=true;label.textContent='Checking…';
+        pending[exhibit.peer]=true;
+        result.querySelector('.graph')?.update?.();
         try{
           const {check}=await import('./lab-link.mjs');
           if(rev!==revision)return;
           const answer=await check(exhibit,controller.signal);
           if(rev!==revision)return;
+          delete pending[exhibit.peer];
           checks[exhibit.peer]=answer;
-          result.querySelector('.graph').update();
+          result.querySelector('.graph')?.update?.();
           label.textContent=answer+' · issuer unverified';
           label.className=answer.startsWith('Matches')?'match':'warning';
-        }catch{label.textContent='Unavailable · local only'}
+        }catch{delete pending[exhibit.peer];result.querySelector('.graph')?.update?.();label.textContent='Unavailable · local only'}
         finally{b.disabled=false}
       });
     }

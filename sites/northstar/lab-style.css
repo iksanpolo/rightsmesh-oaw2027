@@ -89,3 +89,73 @@ li.changed {
   .controls { border-bottom:1px solid #bccdc0; }
   .controls .form { grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); }
 }
+
+/* Visual flows: Agent Network, Data Lifecycle, Consent Flow, Dispute Timeline */
+.graph { display:block; background:#f8faf7; border:1px solid #c9d8ce; padding:12px; margin:14px 0; }
+.graph-caption { display:block; margin-top:8px; padding:8px 10px; font-size:13px; color:#fff; background:#20453c; text-align:center; border-radius:2px; }
+.viz-card { background:#f8faf7; border:1px solid #c9d8ce; padding:14px; margin:16px 0; }
+.viz-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+.viz-head small { text-transform:uppercase; color:#20453c; letter-spacing:.06em; }
+.viz-head span { font-size:13px; color:#425a5e; font-weight:600; }
+.flow-svg { display:block; width:100%; height:auto; overflow:visible; }
+.wire-track { fill:none; stroke:#ccd9d2; stroke-width:2.5; stroke-linecap:round; }
+.wire-track.blocked { stroke:#d4dbd8; stroke-dasharray:5 5; }
+.wire-stream { fill:none; stroke:#0e7c6b; stroke-width:3; stroke-linecap:round; stroke-dasharray:10 18; }
+.wire-stream.match { stroke:#0a8764; }
+.wire-stream.checking { stroke:#d97706; stroke-width:3.5; }
+.wire-stream.warning { stroke:#b45309; }
+.wire-stream.essential { stroke:#486b72; stroke-dasharray:6 10; }
+.wire-dot { fill:#0e7c6b; }
+.wire-dot.match { fill:#0a8764; }
+.wire-dot.checking { fill:#d97706; }
+.wire-dot.warning { fill:#b45309; }
+.cut-pill { fill:#fff4ee; stroke:#b45309; stroke-width:1.5; }
+.cut-x { fill:#9a3412; font:700 11px system-ui,sans-serif; }
+.node-peer rect { fill:#fff; stroke:#9ab5ac; stroke-width:1.5; }
+.node-peer.match rect { fill:#eefaf5; stroke:#0a8764; }
+.node-peer.checking rect { fill:#fff9eb; stroke:#d97706; }
+.node-peer.warning rect { fill:#fff4ee; stroke:#b45309; }
+.node-peer.essential rect { fill:#eef3f4; stroke:#5a7a82; }
+.node-peer.blocked rect { fill:#f4f5f4; stroke:#c4ceca; stroke-dasharray:4 3; }
+.node-title { fill:#14383b; font:700 12px system-ui,sans-serif; }
+.node-peer.blocked .node-title { fill:#6b7c7d; }
+.node-sub { fill:#4a6368; font:600 10.5px system-ui,sans-serif; }
+.node-hub rect { fill:#20453c; stroke:#0e7c6b; stroke-width:1.5; }
+.hub-title { fill:#fff; font:700 13px system-ui,sans-serif; }
+.hub-sub { fill:#b7eadb; font:600 10.5px system-ui,sans-serif; }
+
+.lifecycle-grid { display:grid; gap:10px; }
+.chamber { background:#fff; border:1px solid #d1ddd6; padding:10px 12px; }
+.chamber-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:7px; }
+.chamber-top b { font-size:13.5px; color:#14383b; }
+.chamber-badge { font-size:12px; font-weight:650; color:#3b575b; }
+.chamber-track { height:10px; background:#e7efec; overflow:hidden; position:relative; }
+.chamber-fill { height:100%; background:#0e7c6b; transition:width 260ms ease; }
+.chamber.waiting .chamber-fill { background:#8fa4aa; }
+.chamber.reached { border-color:#d29a5b; background:#fffaf2; }
+.chamber.reached .chamber-badge { color:#8f480d; }
+.chamber.reached .chamber-fill { background:#c26d18; }
+.chamber.unknown .chamber-fill { background:repeating-linear-gradient(135deg,#cbd5d8 0 6px,#e6ecee 6px 12px); }
+
+.clock-rail { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.clock-node { background:#fff; border:1px solid #cedbd4; border-top:4px solid #c2d1ca; padding:10px; opacity:.65; transition:border-color 220ms ease,opacity 220ms ease; }
+.clock-node.active { opacity:1; border-top-color:#0e7c6b; }
+.clock-node.warn { border-top-color:#b45309; background:#fff8f1; }
+.clock-node small { display:block; color:#4b626d; margin-bottom:4px; }
+.clock-node strong { display:block; font-size:14px; color:#14383b; }
+@media(max-width:580px) { .clock-rail { grid-template-columns:1fr; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wire-stream { animation:flow-pulse 1.5s linear infinite; }
+  .wire-stream.checking { animation-duration:.65s; }
+  .wire-stream.essential { animation-duration:2.6s; }
+  .wire-dot.checking { animation:dot-beat .9s ease-in-out infinite; }
+  @keyframes flow-pulse {
+    from { stroke-dashoffset:28; }
+    to { stroke-dashoffset:0; }
+  }
+  @keyframes dot-beat {
+    0%,100% { opacity:1; }
+    50% { opacity:.35; }
+  }
+}
