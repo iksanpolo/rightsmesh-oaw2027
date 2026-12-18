@@ -1,4 +1,4 @@
-import { assertNoPii, PARTNER_OUTPUT_MAX_CHARS } from "./kit/privacy-guard.mjs";
+import { assertNoPii, detectPiiInString, PARTNER_OUTPUT_MAX_CHARS } from "./kit/privacy-guard.mjs";
 
 const publicRequests = new Map([
   ["https://statuteclock-peer.vercel.app/statute_clock", "List the jurisdictions and privacy rights with a source-backed base deadline."],
@@ -23,10 +23,10 @@ export function guardPeerCalls(engine, { timeoutMs = 20_000, activity = () => {}
   if (typeof engine.runTurn === "function") {
     const runTurn = engine.runTurn.bind(engine);
     engine.runTurn = async (userText, options = {}) => {
-      const piiCheck = assertNoPii(userText, "chatInput");
-      if (!piiCheck.ok) {
+      const foundPii = detectPiiInString(userText, { strictLowercasePairs: false });
+      if (foundPii) {
         return {
-          text: `${piiCheck.reason} Use the local form on this page instead of typing personal details into chat.`,
+          text: `Personal data (${foundPii}) is not allowed in chatInput. Use the local form on this page instead of typing personal details into chat.`,
           refused: true
         };
       }

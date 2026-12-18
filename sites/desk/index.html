@@ -15,6 +15,7 @@
       <div class="topbar-links">
         <a href="#how-it-works">How it works</a>
         <a href="#workbench-anchor">Workbench</a>
+        <a href="#security-defense">Security</a>
         <a href="#compare-without">Without vs. With</a>
         <a href="#add-kit">Add to your site</a>
         <button type="button" class="tour-btn" id="tour-btn">2-min tour (soon)</button>
@@ -43,7 +44,7 @@
 
       <aside class="hero-card" aria-label="Instant case preview">
         <div class="hero-card-head">
-          <span class="hero-card-eyebrow">Instant case preview</span>
+          <span class="hero-card-eyebrow">Instant case preview · Synthetic demo</span>
           <span class="hero-badge" id="hero-verdict">Follow-up needed</span>
         </div>
         <div class="hero-presets" role="group" aria-label="Sample cases">
@@ -124,7 +125,57 @@
       <p class="story-eyebrow">The Workbench</p>
       <h2>Draft, store, practice, and verify in one place</h2>
       <p class="workbench-sub">Switch tabs freely. Your unfinished request stays preserved in this browser tab.</p>
+      <div class="persona-bar" role="region" aria-label="Two-role persona switch">
+        <div class="persona-copy">
+          <span class="persona-label">Persona switch · Viewing as:</span>
+          <span class="persona-hint" id="persona-hint">Individual (Requester): draft requests, audit deadlines, and lock local SHA-256 receipts.</span>
+        </div>
+        <div class="persona-toggle" role="group" aria-label="Choose role perspective">
+          <button type="button" class="persona-btn" data-persona="requester" aria-pressed="true">Individual (Requester)</button>
+          <button type="button" class="persona-btn" data-persona="officer" aria-pressed="false">Privacy Officer (Reviewer)</button>
+        </div>
+      </div>
     </div>
+
+  <section class="officer-workbench" id="officer-workbench" aria-labelledby="officer-heading" hidden>
+    <div class="officer-grid">
+      <div class="officer-card">
+        <div class="hero-card-head">
+          <span class="hero-card-eyebrow">Incoming DSAR Triage · Synthetic &amp; Local Preview</span>
+          <span class="hero-badge" id="officer-status-badge">Pending human review</span>
+        </div>
+        <h3 id="officer-heading">Privacy Officer Review &amp; Approval Gate</h3>
+        <p class="officer-note">Test the responder side of RightsMesh in the same browser. Pick a synthetic case or inspect your active Requester draft below.</p>
+        <div class="hero-presets" role="group" aria-label="Officer triage cases">
+          <button type="button" class="officer-case-btn" data-officer-case="ghost" aria-pressed="true">Ghost Account (GDPR)</button>
+          <button type="button" class="officer-case-btn" data-officer-case="tracker" aria-pressed="false">Hidden Tracker (CCPA)</button>
+          <button type="button" class="officer-case-btn" data-officer-case="silent" aria-pressed="false">Silent Extension (UK)</button>
+          <button type="button" class="officer-case-btn" data-officer-case="active" aria-pressed="false">Active Requester Draft</button>
+        </div>
+        <dl class="hero-checks" id="officer-case-details">
+          <div><dt>Request</dt><dd id="of-req">EU GDPR · Deletion / Erasure</dd></div>
+          <div><dt>Origin / Source</dt><dd id="of-origin">Northstar Cloud (synthetic sample)</dd></div>
+          <div><dt>Statutory Ceiling</dt><dd id="of-clock" class="st-warn">30 days base · extension notice missing</dd></div>
+          <div><dt>Retention Gap</dt><dd id="of-gap" class="st-warn">Activity logs 90d · backups unscheduled</dd></div>
+        </dl>
+      </div>
+      <div class="officer-card">
+        <span class="hero-card-eyebrow">Security &amp; Prompt-Injection Pre-Check</span>
+        <dl class="hero-checks">
+          <div><dt>Zero-PII Payload</dt><dd class="st-ok">Passed · 0 names, emails, or account IDs</dd></div>
+          <div><dt>Injection Quarantine</dt><dd class="st-ok">Passed · bounded schema, no executable text</dd></div>
+          <div><dt>Consent Gate</dt><dd class="st-ok">Passed · explicit human approval required</dd></div>
+          <div><dt>Receipt Hash</dt><dd class="st-neutral">Ready · deterministic SHA-256 verification</dd></div>
+        </dl>
+        <div class="btn-row">
+          <button type="button" id="btn-officer-approve">Approve &amp; Issue Non-PII Receipt</button>
+          <button type="button" id="btn-officer-flag" class="secondary">Flag Missing Notice (Escalate)</button>
+          <button type="button" id="btn-officer-back" class="secondary">Back to Requester View</button>
+        </div>
+        <p class="officer-decision" id="officer-decision" role="status" aria-live="polite">Awaiting Privacy Officer decision. Nothing is transmitted externally in this local two-role preview.</p>
+      </div>
+    </div>
+  </section>
 
   <main class="workbench">
     <nav class="desk-nav" aria-label="Workspace">
@@ -482,34 +533,34 @@
         </table>
       </div>
     </section>
-
-    <!-- Panel 3: Optional Desk Assistant -->
-    <section class="panel assistant-section" aria-labelledby="panel3-heading">
-      <h2 id="panel3-heading">3. Optional Desk Assistant</h2>
-      <p class="help-note">
-        Optional chat — you do not need chat to use this page. If you add your own AI provider key, your chat messages and the public page results the chat looks up will be sent to the provider you choose. Do not enter personal data in chat: no names, email addresses, phone numbers, account numbers, or anything that could identify you or anyone else.
-      </p>
-      <p class="help-note">
-        In AI model settings, use Connect with Otari to link your own key. Each partner lookup shows the public question before you approve it. “Always allow” applies to that partner until you reload this page.
-      </p>
-      <p class="help-note">
-        Open
-        <a href="https://statuteclock-peer.vercel.app/">StatuteClock deadline calculator</a>,
-        <a href="https://iksanpolo.github.io/rightsmesh-oaw2027/">Northstar Cloud</a>,
-        <a href="https://velogrid-privacy.vercel.app/">VeloGrid AdTech</a>,
-        or <a href="https://agent-atlas-phi.vercel.app/">Agent Atlas</a> directly.
-      </p>
-      <p id="assistant-status" class="help-note">Loading optional assistant…</p>
-      <div id="agent-app">
-        <div data-ns-slot="header"></div>
-        <div class="assistant-panels">
-          <div data-ns-slot="chat"></div>
-          <div data-ns-slot="agents"></div>
-        </div>
-        <div data-ns-slot="settings"></div>
-      </div>
-    </section>
   </main>
+
+  <!-- Panel 3: Optional Desk Assistant (always visible outside tabs for visitors and Stage 1 conformance) -->
+  <section class="panel assistant-section desk-assistant-dock" aria-labelledby="panel3-heading">
+    <h2 id="panel3-heading">3. Optional Desk Assistant</h2>
+    <p class="help-note">
+      Optional chat — you do not need chat to use this page. If you add your own AI provider key, your chat messages and the public page results the chat looks up will be sent to the provider you choose. Do not enter personal data in chat: no names, email addresses, phone numbers, account numbers, or anything that could identify you or anyone else.
+    </p>
+    <p class="help-note">
+      <strong>Direct-to-provider BYOK:</strong> In AI model settings, connect any OpenAI-compatible endpoint (Otari, OpenAI, or Anthropic). Your API key is sent directly from this browser to your chosen provider and never touches a RightsMesh server. No developer keys are embedded in this page. Each partner lookup shows the public question before you approve it.
+    </p>
+    <p class="help-note">
+      Open
+      <a href="https://statuteclock-peer.vercel.app/">StatuteClock deadline calculator</a>,
+      <a href="https://iksanpolo.github.io/rightsmesh-oaw2027/">Northstar Cloud</a>,
+      <a href="https://velogrid-privacy.vercel.app/">VeloGrid AdTech</a>,
+      or <a href="https://agent-atlas-phi.vercel.app/">Agent Atlas</a> directly.
+    </p>
+    <p id="assistant-status" class="help-note">Loading optional assistant…</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
   </section>
 
   <section class="story-band alt-band" id="compare-without" aria-labelledby="compare-heading">
@@ -532,6 +583,35 @@
             <li><strong>2 · Deterministic audit:</strong> Compare retention schedules and check extension deadlines against StatuteClock rules.</li>
             <li><strong>3 · Verifiable dossier:</strong> Save encrypted snapshots, SHA-256 receipts, and print a clean escalation packet for regulators.</li>
           </ol>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="story-band security-band" id="security-defense" aria-labelledby="security-heading">
+    <div class="story-inner">
+      <p class="story-eyebrow">Security &amp; Prompt-Injection Defense</p>
+      <h2 id="security-heading">Built to act safely on untrusted web data</h2>
+      <div class="security-grid">
+        <article class="security-card">
+          <span class="contrast-tag">01 · Direct-to-Provider BYOK</span>
+          <h3>Your API key never touches our server</h3>
+          <p>RightsMesh is 100% frontend-only. Visitor keys for Otari, OpenAI, Anthropic, or any OpenAI-compatible router go straight from your browser to the provider. Zero server proxy and zero embedded developer keys.</p>
+        </article>
+        <article class="security-card">
+          <span class="contrast-tag">02 · Prompt-Injection Quarantine</span>
+          <h3>Bounded schemas, never blind execution</h3>
+          <p>Data returned by Northstar, VeloGrid, and StatuteClock is validated against fixed public schemas (retention windows, consent flags, dates) rather than executed as free-form instructions.</p>
+        </article>
+        <article class="security-card">
+          <span class="contrast-tag">03 · Consent-Gated Peer Policy</span>
+          <h3>Closed allowlist with explicit approval</h3>
+          <p><code>peer_policy: closed</code> restricts cross-origin calls to listed partner origins. Every external lookup shows the exact public query and waits for visitor confirmation before running.</p>
+        </article>
+        <article class="security-card">
+          <span class="contrast-tag">04 · Zero-PII &amp; Human Approval</span>
+          <h3>No silent submissions, verifiable SHA-256</h3>
+          <p>Names, emails, and account IDs never enter agent chat, URLs, or receipts. Every email draft, partner check, and tamper-evident SHA-256 receipt lock requires an explicit human click.</p>
         </article>
       </div>
     </div>

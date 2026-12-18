@@ -56,7 +56,7 @@ const PHONE_RE = /(?:\+?\d[\d\s\-().]{7,}\d)/;
 const SSN_RE = /\b\d{3}-\d{2}-\d{4}\b/;
 const NIK_RE = /\b\d{16}\b/;
 const HONORIFIC_NAME_RE = /\b(?:mr|mrs|ms|miss|mx|dr|prof|sir|madam|bpk|bapak|ibu|sdr|sdri|pak|bu|mas|mbak)\.?\s+[a-z]{2,24}(?:\s+[a-z]{2,24})?\b/i;
-const INTRO_NAME_RE = /\b(?:my name is|i am|this is|signed by|submitted by|requester|applicant|contact person|full name|attn|attention|nama saya|nama lengkap|atas nama|pemohon|pengaju|diajukan oleh|ditandatangani oleh|pelapor|pengirim|kontak)\s*[:\-]?\s+[a-z]{2,24}(?:\s+[a-z]{2,24})?\b/i;
+const INTRO_NAME_RE = /\b(?:my name is|i am|this is|signed by|submitted by|requester|applicant|contact person|full name|attn|attention|nama saya|nama lengkap|atas nama|pemohon|pengaju|diajukan oleh|ditandatangani oleh|pelapor|pengirim|kontak)\s*[:\-]?\s+([a-z]{2,24})(?:\s+([a-z]{2,24}))?\b/gi;
 const WORD_PAIR_RE = /\b([a-z]{2,20})\s+([a-z]{2,20})\b/g;
 
 const NON_PERSON_DOMAIN_WORDS = new Set([
@@ -92,9 +92,17 @@ const TITLE_CASE_PAIR_RE = /\b([A-Z][a-z]{1,20})\s+([A-Z][a-z]{1,20})\b/g;
 
 function detectPersonalName(text, { strictLowercasePairs = true } = {}) {
   const normalized = normalizeAsciiLetters(text);
-  if (HONORIFIC_NAME_RE.test(normalized) || INTRO_NAME_RE.test(normalized)) return "personal name";
-  TITLE_CASE_PAIR_RE.lastIndex = 0;
+  if (HONORIFIC_NAME_RE.test(normalized)) return "personal name";
+  INTRO_NAME_RE.lastIndex = 0;
   let match;
+  while ((match = INTRO_NAME_RE.exec(normalized)) !== null) {
+    const first = match[1].toLowerCase();
+    const second = match[2]?.toLowerCase();
+    if (!NON_PERSON_DOMAIN_WORDS.has(first) && (!second || !NON_PERSON_DOMAIN_WORDS.has(second))) {
+      return "personal name";
+    }
+  }
+  TITLE_CASE_PAIR_RE.lastIndex = 0;
   while ((match = TITLE_CASE_PAIR_RE.exec(normalized)) !== null) {
     if (!NON_PERSON_DOMAIN_WORDS.has(match[1].toLowerCase()) && !NON_PERSON_DOMAIN_WORDS.has(match[2].toLowerCase())) {
       return "personal name";

@@ -67,4 +67,19 @@ body { margin: 0; background: #f8f6f4; color: #241938; }
 .tag-warn { color: #a64611; }
 .card-foot { margin: 0; font-size: 0.8rem; color: #5e4b6e; }
 @media (max-width: 860px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+.role-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #fff; border: 1px solid #d5c4d1; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
+.role-kicker { display: block; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #5e4b6e; }
+.role-hint { display: block; font-size: .88rem; color: #5e4b6e; }
+.role-toggle { display: flex; gap: 6px; flex-wrap: wrap; }
+.role-btn { background: #f6eff5; color: #36204b; border: 1px solid #cbb3c8; border-radius: 6px; padding: 7px 12px; font-weight: 600; font-size: .85rem; cursor: pointer; min-height: 36px; }
+.role-btn[aria-pressed="true"] { background: #36204b; color: #fff; border-color: #36204b; }
+.officer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.officer-pill { font-size: .78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #f6eff5; color: #36204b; border: 1px solid #cbb3c8; }
+.officer-sub { margin: 0 0 12px; color: #5e4b6e; font-size: .9rem; }
+.officer-dl { margin: 0 0 14px; border-top: 1px solid #e7dde5; }
+.officer-dl > div { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid #e7dde5; font-size: .9rem; }
+.officer-dl dt { font-weight: 700; }
+.officer-dl dd { margin: 0; }
+.officer-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.btn-outline { background: #fff; color: #36204b; border: 1px solid #9f7d9b; }
 @media (max-width: 560px) { .shell, .topbar-inner, .hero-band { padding-inline: 14px; } .snapshot-list dd { text-align: left; } }

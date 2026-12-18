@@ -90,3 +90,50 @@ if (statusForm && statusInput && statusButton && statusOutput) {
     runStatusCheck(true);
   }
 }
+
+// Two-role Persona Switch (Requester vs Privacy Officer)
+const roleBtns = document.querySelectorAll(".role-btn");
+const roleHint = document.querySelector("#role-hint");
+const dsarSection = document.querySelector("#dsar-section");
+const officerPanel = document.querySelector("#officer-triage-panel");
+const ofTicket = document.querySelector("#of-ticket");
+const ofScope = document.querySelector("#of-scope");
+const ofPill = document.querySelector("#officer-pill");
+const ofStatus = document.querySelector("#of-status");
+
+const syncOfficerTicket = () => {
+  const receiptRaw = document.querySelector("#receipt-output")?.textContent?.trim();
+  if (!receiptRaw) return;
+  try {
+    const rec = JSON.parse(receiptRaw);
+    if (rec?.ticketId && ofTicket) ofTicket.textContent = `${rec.ticketId} (submitted in this browser)`;
+    if (rec?.jurisdiction && rec?.right && ofScope) {
+      ofScope.textContent = `${rec.jurisdiction.toUpperCase()} · ${rec.right} · Statutory deadline via StatuteClock`;
+    }
+  } catch { /* keep synthetic sample */ }
+};
+
+const setRole = (role) => {
+  const isOfficer = role === "officer";
+  for (const b of roleBtns) b.setAttribute("aria-pressed", String(b.dataset.role === role));
+  if (dsarSection) dsarSection.hidden = isOfficer;
+  if (officerPanel) officerPanel.hidden = !isOfficer;
+  if (isOfficer) syncOfficerTicket();
+  if (roleHint) {
+    roleHint.textContent = isOfficer
+      ? "Privacy Officer (inspect non-PII ad-telemetry intake and approve or escalate)"
+      : "Requester (submit a synthetic DSAR or opt-out and check receipt status)";
+  }
+};
+for (const btn of roleBtns) btn.addEventListener("click", () => setRole(btn.dataset.role));
+document.querySelector("#of-approve")?.addEventListener("click", () => {
+  const ts = new Date().toISOString().slice(0, 19) + "Z";
+  if (ofPill) ofPill.textContent = "Approved · Opt-out applied";
+  if (ofStatus) ofStatus.textContent = `Approved at ${ts} by VeloGrid Privacy Officer (local simulation). Profiling and third-party sharing halted; essential fraud/consent log retained.`;
+});
+document.querySelector("#of-flag")?.addEventListener("click", () => {
+  const ts = new Date().toISOString().slice(0, 19) + "Z";
+  if (ofPill) ofPill.textContent = "Escalated · Legal review";
+  if (ofStatus) ofStatus.textContent = `Escalated at ${ts} by VeloGrid Privacy Officer (local simulation). Statutory deadline must be verified on StatuteClock.`;
+});
+document.querySelector("#of-to-requester")?.addEventListener("click", () => setRole("requester"));

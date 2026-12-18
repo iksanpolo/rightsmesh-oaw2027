@@ -1,5 +1,32 @@
 // Keep all panels mounted so switching workspaces preserves an unfinished draft.
-const PAGE_ANCHORS = new Set(['top', 'how-it-works', 'workbench-anchor', 'compare-without', 'add-kit']);
+const PAGE_ANCHORS = new Set(['top', 'how-it-works', 'workbench-anchor', 'panel3-heading', 'security-defense', 'compare-without', 'add-kit']);
+
+const OFFICER_CASES = {
+  ghost: {
+    req: 'EU GDPR · Deletion / Erasure (Art. 17)',
+    origin: 'Northstar Cloud (synthetic sample)',
+    clock: '30 days base · extension notice missing',
+    clockClass: 'st-warn',
+    gap: 'Activity logs 90d · backups unscheduled',
+    gapClass: 'st-warn'
+  },
+  tracker: {
+    req: 'California CCPA · Withdraw Consent / Opt-Out',
+    origin: 'VeloGrid AdTech (synthetic sample)',
+    clock: '45 days statutory ceiling (CCPA § 7021)',
+    clockClass: 'st-ok',
+    gap: 'Audience profiling & partner sharing still active',
+    gapClass: 'st-warn'
+  },
+  silent: {
+    req: 'UK DUAA 2025 · Access & Deadline Audit',
+    origin: 'Northstar Cloud + StatuteClock (synthetic sample)',
+    clock: '1 month base · unnotified extension invalid',
+    clockClass: 'st-warn',
+    gap: 'No written extension notice within base window',
+    gapClass: 'st-warn'
+  }
+};
 
 const HERO_PRESETS = {
   ghost: {
@@ -119,6 +146,73 @@ function initStoryInteractions() {
     tourClose?.addEventListener('click', () => tourDialog.close());
     tourTry?.addEventListener('click', () => tourDialog.close());
   }
+
+  // Two-role Persona Switch (Requester vs Privacy Officer)
+  const personaBtns = document.querySelectorAll('.persona-btn');
+  const personaHint = document.getElementById('persona-hint');
+  const workbenchMain = document.querySelector('main.workbench');
+  const officerPanel = document.getElementById('officer-workbench');
+  const setPersona = (role) => {
+    const isOfficer = role === 'officer';
+    for (const b of personaBtns) b.setAttribute('aria-pressed', String(b.dataset.persona === role));
+    if (workbenchMain) workbenchMain.hidden = isOfficer;
+    if (officerPanel) officerPanel.hidden = !isOfficer;
+    if (personaHint) {
+      personaHint.textContent = isOfficer
+        ? 'Privacy Officer (Reviewer): inspect non-PII intake, verify security boundaries, and approve or flag requests.'
+        : 'Individual (Requester): draft requests, audit deadlines, and lock local SHA-256 receipts.';
+    }
+  };
+  for (const btn of personaBtns) {
+    btn.addEventListener('click', () => setPersona(btn.dataset.persona));
+  }
+
+  const officerCaseBtns = document.querySelectorAll('.officer-case-btn');
+  const ofReq = document.getElementById('of-req');
+  const ofOrigin = document.getElementById('of-origin');
+  const ofClock = document.getElementById('of-clock');
+  const ofGap = document.getElementById('of-gap');
+  const ofBadge = document.getElementById('officer-status-badge');
+  const ofDecision = document.getElementById('officer-decision');
+  let activeOfficerCase = 'ghost';
+
+  const renderOfficerCase = (key) => {
+    activeOfficerCase = key;
+    for (const b of officerCaseBtns) b.setAttribute('aria-pressed', String(b.dataset.officerCase === key));
+    if (key === 'active') {
+      const jurSel = document.getElementById('desk-jurisdiction');
+      const rightSel = document.getElementById('desk-right');
+      const jurText = jurSel?.options?.[jurSel.selectedIndex]?.text || 'EU GDPR';
+      const rightText = rightSel?.options?.[rightSel.selectedIndex]?.text || 'Access to Personal Data';
+      if (ofReq) ofReq.textContent = `${jurText} · ${rightText}`;
+      if (ofOrigin) ofOrigin.textContent = 'Live Requester Case Builder (local browser)';
+      if (ofClock) { ofClock.textContent = 'Ready for StatuteClock deterministic check'; ofClock.className = 'st-ok'; }
+      if (ofGap) { ofGap.textContent = '0 PII fields exposed to agent or URL'; ofGap.className = 'st-ok'; }
+    } else {
+      const c = OFFICER_CASES[key];
+      if (!c) return;
+      if (ofReq) ofReq.textContent = c.req;
+      if (ofOrigin) ofOrigin.textContent = c.origin;
+      if (ofClock) { ofClock.textContent = c.clock; ofClock.className = c.clockClass; }
+      if (ofGap) { ofGap.textContent = c.gap; ofGap.className = c.gapClass; }
+    }
+    if (ofBadge) ofBadge.textContent = 'Pending human review';
+    if (ofDecision) ofDecision.textContent = 'Awaiting Privacy Officer decision. Nothing is transmitted externally in this local two-role preview.';
+  };
+  for (const btn of officerCaseBtns) {
+    btn.addEventListener('click', () => renderOfficerCase(btn.dataset.officerCase));
+  }
+  document.getElementById('btn-officer-approve')?.addEventListener('click', () => {
+    const stamp = new Date().toISOString().slice(0, 19) + 'Z';
+    if (ofBadge) ofBadge.textContent = 'Approved · Receipt signed';
+    if (ofDecision) ofDecision.textContent = `Approved at ${stamp} by Privacy Officer (local simulation). Non-PII fulfillment receipt ready for requester verification (${activeOfficerCase}).`;
+  });
+  document.getElementById('btn-officer-flag')?.addEventListener('click', () => {
+    const stamp = new Date().toISOString().slice(0, 19) + 'Z';
+    if (ofBadge) ofBadge.textContent = 'Flagged · Escalation needed';
+    if (ofDecision) ofDecision.textContent = `Flagged at ${stamp} by Privacy Officer (local simulation). Missing statutory notice or retention gap logged for follow-up (${activeOfficerCase}).`;
+  });
+  document.getElementById('btn-officer-back')?.addEventListener('click', () => setPersona('requester'));
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {

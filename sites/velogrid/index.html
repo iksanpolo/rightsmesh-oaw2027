@@ -24,7 +24,7 @@
   <header class="hero-band" id="top">
     <div class="hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow">RightsMesh Origin 3B · Fictional AdTech Company Scenario</p>
+        <p class="eyebrow">RightsMesh Origin 3B · Synthetic Sample Data · Fictional AdTech</p>
         <h1>VeloGrid AdTech Privacy Center</h1>
         <p class="lead">Inspect public ad-telemetry categories, third-party sharing disclosures, and retention schedules, or submit a privacy request directly inside this origin. Personal verification details stay inside VeloGrid AdTech and are never returned to agents.</p>
         <p class="notice" id="promise-banner">Deadline policy: No separate company service promise. Statutory deadlines are calculated by StatuteClock.</p>
@@ -41,7 +41,7 @@
           <div><dt>Partner Sharing</dt><dd class="tag-warn">Stops if profile off</dd></div>
           <div><dt>Fraud &amp; Consent Log</dt><dd class="tag-ok">Essential · always on</dd></div>
         </dl>
-        <p class="card-foot">Zero-PII peer origin · Deterministic local receipts</p>
+        <p class="card-foot">Synthetic sample data · Zero-PII peer origin · Deterministic receipts</p>
       </aside>
     </div>
   </header>
@@ -54,6 +54,36 @@
     <section class="panel" id="write-window-banner" hidden>
       <h2>Verified RightsMesh Desk Write Window</h2>
       <p id="write-window-context"></p>
+    </section>
+
+    <div class="role-bar" role="region" aria-label="Persona switch">
+      <div>
+        <span class="role-kicker">Persona switch · Viewing as:</span>
+        <span class="role-hint" id="role-hint">Requester (submit a synthetic DSAR or opt-out and check receipt status)</span>
+      </div>
+      <div class="role-toggle" role="group" aria-label="Choose role">
+        <button type="button" class="role-btn" data-role="requester" aria-pressed="true">Requester</button>
+        <button type="button" class="role-btn" data-role="officer" aria-pressed="false">Privacy Officer</button>
+      </div>
+    </div>
+
+    <section class="panel officer-panel" id="officer-triage-panel" aria-labelledby="officer-triage-heading" hidden>
+      <div class="officer-head">
+        <h2 id="officer-triage-heading">Privacy Officer Triage &amp; Opt-Out Approval Gate</h2>
+        <span class="officer-pill" id="officer-pill">Pending review</span>
+      </div>
+      <p class="officer-sub">Two-role preview inside the same browser. Inspect non-PII ad-telemetry requests and approve or escalate without touching real user data.</p>
+      <dl class="officer-dl">
+        <div><dt>Active Ticket</dt><dd id="of-ticket">VG-DSAR-DEMO-01 (synthetic sample)</dd></div>
+        <div><dt>Request Scope</dt><dd id="of-scope">California CCPA · Withdraw consent / Opt-out · Statutory deadline via StatuteClock</dd></div>
+        <div><dt>Security &amp; Injection Check</dt><dd class="tag-ok">Passed · 0 PII fields · bounded schema</dd></div>
+      </dl>
+      <div class="officer-actions">
+        <button type="button" id="of-approve">Approve Opt-Out &amp; Purge</button>
+        <button type="button" id="of-flag" class="btn-outline">Escalate to Legal Review</button>
+        <button type="button" id="of-to-requester" class="btn-outline">Switch to Requester</button>
+      </div>
+      <p id="of-status" class="notice" role="status" aria-live="polite">Awaiting officer review decision (local browser simulation).</p>
     </section>
 
     <div class="grid" id="dsar-section">
@@ -119,7 +149,7 @@
 
     <section class="panel assistant-section" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading">Optional VeloGrid Privacy Assistant</h2>
-      <p class="assistant-note">Optional browser chat. If you add your own AI provider key below, chat messages and public page tool results are sent to your chosen provider. Do not enter personal data in chat.</p>
+      <p class="assistant-note">Optional browser chat. <strong>Direct-to-provider BYOK:</strong> any OpenAI-compatible API key (Otari, OpenAI, Anthropic) is sent straight from this browser to your chosen provider and never to our server. No developer keys are embedded here, and untrusted inputs are strictly bounded to public ad-telemetry disclosures and local non-PII receipts. Do not enter personal data in chat.</p>
       <p id="assistant-status" class="status-line">Loading assistant...</p>
       <div id="agent-app">
         <div data-ns-slot="header"></div>
