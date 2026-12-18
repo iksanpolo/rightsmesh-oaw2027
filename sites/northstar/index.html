@@ -8,13 +8,45 @@
   <link rel="stylesheet" href="assistant.css">
 </head>
 <body>
+  <nav class="site-topbar" aria-label="Primary">
+    <div class="topbar-inner">
+      <a class="brand" href="#top"><span class="brand-dot" aria-hidden="true"></span>Northstar Cloud</a>
+      <div class="topbar-links">
+        <a href="#investigation">Data Lifecycle</a>
+        <a href="#dsar-section">Submit Request</a>
+        <a href="#ticket-status-heading">Ticket Status</a>
+        <a href="#assistant-heading">AI Assistant</a>
+        <a class="back-desk" href="https://rightsmesh-desk.vercel.app/">← RightsMesh Desk</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero-band" id="top">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">RightsMesh Origin 3A · Fictional SaaS Cloud Scenario</p>
+        <h1>Northstar Cloud Privacy Center</h1>
+        <p class="lead">Inspect public data categories and retention schedules, or submit a privacy request directly inside this origin. Personal verification details stay inside Northstar Cloud and are never returned to the assistant or external peers.</p>
+        <p class="notice" id="promise-banner">Company service promise: we aim to respond within 14 calendar days after you submit this request. This is separate from any statutory deadline calculated by StatuteClock.</p>
+        <div class="hero-actions">
+          <a class="btn-hero-primary" href="#investigation">Explore Data Lifecycle →</a>
+          <a class="btn-hero-secondary" href="#dsar-section">Submit DSAR Request</a>
+        </div>
+      </div>
+      <aside class="hero-card" aria-label="Retention snapshot">
+        <span class="card-kicker">Retention windows at a glance</span>
+        <dl class="snapshot-list">
+          <div><dt>Workspace Profile</dt><dd class="tag-ok">30 days after close</dd></div>
+          <div><dt>Activity Logs</dt><dd class="tag-warn">90 days rolling</dd></div>
+          <div><dt>Support Tickets</dt><dd class="tag-warn">180 days after resolve</dd></div>
+          <div><dt>Backup Copies</dt><dd class="tag-muted">No published schedule</dd></div>
+        </dl>
+        <p class="card-foot">Zero-PII peer origin · Deterministic local receipts</p>
+      </aside>
+    </div>
+  </header>
+
   <main class="shell">
-    <header class="hero">
-      <p class="eyebrow">RightsMesh Origin 3A · Fictional SaaS Company Scenario</p>
-      <h1>Northstar Cloud Privacy Center</h1>
-      <p class="lead">Inspect public data categories and retention schedules, or submit a privacy request directly inside this origin. Personal verification details stay inside Northstar Cloud and are never returned to the assistant or external peers.</p>
-      <p class="notice" id="promise-banner">Company service promise: we aim to respond within 14 calendar days after you submit this request. This is separate from any statutory deadline calculated by StatuteClock.</p>
-    </header>
     <div id="investigation"></div>
     <script type="module" src="./lab-ui.mjs"></script>
 
@@ -24,7 +56,7 @@
       <p id="write-window-context"></p>
     </section>
 
-    <div class="grid">
+    <div class="grid" id="dsar-section">
       <section class="panel">
         <h2>Public Privacy Profile &amp; Data Categories</h2>
         <div id="categories-list"></div>

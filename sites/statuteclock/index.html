@@ -10,12 +10,44 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
+  <nav class="site-topbar" aria-label="Primary">
+    <div class="topbar-inner">
+      <a class="brand" href="#top"><span class="brand-dot" aria-hidden="true"></span>StatuteClock</a>
+      <div class="topbar-links">
+        <a href="#calculator-title">Calculator</a>
+        <a href="#extension-audit-title">Extension Audit</a>
+        <a href="#investigation">Dispute Replay</a>
+        <a href="#limits-title">Legal Sources</a>
+        <a class="back-desk" href="https://rightsmesh-desk.vercel.app/">← RightsMesh Desk</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero-band" id="top">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">RightsMesh · Origin 2 · Deterministic Legal Calendar</p>
+        <h1>StatuteClock</h1>
+        <p class="lead">Check a source-backed base response period and audit company extension claims. Every calculation is deterministic and runs right in your browser without an API key.</p>
+        <div class="hero-actions">
+          <a class="btn-hero-primary" href="#calculator-title">Calculate Deadline →</a>
+          <a class="btn-hero-secondary" href="#investigation">Replay Sample Dispute</a>
+        </div>
+      </div>
+      <aside class="hero-card" aria-label="Supported legal frameworks">
+        <span class="card-kicker">Encoded statutory calendars</span>
+        <dl class="snapshot-list">
+          <div><dt>EU GDPR</dt><dd class="tag-ok">Art. 12(3) · 1 mo + 2 mo max</dd></div>
+          <div><dt>UK DUAA 2025</dt><dd class="tag-ok">s. 76 · regional bank holidays</dd></div>
+          <div><dt>California CCPA</dt><dd class="tag-ok">§ 7021 · 45 days + 45 max</dd></div>
+          <div><dt>Indonesia UU PDP</dt><dd class="tag-ok">Law 27/2022 · 3×24h base</dd></div>
+        </dl>
+        <p class="card-foot">Read-only MCP at <code>/mcp</code> · Estimates only, not legal advice</p>
+      </aside>
+    </div>
+  </header>
+
   <main>
-    <header>
-      <p class="eyebrow">RightsMesh · Origin 2</p>
-      <h1>StatuteClock</h1>
-      <p>Check a source-backed base response period. The result is deterministic and computed in this browser.</p>
-    </header>
     <div id="investigation"></div>
     <script type="module" src="./lab-ui.mjs"></script>
 

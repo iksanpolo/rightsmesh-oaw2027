@@ -33,3 +33,39 @@ button:hover { background: var(--ns-accent); }
 .status-line { font-size: 0.9rem; color: var(--muted); }
 .cat-item { border-bottom: 1px solid var(--border); padding: 8px 0; }
 .cat-item:last-child { border-bottom: 0; }
+
+/* Northstar Cloud story-first origin identity */
+body { margin: 0; background: #f3f7fa; color: #12263a; }
+.shell { max-width: 1120px; margin: 0 auto; padding: 24px 20px 44px; }
+.grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.site-topbar { background: #ffffff; border-bottom: 1px solid #cbd8e2; position: sticky; top: 0; z-index: 20; }
+.topbar-inner { max-width: 1120px; margin: 0 auto; padding: 11px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; }
+.brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #12263a; font-weight: 700; font-size: 1rem; }
+.brand-dot { width: 12px; height: 12px; border-radius: 3px; background: linear-gradient(135deg, #0d8a9c, #38c6d9); display: inline-block; }
+.topbar-links { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; }
+.topbar-links a { color: #26465c; text-decoration: none; font-size: 0.88rem; font-weight: 600; }
+.topbar-links a:hover { color: #0a7e8c; text-decoration: underline; }
+.topbar-links .back-desk { background: #e6f3f6; color: #12263a; border: 1px solid #9ec4cf; border-radius: 999px; padding: 5px 12px; }
+.hero-band { background: #12263a; color: #f2f7fa; padding: clamp(26px, 4.5vw, 48px) 20px; border-bottom: 1px solid #0b1927; }
+.hero-grid { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr); gap: clamp(20px, 3.5vw, 40px); align-items: start; }
+.hero-copy .eyebrow { color: #7ad8e6; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 8px; }
+.hero-copy h1 { font: 600 clamp(1.75rem, 3.4vw, 2.65rem)/1.14 Georgia, serif; margin: 0 0 12px; color: #ffffff; }
+.hero-copy .lead { color: #d1e3ed; font-size: 0.98rem; margin: 0 0 14px; max-width: 56ch; }
+.hero-copy .notice { background: rgba(255, 255, 255, 0.1); border-left: 4px solid #38c6d9; color: #eaf5fa; margin: 0 0 18px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn-hero-primary, .btn-hero-secondary { display: inline-flex; align-items: center; min-height: 42px; padding: 9px 16px; border-radius: 6px; font-weight: 650; font-size: 0.9rem; text-decoration: none; }
+.btn-hero-primary { background: #26b7c9; color: #09202e; }
+.btn-hero-primary:hover { background: #3ecae0; }
+.btn-hero-secondary { background: rgba(255, 255, 255, 0.08); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.3); }
+.hero-card { background: #ffffff; color: #12263a; border: 1px solid #b5cad8; border-radius: 8px; padding: 18px 20px; min-width: 0; }
+.card-kicker { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #476275; margin-bottom: 10px; }
+.snapshot-list { margin: 0 0 12px; border-top: 1px solid #dce6ee; }
+.snapshot-list > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid #dce6ee; font-size: 0.86rem; }
+.snapshot-list dt { font-weight: 700; }
+.snapshot-list dd { margin: 0; font-weight: 600; text-align: right; }
+.tag-ok { color: #0a6e54; }
+.tag-warn { color: #9a450e; }
+.tag-muted { color: #546978; }
+.card-foot { margin: 0; font-size: 0.8rem; color: #546978; }
+@media (max-width: 860px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .shell, .topbar-inner, .hero-band { padding-inline: 14px; } .snapshot-list dd { text-align: left; } }
