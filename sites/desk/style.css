@@ -393,6 +393,8 @@ dialog.confirm-dialog::backdrop {
 
   body { background: var(--bg); color: var(--ink); }
 
+  #partner-services { scroll-margin-top: 6rem; }
+
   /* Top Navigation Bar */
   .topbar {
     background: #fbfbf8;
@@ -854,6 +856,7 @@ dialog.confirm-dialog::backdrop {
   }
 
   @media (max-width: 560px) {
+    #partner-services { scroll-margin-top: 11rem; }
     .topbar-inner { padding: 0.6rem 0.85rem; }
     header.hero, .story-band, .workbench-shell { padding-inline: 0.85rem; }
     .desk-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
