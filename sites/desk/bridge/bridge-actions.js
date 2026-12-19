@@ -77,8 +77,7 @@ export function getPublicDeskOverview() {
       partnerSites: {
         statuteClock: "https://statuteclock-peer.vercel.app/",
         northstarCloud: "https://northstar-cloud-lake.vercel.app/",
-        velogridAdTech: "https://velogrid-privacy.vercel.app/",
-        agentAtlas: "https://agent-atlas-phi.vercel.app/"
+        velogridAdTech: "https://velogrid-privacy.vercel.app/"
       }
     }
   };

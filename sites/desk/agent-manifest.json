@@ -21,8 +21,7 @@
   "allowed_peers": [
     "https://statuteclock-peer.vercel.app",
     "https://northstar-cloud-lake.vercel.app",
-    "https://velogrid-privacy.vercel.app",
-    "https://agent-atlas-phi.vercel.app"
+    "https://velogrid-privacy.vercel.app"
   ],
   "peer_policy": {
     "mode": "closed",

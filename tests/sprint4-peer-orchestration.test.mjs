@@ -30,8 +30,7 @@ test("Desk publishes an up-to-date retention comparison without a model", () => 
 const peers = [
   ["https://statuteclock-peer.vercel.app/statute_clock", "List the jurisdictions and privacy rights with a source-backed base deadline."],
   ["https://northstar-cloud-lake.vercel.app/northstar_privacy", "Summarize Northstar Cloud's public data categories and retention policy."],
-  ["https://velogrid-privacy.vercel.app/velogrid_privacy", "Summarize VeloGrid AdTech's public data categories and retention policy."],
-  ["https://agent-atlas-phi.vercel.app/agent_atlas", "Check the public agent files at https://rightsmesh-desk.vercel.app/ for spec conformance."]
+  ["https://velogrid-privacy.vercel.app/velogrid_privacy", "Summarize VeloGrid AdTech's public data categories and retention policy."]
 ];
 
 for (const [companyUrl, config] of [[peers[1][0], NORTHSTAR_CONFIG], [peers[2][0], VELOGRID_CONFIG]]) {

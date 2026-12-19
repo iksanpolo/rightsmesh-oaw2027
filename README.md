@@ -21,7 +21,6 @@ The [Desk network](https://rightsmesh-desk.vercel.app/rightsmesh_desk.network.js
 
 - The [StatuteClock network](https://statuteclock-peer.vercel.app/statute_clock) lists supported rules. Visitors enter case dates on the calculator page.
 - Desk shows a public retention comparison without a key, with a source link and a start condition for each schedule. Regenerate it after changing a company policy with `node scripts/build-retention-table.mjs`. The [Northstar](https://northstar-cloud-lake.vercel.app/northstar_privacy) and [VeloGrid](https://velogrid-privacy.vercel.app/velogrid_privacy) networks also return public policy facts after a visitor approves the lookup in Desk chat.
-- The [Agent Atlas network](https://agent-atlas-phi.vercel.app/agent_atlas) can check the public Desk deployment through its own read-only MCP service.
 
 The consent card shows the entire predefined public request. Allowing a host for the page session skips subsequent cards for that host. The request check runs on every call. Partner networks run on the visitor's model and key and can cost more than the card estimate. Desk accepts up to 2,000 characters of reply text and discards partner forms and proposed actions.
 
