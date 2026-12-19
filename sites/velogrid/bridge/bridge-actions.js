@@ -4,7 +4,7 @@ import { WriteWindow } from "./write-window.js";
 export const BRIDGE_CALLER_ORIGINS = Object.freeze([
   "https://rightsmesh-desk.vercel.app",
   "https://statuteclock-peer.vercel.app",
-  "https://iksanpolo.github.io"
+  "https://northstar-cloud-lake.vercel.app"
 ]);
 
 const TOOLS_BY_NAME = Object.fromEntries(VELOGRID_TOOLS.map(tool => [tool.name, tool]));

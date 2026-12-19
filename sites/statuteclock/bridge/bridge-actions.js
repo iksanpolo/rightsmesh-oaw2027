@@ -4,7 +4,6 @@ import { callStatuteTool, STATUTE_TOOLS } from "../statute-tools.mjs";
 // rules with zero user state or personal data, so any Open Agentic Web site may call it.
 export const BRIDGE_CALLER_ORIGINS = Object.freeze([
   "https://rightsmesh-desk.vercel.app",
-  "https://iksanpolo.github.io",
   "https://northstar-cloud-lake.vercel.app",
   "https://velogrid-privacy.vercel.app"
 ]);

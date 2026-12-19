@@ -311,7 +311,7 @@ test("bridge action registry exposes only read-only tools while local registry a
   assert.equal(remote.length, 4);
   assert.ok(remote.every(action => action.effect === "read"));
   assert.ok(remote.every(action => action.availability === "bridge" && action.callerOrigins.length === 1 && action.callerOrigins[0] === "*"));
-  assert.deepEqual(BRIDGE_CALLER_ORIGINS, ["https://rightsmesh-desk.vercel.app", "https://iksanpolo.github.io", "https://northstar-cloud-lake.vercel.app", "https://velogrid-privacy.vercel.app"]);
+  assert.deepEqual(BRIDGE_CALLER_ORIGINS, ["https://rightsmesh-desk.vercel.app", "https://northstar-cloud-lake.vercel.app", "https://velogrid-privacy.vercel.app"]);
   assert.deepEqual(MCP_ALLOWED_ORIGINS, ["https://statuteclock-peer.vercel.app", ...BRIDGE_CALLER_ORIGINS]);
 });
 

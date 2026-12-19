@@ -630,6 +630,13 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     newChatBtn.disabled = active;
   }
 
+  const rejectPrivateChat = text => {
+    const refusal = engine.chatInputRefusal?.(text);
+    if (!refusal) return false;
+    input.value = "";
+    addBubble(msgs, "bot", refusal);
+    return true;
+  };
   async function runUserTurn(text, interaction) {
     if (actionSubmissionBusy) return false;
     if (interaction?.executeActions) {
@@ -647,7 +654,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       finally { actionSubmissionBusy = false; newChatBtn.disabled = false; input.disabled = false; sendBtn.disabled = false; }
     }
     text = (text || "").trim();
-    if (!text || activeTurnStream) return false;
+    if (!text || activeTurnStream || rejectPrivateChat(text)) return false;
     if (!await validateConfiguredModel()) return false;
     input.value = "";
     addBubble(msgs, "user", text);
@@ -686,7 +693,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     const text = (input.value || "").trim();
     if (!text) return false;
     if (activeTurnStream) {
-      if (!activeTurnStream.steer?.(text)) return false;
+      if (rejectPrivateChat(text) || !activeTurnStream.steer?.(text)) return false;
       input.value = "";
       const bubble = addBubble(msgs, "user", text);
       bubble.classList.add("ns-steering-message");

@@ -19,17 +19,17 @@ function waitForPeer(start, remainingMs) {
 // Check the exact outgoing text before the runtime can show or reuse consent,
 // and block personal data typed directly into chat before it reaches the model or trace.
 export function guardPeerCalls(engine, { timeoutMs = 20_000, activity = () => {} } = {}) {
+  engine.chatInputRefusal = userText => {
+    const foundPii = detectPiiInString(userText);
+    return foundPii
+      ? `Personal data (${foundPii}) is not allowed in chat. Use the local form instead.`
+      : null;
+  };
   if (typeof engine.runTurn === "function") {
     const runTurn = engine.runTurn.bind(engine);
     engine.runTurn = async (userText, options = {}) => {
-      const foundPii = detectPiiInString(userText, { strictLowercasePairs: false });
-      if (foundPii) {
-        return {
-          text: `Personal data (${foundPii}) is not allowed in chatInput. Use the local form on this page instead of typing personal details into chat.`,
-          refused: true
-        };
-      }
-      return runTurn(userText, options);
+      const refusal = engine.chatInputRefusal(userText);
+      return refusal ? { text: refusal, refused: true } : runTurn(userText, options);
     };
   }
 

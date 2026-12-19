@@ -540,10 +540,10 @@
   <section class="panel assistant-section desk-assistant-dock" aria-labelledby="panel3-heading">
     <h2 id="panel3-heading">3. Optional Desk Assistant</h2>
     <p class="help-note">
-      Optional chat — you do not need chat to use this page. If you add your own AI provider key, your chat messages and the public page results the chat looks up will be sent to the provider you choose. Do not enter personal data in chat: no names, email addresses, phone numbers, account numbers, or anything that could identify you or anyone else.
+      Chat is optional. You can prepare requests and use Evidence Vault without connecting an AI provider. If you use chat, your messages and any approved public lookup results go to the active provider. Never enter names, contact details, account numbers, or other personal information in chat.
     </p>
     <p class="help-note">
-      <strong>Direct-to-provider BYOK:</strong> In AI model settings, connect any OpenAI-compatible endpoint (Otari, OpenAI, or Anthropic). Your API key is sent directly from this browser to your chosen provider and never touches a RightsMesh server. No developer keys are embedded in this page. Each partner lookup shows the public question before you approve it.
+      <strong>Where chat is sent:</strong> Desk is configured to use Otari by default. Open AI model settings to see the active provider and model or choose another OpenAI-compatible endpoint. Your browser sends your key directly to the active provider. Before a partner lookup, Desk shows you the public question and asks for approval.
     </p>
     <p class="help-note">
       Open
@@ -596,7 +596,7 @@
         <article class="security-card">
           <span class="contrast-tag">01 · Direct-to-Provider BYOK</span>
           <h3>Your API key never touches our server</h3>
-          <p>RightsMesh is 100% frontend-only. Visitor keys for Otari, OpenAI, Anthropic, or any OpenAI-compatible router go straight from your browser to the provider. Zero server proxy and zero embedded developer keys.</p>
+          <p>Desk sends your key directly from your browser to the active AI provider shown in model settings. Desk does not proxy that request or embed a developer key.</p>
         </article>
         <article class="security-card">
           <span class="contrast-tag">02 · Prompt-Injection Quarantine</span>

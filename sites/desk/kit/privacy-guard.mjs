@@ -57,7 +57,7 @@ const SSN_RE = /\b\d{3}-\d{2}-\d{4}\b/;
 const NIK_RE = /\b\d{16}\b/;
 const HONORIFIC_NAME_RE = /\b(?:mr|mrs|ms|miss|mx|dr|prof|sir|madam|bpk|bapak|ibu|sdr|sdri|pak|bu|mas|mbak)\.?\s+[a-z]{2,24}(?:\s+[a-z]{2,24})?\b/i;
 const INTRO_NAME_RE = /\b(?:my name is|i am|this is|signed by|submitted by|requester|applicant|contact person|full name|attn|attention|nama saya|nama lengkap|atas nama|pemohon|pengaju|diajukan oleh|ditandatangani oleh|pelapor|pengirim|kontak)\s*[:\-]?\s+([a-z]{2,24})(?:\s+([a-z]{2,24}))?\b/gi;
-const WORD_PAIR_RE = /\b([a-z]{2,20})\s+([a-z]{2,20})\b/g;
+const WORD_PAIR_RE = /\b([a-z]{2,20})\s+(?=([a-z]{2,20})\b)/g;
 
 const NON_PERSON_DOMAIN_WORDS = new Set([
   // Common English & Indonesian prose function/verb/adjective words so normal non-PII notes pass
@@ -81,7 +81,7 @@ const NON_PERSON_DOMAIN_WORDS = new Set([
   "not", "no", "yes", "none", "unknown", "other", "new", "old", "full", "partial", "short", "long", "standard", "basic", "general", "special", "primary", "secondary", "third", "party", "first", "second", "latest", "previous", "next", "only", "all", "any", "this", "that", "the", "for", "and", "with", "without", "from", "into", "under", "over", "after", "before", "until",
   "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec", "january", "february", "march", "april", "june", "july", "august", "september", "october", "november", "december", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
   "zero", "pii", "sha", "json", "pdf", "csv", "txt", "url", "http", "https", "mcp", "dsar", "utc", "gmt", "wib",
-  "workspace", "authentication", "active", "subscription", "closure", "drafting", "advice", "determine", "validity", "real", "companies", "contact", "regulators", "industry", "sector", "checklists", "cryptographic", "erasure", "tenant", "encryption", "keys", "purge", "automated", "ttl", "partition", "drop", "scheduled", "database", "hard", "attachment", "scrub", "streaming", "bucket", "expiration", "immediate", "suppression", "tombstone", "unlink", "expiry", "synthetic", "fixture", "abuse", "prevention", "login", "anomaly", "detection", "logs", "troubleshooting", "incident", "resolution", "users", "deletes", "rotates", "purges", "expires", "raw", "rolling", "basis", "inactivity", "keeps", "enforcement", "proofs", "role", "control", "billing", "capping", "filtering", "delivery", "across", "enforcing", "flags", "submit", "real", "does", "provide"
+  "prepare", "personalize", "locally", "integrity", "verifier", "workspace", "authentication", "active", "subscription", "closure", "drafting", "advice", "determine", "validity", "real", "companies", "contact", "regulators", "industry", "sector", "checklists", "cryptographic", "erasure", "tenant", "encryption", "keys", "purge", "automated", "ttl", "partition", "drop", "scheduled", "database", "hard", "attachment", "scrub", "streaming", "bucket", "expiration", "immediate", "suppression", "tombstone", "unlink", "expiry", "synthetic", "fixture", "abuse", "prevention", "login", "anomaly", "detection", "logs", "troubleshooting", "incident", "resolution", "users", "deletes", "rotates", "purges", "expires", "raw", "rolling", "basis", "inactivity", "keeps", "enforcement", "proofs", "role", "control", "billing", "capping", "filtering", "delivery", "across", "enforcing", "flags", "submit", "real", "does", "provide"
 ]);
 
 function normalizeAsciiLetters(text) {

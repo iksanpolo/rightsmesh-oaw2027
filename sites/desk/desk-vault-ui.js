@@ -28,23 +28,25 @@ function localCalendarDate(now = new Date()) {
 const statusLabel = status => status.replaceAll("_", " ").replace(/\b\w/g, letter => letter.toUpperCase());
 const entryKey = item => JSON.stringify([item.ticketId, item.sha256Receipt]);
 const COMPANY_STATUS_URLS = Object.freeze({
-  northstar: "https://iksanpolo.github.io/rightsmesh-oaw2027/",
+  northstar: "https://northstar-cloud-lake.vercel.app",
   velogrid: "https://velogrid-privacy.vercel.app/"
 });
-const NORTHSTAR_CURRENT_ORIGIN = "https://northstar-cloud-lake.vercel.app";
-const ALLOWED_STATUS_ORIGINS = new Set([...Object.values(COMPANY_STATUS_URLS).map(url => new URL(url).origin), NORTHSTAR_CURRENT_ORIGIN]);
+const LEGACY_NORTHSTAR_STATUS_PAGE = "https://iksanpolo.github.io/rightsmesh-oaw2027/#ticket-status-heading";
 
 function resolveCompanyStatusUrl(item) {
   const id = item.companyId ?? (/^NS-/i.test(item.ticketId) || /northstar/i.test(item.sourceLabel ?? "") ? "northstar"
     : /^VG-/i.test(item.ticketId) || /velogrid/i.test(item.sourceLabel ?? "") ? "velogrid" : null);
-  // Older receipts still use the GitHub Pages ledger in the same browser.
-  const base = id === "northstar" && item.companyOrigin === NORTHSTAR_CURRENT_ORIGIN
-    ? NORTHSTAR_CURRENT_ORIGIN : id ? COMPANY_STATUS_URLS[id] : null;
+  const base = id ? COMPANY_STATUS_URLS[id] : null;
   if (!base) return null;
+  // The historical browser ledger stays on its original site. Open it without
+  // sharing the ticket or granting that site access to Desk's messaging flow.
+  if (id === "northstar" && item.companyOrigin !== base) {
+    return { manualUrl: LEGACY_NORTHSTAR_STATUS_PAGE };
+  }
   const url = new URL(base);
   url.searchParams.set("checkTicket", item.ticketId);
   url.hash = "ticket-status-heading";
-  return url.toString();
+  return { liveUrl: url.toString() };
 }
 
 export function createVaultUi({ showFeedback, onImport }) {
@@ -152,7 +154,14 @@ export function createVaultUi({ showFeedback, onImport }) {
       update.setAttribute("aria-controls", "ticket-status-editor");
       dossier.setAttribute("aria-controls", "dossier-editor");
       buttons.append(update);
-      const companyStatusUrl = resolveCompanyStatusUrl(item);
+      const { liveUrl: companyStatusUrl, manualUrl } = resolveCompanyStatusUrl(item) ?? {};
+      if (manualUrl) {
+        const link = element("a", "Check Legacy Status Manually");
+        link.href = manualUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        buttons.append(link);
+      }
       if (companyStatusUrl) {
         const expectedOrigin = new URL(companyStatusUrl).origin;
         const liveCheck = action("Check Live on Company Site", () => {
@@ -323,7 +332,7 @@ export function createVaultUi({ showFeedback, onImport }) {
   window.addEventListener("message", event => {
     if (!activeStatusCheck || !activeStatusCheck.popup || activeStatusCheck.popup.closed) return;
     if (event.source !== activeStatusCheck.popup) return;
-    if (!ALLOWED_STATUS_ORIGINS.has(event.origin) || event.origin !== activeStatusCheck.expectedOrigin) return;
+    if (event.origin !== activeStatusCheck.expectedOrigin) return;
     const msg = event.data;
     if (!msg || typeof msg !== "object" || !msg.payload || msg.payload.ticketId !== activeStatusCheck.ticketId) return;
     if (msg.type === "rightsmesh.status_lookup_miss") {
