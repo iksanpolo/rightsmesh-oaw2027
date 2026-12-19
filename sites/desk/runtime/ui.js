@@ -386,12 +386,15 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       </div>
       <div class="ns-start-actions">
         <button id="ns-apply">Save and start</button>
-        ${canConnectOtari ? `<span class="ns-or">or</span>
-        <button id="ns-connect-otari" type="button">Connect with Otari</button>` : ""}
         ${canConnect ? `<span class="ns-or">or</span>
         <button id="ns-connect-openrouter" type="button">Connect with OpenRouter</button>` : ""}
       </div>
-      ${canConnectOtari ? `<div class="ns-hint">Connect with Otari: sign in to otari.ai and approve a key for this site, with nothing to copy. You choose its spending limit and when it expires.</div>` : ""}
+      ${canConnectOtari ? `<div class="ns-start-actions">
+        <label for="ns-otari-region">Otari account region</label>
+        <select id="ns-otari-region"><option value="us">United States</option><option value="eu">Europe</option></select>
+        <button id="ns-connect-otari" type="button">Connect with Otari</button>
+      </div>
+      <div class="ns-hint">Choose the region of your Otari account. You'll set a spending limit and expiry on Otari before approving access.</div>` : ""}
       ${canConnect ? `<div class="ns-hint">Connect with OpenRouter: sign in and approve a key for this site, with nothing to copy. It uses a free model, which has a daily limit.</div>` : ""}
       <details class="ns-settings-advanced">
         <summary>Advanced settings (optional)</summary>
@@ -1439,10 +1442,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     "click",
     OpenRouterConnect.connect.bind(OpenRouterConnect, keyLabel, setProfileHint),
   );
-  root.querySelector("#ns-connect-otari")?.addEventListener(
-    "click",
-    OtariConnect.connect.bind(OtariConnect, setProfileHint),
-  );
+  const otariRegionEl = root.querySelector("#ns-otari-region");
+  if (otariRegionEl && OtariConnect.routerFor(keyEl.value) === OtariConnect.EU_ROUTER) otariRegionEl.value = "eu";
+  root.querySelector("#ns-connect-otari")?.addEventListener("click", () => {
+    OtariConnect.connect(setProfileHint, otariRegionEl.value);
+  });
   profileEl.addEventListener("change", () => {
     const id = profileEl.value;
     profileStore = selectByokProfile(id);

@@ -30,21 +30,6 @@ export class OtariConnect {
   static EU_NAME = "Otari EU";
 
   /**
-   * Where the visitor signs in. otari.ai's reply names it as `iss`, which finish() checks.
-   */
-  static ISSUER = "https://otari.ai";
-
-  /**
-   * The page that starts the sign-in. It sends the visitor on to otari.ai's consent screen.
-   */
-  static AUTHORIZE_URL = "https://otari.ai/api/v1/oauth/apps/authorize";
-
-  /**
-   * The endpoint that swaps the one-time code for a key.
-   */
-  static TOKEN_URL = "https://otari.ai/api/v1/oauth/apps/token";
-
-  /**
    * otari.ai's OpenAI-compatible API, where a key from its US region is used.
    */
   static ROUTER = "https://api.otari.ai/api/v1";
@@ -53,6 +38,12 @@ export class OtariConnect {
    * The API of otari.ai's EU region. The US API refuses an EU key with HTTP 421.
    */
   static EU_ROUTER = "https://eu.api.otari.ai/api/v1";
+
+  static apiForRegion(region) {
+    if (region === "us") return OtariConnect.ROUTER;
+    if (region === "eu") return OtariConnect.EU_ROUTER;
+    return null;
+  }
 
   /**
    * Every otari.ai key starts with this.
@@ -134,14 +125,14 @@ export class OtariConnect {
    * :return: A promise that settles once the browser starts leaving the page, or once a
    *   problem is reported.
    */
-  static async connect(report) {
+  static async connect(report, region = "us") {
     if (!OtariConnect.isAvailable()) {
       report("Connect with Otari needs this page to be open in its own tab over https.", "warn");
       return;
     }
     try {
       report("Opening Otari...");
-      await OtariConnect.start();
+      await OtariConnect.start(region);
     } catch (error) {
       report(`Could not start the Otari sign-in: ${error.message}`, "warn");
     }
@@ -158,13 +149,16 @@ export class OtariConnect {
    * :return: A promise that resolves once the browser starts leaving the page.
    * :raises Error: When this browser blocks session storage.
    */
-  static async start() {
+  static async start(region = "us") {
+    const api = OtariConnect.apiForRegion(region);
+    if (!api) throw new Error("select a valid Otari region");
     const verifier = OtariConnect.randomText(32);
     const state = OtariConnect.randomText(16);
     const challenge = await OtariConnect.challengeFor(verifier);
     const pending = {
       verifier,
       state,
+      region,
       path: location.pathname,
       search: location.search,
       hash: location.hash,
@@ -175,7 +169,7 @@ export class OtariConnect {
     } catch {
       throw new Error("this browser blocks session storage for this site.");
     }
-    const url = new URL(OtariConnect.AUTHORIZE_URL);
+    const url = new URL(`${api}/oauth/apps/authorize`);
     url.searchParams.set("client_id", location.origin);
     url.searchParams.set("redirect_uri", location.origin + location.pathname);
     url.searchParams.set("response_type", "code");
@@ -220,13 +214,15 @@ export class OtariConnect {
     if (state !== pending.state) {
       return OtariConnect.failure("the reply did not match the sign-in this tab started");
     }
-    if (issuer !== OtariConnect.ISSUER) {
-      return OtariConnect.failure("the reply did not come from otari.ai");
+    const api = OtariConnect.apiForRegion(pending.region);
+    if (!api) return OtariConnect.failure("this sign-in used an outdated Otari address");
+    if (issuer !== new URL(api).origin) {
+      return OtariConnect.failure("the reply did not come from the Otari region selected for this sign-in");
     }
     if (expired) return OtariConnect.failure("it took more than 30 minutes");
     let key = "";
     try {
-      key = await OtariConnect.exchange(code, pending);
+      key = await OtariConnect.exchange(code, pending, api);
     } catch (failure) {
       return OtariConnect.failure(failure.message);
     }
@@ -311,10 +307,11 @@ export class OtariConnect {
    *
    * :param code: The code otari.ai added to the address.
    * :param pending: The sign-in start() kept, with the verifier and the page's path.
+   * :param api: The API for the region checked in finish().
    * :return: The new API key.
    * :raises Error: When otari.ai cannot be reached, refuses the code or sends no key.
    */
-  static async exchange(code, pending) {
+  static async exchange(code, pending, api) {
     const body = new URLSearchParams({
       grant_type: "authorization_code",
       client_id: location.origin,
@@ -324,11 +321,12 @@ export class OtariConnect {
     });
     let response = null;
     try {
-      response = await fetch(OtariConnect.TOKEN_URL, {
+      response = await fetch(`${api}/oauth/apps/token`, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body,
         cache: "no-store",
+        redirect: "error",
         signal: AbortSignal.timeout(OtariConnect.EXCHANGE_TIMEOUT_MS),
       });
     } catch {
