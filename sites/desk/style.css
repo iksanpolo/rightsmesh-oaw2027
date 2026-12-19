@@ -393,7 +393,7 @@ dialog.confirm-dialog::backdrop {
 
   body { background: var(--bg); color: var(--ink); }
 
-  #partner-services { scroll-margin-top: 6rem; }
+  :is(.story-band, .workbench-shell, #panel3-heading, #partner-services) { scroll-margin-top: 5rem; }
 
   /* Top Navigation Bar */
   .topbar {
@@ -438,18 +438,6 @@ dialog.confirm-dialog::backdrop {
     padding: 0.35rem 0.25rem;
   }
   .topbar-links a:hover { color: var(--accent-bright); text-decoration: underline; }
-  .tour-btn {
-    background: var(--accent-soft);
-    color: var(--accent);
-    border: 1px solid #9ec4b7;
-    border-radius: 999px;
-    padding: 0.42rem 0.9rem;
-    font: 600 0.84rem/1.2 system-ui, sans-serif;
-    cursor: pointer;
-    min-height: 36px;
-  }
-  .tour-btn:hover { background: #d4ebe2; }
-
   /* Hero */
   header.hero {
     background: var(--accent);
@@ -708,7 +696,6 @@ dialog.confirm-dialog::backdrop {
   }
   .workbench-head { margin-bottom: 1.35rem; }
   .desk-assistant-dock { max-width: 1140px; margin: 1.75rem auto 0; }
-  .workbench-sub { margin: 0; color: var(--muted); font-size: 0.95rem; }
   main.workbench {
     padding: 0;
     margin-top: 0;
@@ -843,7 +830,7 @@ dialog.confirm-dialog::backdrop {
     .desk-nav { grid-column: 1; grid-row: 1; flex-direction: column; border: 0; margin: 0; align-self: start; }
     .desk-nav a { border: 0; border-inline-start: 3px solid transparent; border-radius: 0 4px 4px 0; }
     .desk-nav a[aria-current] { border-color: var(--accent-bright); background: var(--accent-soft); }
-    main.workbench > :is(section, div) { grid-column: 2; grid-row: 1; min-width: 0; }
+    main.workbench > :is(section, div) { grid-column: 2; min-width: 0; }
     #goals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
@@ -856,8 +843,12 @@ dialog.confirm-dialog::backdrop {
   }
 
   @media (max-width: 560px) {
-    #partner-services { scroll-margin-top: 11rem; }
-    .topbar-inner { padding: 0.6rem 0.85rem; }
+    :is(.story-band, .workbench-shell, #panel3-heading, #partner-services) { scroll-margin-top: 1rem; }
+    .topbar { position: static; }
+    .topbar-inner { padding: 0.55rem 0.85rem; gap: 0 0.75rem; }
+    .topbar-links { gap: 0 0.9rem; }
+    .topbar-links a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0; }
+    .hero-checks > div { display: grid; gap: 0.15rem; }
     header.hero, .story-band, .workbench-shell { padding-inline: 0.85rem; }
     .desk-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .desk-nav a { padding: 0.65rem 0.5rem; font-size: 0.86rem; }

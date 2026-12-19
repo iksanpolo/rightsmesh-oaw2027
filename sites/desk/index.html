@@ -13,12 +13,9 @@
     <div class="topbar-inner">
       <a class="brand-link" href="#top"><img class="brand-mark" src="./rightsmesh-mark.png" width="32" height="32" alt=""><span>RightsMesh Desk</span></a>
       <div class="topbar-links">
-        <a href="#how-it-works">How it works</a>
         <a href="#workbench-anchor">Workbench</a>
+        <a href="#investigation">Practice Lab</a>
         <a href="#security-defense">Security</a>
-        <a href="#compare-without">Without vs. With</a>
-        <a href="#add-kit">Add to your site</a>
-        <button type="button" class="tour-btn" id="tour-btn">2-min tour (soon)</button>
       </div>
     </div>
   </nav>
@@ -26,16 +23,15 @@
   <header class="hero" id="top">
     <div class="hero-inner hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow">Zero-PII Privacy Workbench · Open Agentic Web</p>
-        <h1>Follow your data. Challenge the claims. Verify the evidence.</h1>
+        <h1>Privacy requests and evidence</h1>
         <p class="hero-banner">
-          Prepare a privacy request, audit company deadlines, and test cross-site claims right in your browser. Nothing leaves your device unless you choose to send it.
+          Draft a request, check the company’s deadline, and keep your receipts in this browser.
         </p>
         <div class="hero-actions">
-          <a class="cta-primary" href="#guide-title">Start a real request →</a>
-          <a class="cta-secondary" href="#investigation">Try interactive cases</a>
+          <a class="cta-primary" href="#guide-title">Draft a privacy request</a>
+          <a class="cta-secondary" href="#investigation">Open Practice Lab</a>
         </div>
-        <ul class="trust-strip" aria-label="Privacy guarantees">
+        <ul class="trust-strip" aria-label="Workbench details">
           <li>Zero-PII local vault</li>
           <li>Works without an AI key</li>
           <li>GDPR · UK · CCPA · UU PDP</li>
@@ -64,70 +60,12 @@
     </div>
   </header>
 
-  <section class="story-band" id="how-it-works" aria-labelledby="contrast-heading">
-    <div class="story-inner">
-      <p class="story-eyebrow">Why cross-site verification matters</p>
-      <h2 id="contrast-heading">What the email claims vs. what the checks reveal</h2>
-      <div class="contrast-grid">
-        <article class="contrast-card claim">
-          <span class="contrast-tag">What the company says</span>
-          <p class="contrast-quote">“Your workspace has been closed and your account is no longer active.”</p>
-          <p class="contrast-note">Looks final on the surface, with no breakdown of logs, ad profiles, or statutory notice.</p>
-        </article>
-        <article class="contrast-card reveal">
-          <span class="contrast-tag">What RightsMesh checks show</span>
-          <ul class="reveal-list">
-            <li><strong>Northstar Cloud:</strong> Activity logs stay for 90 days; backup erasure has no published schedule.</li>
-            <li><strong>VeloGrid AdTech:</strong> Inferred interest profiles can remain active unless consent is explicitly withdrawn.</li>
-            <li><strong>StatuteClock:</strong> A deadline extension requires timely notice and valid grounds under statutory limits.</li>
-          </ul>
-        </article>
-      </div>
-
-      <div class="flow-strip" id="flow-strip">
-        <div class="flow-strip-head">
-          <div>
-            <strong>Four independent origins, one local verdict</strong>
-            <span class="flow-strip-sub">Every partner lookup runs only after your explicit consent.</span>
-          </div>
-          <button type="button" class="pause-btn" id="flow-pause" aria-pressed="false">Pause animation</button>
-        </div>
-        <svg class="overview-svg" viewBox="0 0 820 92" role="img" aria-label="RightsMesh four-site verification flow">
-          <path class="ov-track" d="M 156 46 L 210 46 M 364 46 L 418 46 M 572 46 L 626 46"/>
-          <path class="ov-stream" d="M 156 46 L 210 46 M 364 46 L 418 46 M 572 46 L 626 46"/>
-          <g class="ov-node">
-            <rect x="6" y="14" width="150" height="64" rx="6"/>
-            <text x="20" y="39" class="ov-t">01 · Northstar</text>
-            <text x="20" y="58" class="ov-s">Retention windows</text>
-          </g>
-          <g class="ov-node">
-            <rect x="210" y="14" width="154" height="64" rx="6"/>
-            <text x="224" y="39" class="ov-t">02 · VeloGrid</text>
-            <text x="224" y="58" class="ov-s">Consent &amp; sharing</text>
-          </g>
-          <g class="ov-node">
-            <rect x="418" y="14" width="154" height="64" rx="6"/>
-            <text x="432" y="39" class="ov-t">03 · StatuteClock</text>
-            <text x="432" y="58" class="ov-s">Statutory deadline</text>
-          </g>
-          <g class="ov-hub">
-            <rect x="626" y="14" width="188" height="64" rx="6"/>
-            <text x="720" y="39" text-anchor="middle" class="ov-ht">04 · Desk Vault</text>
-            <text x="720" y="58" text-anchor="middle" class="ov-hs">Local dossier &amp; SHA-256</text>
-          </g>
-        </svg>
-      </div>
-    </div>
-  </section>
-
   <section class="workbench-shell" id="workbench-anchor" aria-label="RightsMesh Workbench">
     <div class="workbench-head">
-      <p class="story-eyebrow">The Workbench</p>
-      <h2>Draft, store, practice, and verify in one place</h2>
-      <p class="workbench-sub">Switch tabs freely. Your unfinished request stays preserved in this browser tab.</p>
+      <h2>Workbench</h2>
       <div class="persona-bar" role="region" aria-label="Two-role persona switch">
         <div class="persona-copy">
-          <span class="persona-label">Persona switch · Viewing as:</span>
+          <span class="persona-label">Viewing as</span>
           <span class="persona-hint" id="persona-hint">Individual (Requester): draft requests, audit deadlines, and lock local SHA-256 receipts.</span>
         </div>
         <div class="persona-toggle" role="group" aria-label="Choose role perspective">
@@ -179,9 +117,9 @@
 
   <main class="workbench">
     <nav class="desk-nav" aria-label="Workspace">
-      <a href="#guide-title">Draft Request</a><a href="#requests">My Vault</a><a href="#investigation">Practice Lab</a><a href="#evidence-vault">Verify &amp; Receipts</a><a href="#advanced">Developer &amp; AI</a>
+      <a href="#guide-title" aria-current="page">Draft Request</a><a href="#requests">My Vault</a><a href="#investigation">Practice Lab</a><a href="#evidence-vault">Verify &amp; Receipts</a><a href="#advanced">Developer &amp; AI</a>
     </nav>
-    <section id="advanced" class="tool-index panel">
+<section id="advanced" class="tool-index panel" hidden>
       <h2>Advanced tools</h2>
       <p>Choose a tool to open its workspace.</p>
       <nav aria-label="Tools">
@@ -197,10 +135,10 @@
         <a href="./agent-manifest.json">Site manifest (JSON)</a> · <a href="./rightsmesh_desk.network.json">Agent network (JSON)</a> · <a href="./lab-link.mjs">Partner check implementation</a>
       </details>
     </section>
-    <div id="investigation"></div>
+<div id="investigation" hidden></div>
     <script type="module" src="./lab-ui.mjs"></script>
 
-    <div class="toolshelf" id="service-tools">
+<div class="toolshelf" id="service-tools" hidden>
       <details id="practice">
         <summary>Try a practice case</summary>
         <p>These examples stay separate from your requests. Nothing gets sent or saved.</p>
@@ -250,7 +188,7 @@
       </div>
       <button class="secondary" id="previous" hidden>Back</button>
     </section>
-    <section class="panel personal" id="requests" aria-labelledby="request-title">
+<section class="panel personal" id="requests" aria-labelledby="request-title" hidden>
       <h2 id="request-title">My Privacy Requests</h2>
       <p>Your case passport brings your requests and receipts together. You update the status yourself.</p>
       <div id="cases"></div>
@@ -273,8 +211,8 @@
       <p role="status" id="storage-note"></p>
     </section>
     <!-- Panel 1: Case Builder & Local DSAR Draft + mailto: -->
-    <section class="panel" aria-labelledby="panel1-heading">
-      <h2 id="panel1-heading" tabindex="-1">1. Case Builder &amp; Local Draft</h2>
+<section class="panel" aria-labelledby="panel1-heading" hidden>
+      <h2 id="panel1-heading" tabindex="-1">Case Builder &amp; Local Draft</h2>
       <div class="field">
         <label for="desk-jurisdiction">Privacy Law Area</label>
         <select id="desk-jurisdiction">
@@ -376,8 +314,8 @@
     </section>
 
     <!-- Panel 2: Evidence Vault & Lock Escalation Receipt -->
-    <section class="panel" id="evidence-vault" aria-labelledby="panel2-heading">
-      <h2 id="panel2-heading">2. Evidence Vault &amp; Lock Receipt</h2>
+<section class="panel" id="evidence-vault" aria-labelledby="panel2-heading" hidden>
+      <h2 id="panel2-heading">Evidence Vault &amp; Lock Receipt</h2>
       <p class="help-note">
         Receipts can include tickets, dates, verification codes, company details, region, request type and status notes. A ticket may identify you to the company. Keep these records private.
       </p>
@@ -488,7 +426,7 @@
       </details>
     </section>
 
-    <section class="panel sweep-section" aria-labelledby="sweep-heading">
+<section class="panel sweep-section" aria-labelledby="sweep-heading" hidden>
       <h2 id="sweep-heading">Multi-Company Privacy Sweep</h2>
       <p class="help-note">Uses the Case Builder's jurisdiction and request type unless you select a sweep-only right. Nothing is sent in bulk. Open demo forms one at a time, or copy a draft and submit it yourself.</p>
       <div class="field"><label for="sweep-right">Sweep and retention focus</label><select id="sweep-right">
@@ -512,7 +450,7 @@
       </div>
     </section>
 
-    <section class="panel retention-section" aria-labelledby="retention-heading">
+<section class="panel retention-section" aria-labelledby="retention-heading" hidden>
       <h2 id="retention-heading">Compare Public Retention Policies</h2>
       <p class="help-note">Published schedules for the two fictional demo companies. Periods depend on the type of data and when the clock starts.</p>
       <p id="retention-risk-summary" class="info-box" role="status"></p>
@@ -538,7 +476,7 @@
 
   <!-- Panel 3: Optional Desk Assistant (always visible outside tabs for visitors and Stage 1 conformance) -->
   <section class="panel assistant-section desk-assistant-dock" aria-labelledby="panel3-heading">
-    <h2 id="panel3-heading">3. Optional Desk Assistant</h2>
+    <h2 id="panel3-heading">Optional Desk Assistant</h2>
     <p class="help-note">
       Chat is optional. You can prepare requests and use Evidence Vault without connecting an AI provider. If you use chat, your messages and any approved public lookup results go to the active provider. Never enter names, contact details, account numbers, or other personal information in chat.
     </p>
@@ -561,6 +499,62 @@
       <div data-ns-slot="settings"></div>
     </div>
   </section>
+  </section>
+
+  <section class="story-band" id="how-it-works" aria-labelledby="contrast-heading">
+    <div class="story-inner">
+      <p class="story-eyebrow">Why cross-site verification matters</p>
+      <h2 id="contrast-heading">What the email claims vs. what the checks reveal</h2>
+      <div class="contrast-grid">
+        <article class="contrast-card claim">
+          <span class="contrast-tag">What the company says</span>
+          <p class="contrast-quote">“Your workspace has been closed and your account is no longer active.”</p>
+          <p class="contrast-note">Looks final on the surface, with no breakdown of logs, ad profiles, or statutory notice.</p>
+        </article>
+        <article class="contrast-card reveal">
+          <span class="contrast-tag">What RightsMesh checks show</span>
+          <ul class="reveal-list">
+            <li><strong>Northstar Cloud:</strong> Activity logs stay for 90 days; backup erasure has no published schedule.</li>
+            <li><strong>VeloGrid AdTech:</strong> Inferred interest profiles can remain active unless consent is explicitly withdrawn.</li>
+            <li><strong>StatuteClock:</strong> A deadline extension requires timely notice and valid grounds under statutory limits.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="flow-strip" id="flow-strip">
+        <div class="flow-strip-head">
+          <div>
+            <strong>Four independent origins, one local verdict</strong>
+            <span class="flow-strip-sub">Every partner lookup runs only after your explicit consent.</span>
+          </div>
+          <button type="button" class="pause-btn" id="flow-pause" aria-pressed="false">Pause animation</button>
+        </div>
+        <svg class="overview-svg" viewBox="0 0 820 92" role="img" aria-label="RightsMesh four-site verification flow">
+          <path class="ov-track" d="M 156 46 L 210 46 M 364 46 L 418 46 M 572 46 L 626 46"/>
+          <path class="ov-stream" d="M 156 46 L 210 46 M 364 46 L 418 46 M 572 46 L 626 46"/>
+          <g class="ov-node">
+            <rect x="6" y="14" width="150" height="64" rx="6"/>
+            <text x="20" y="39" class="ov-t">01 · Northstar</text>
+            <text x="20" y="58" class="ov-s">Retention windows</text>
+          </g>
+          <g class="ov-node">
+            <rect x="210" y="14" width="154" height="64" rx="6"/>
+            <text x="224" y="39" class="ov-t">02 · VeloGrid</text>
+            <text x="224" y="58" class="ov-s">Consent &amp; sharing</text>
+          </g>
+          <g class="ov-node">
+            <rect x="418" y="14" width="154" height="64" rx="6"/>
+            <text x="432" y="39" class="ov-t">03 · StatuteClock</text>
+            <text x="432" y="58" class="ov-s">Statutory deadline</text>
+          </g>
+          <g class="ov-hub">
+            <rect x="626" y="14" width="188" height="64" rx="6"/>
+            <text x="720" y="39" text-anchor="middle" class="ov-ht">04 · Desk Vault</text>
+            <text x="720" y="58" text-anchor="middle" class="ov-hs">Local dossier &amp; SHA-256</text>
+          </g>
+        </svg>
+      </div>
+    </div>
   </section>
 
   <section class="story-band alt-band" id="compare-without" aria-labelledby="compare-heading">
@@ -639,15 +633,6 @@
       </div>
     </div>
   </section>
-
-  <dialog id="tour-dialog" class="confirm-dialog" aria-labelledby="tour-dialog-title">
-    <h3 id="tour-dialog-title">2-Minute Video Tour</h3>
-    <p>The narrated 2-minute video tour is scheduled for release right after the full feature freeze on December 31, 2026. In the meantime, try the interactive Practice Lab directly in your browser without an API key.</p>
-    <div class="btn-row">
-      <a class="cta-primary" href="#investigation" id="tour-try-lab">Open Practice Lab →</a>
-      <button id="tour-close" type="button" class="secondary">Close</button>
-    </div>
-  </dialog>
 
   <dialog id="lock-confirm-dialog" class="confirm-dialog" aria-labelledby="lock-dialog-title">
     <h3 id="lock-dialog-title">Lock this escalation receipt?</h3>

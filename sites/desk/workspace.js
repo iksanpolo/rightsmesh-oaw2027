@@ -137,16 +137,6 @@ function initStoryInteractions() {
     });
   }
 
-  const tourBtn = document.getElementById('tour-btn');
-  const tourDialog = document.getElementById('tour-dialog');
-  const tourClose = document.getElementById('tour-close');
-  const tourTry = document.getElementById('tour-try-lab');
-  if (tourBtn && tourDialog?.showModal) {
-    tourBtn.addEventListener('click', () => tourDialog.showModal());
-    tourClose?.addEventListener('click', () => tourDialog.close());
-    tourTry?.addEventListener('click', () => tourDialog.close());
-  }
-
   // Two-role Persona Switch (Requester vs Privacy Officer)
   const personaBtns = document.querySelectorAll('.persona-btn');
   const personaHint = document.getElementById('persona-hint');
