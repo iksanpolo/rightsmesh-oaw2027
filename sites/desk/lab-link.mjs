@@ -2,7 +2,7 @@ import {digest} from './lab-core.mjs';
 const urls=location.hostname==='127.0.0.1'?{
   northstar:'http://127.0.0.1:8171/',velogrid:'http://127.0.0.1:8172/',statuteclock:'http://127.0.0.1:8173/'
 }:{
-  northstar:'https://iksanpolo.github.io/rightsmesh-oaw2027/',
+  northstar:'https://northstar-cloud-lake.vercel.app/',
   velogrid:'https://velogrid-privacy.vercel.app/',
   statuteclock:'https://statuteclock-peer.vercel.app/'
 };

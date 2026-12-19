@@ -5,6 +5,7 @@ import { callStatuteTool, STATUTE_TOOLS } from "../statute-tools.mjs";
 export const BRIDGE_CALLER_ORIGINS = Object.freeze([
   "https://rightsmesh-desk.vercel.app",
   "https://iksanpolo.github.io",
+  "https://northstar-cloud-lake.vercel.app",
   "https://velogrid-privacy.vercel.app"
 ]);
 

@@ -29,7 +29,7 @@ test("Desk publishes an up-to-date retention comparison without a model", () => 
 });
 const peers = [
   ["https://statuteclock-peer.vercel.app/statute_clock", "List the jurisdictions and privacy rights with a source-backed base deadline."],
-  ["https://iksanpolo.github.io/rightsmesh-oaw2027/northstar_privacy", "Summarize Northstar Cloud's public data categories and retention policy."],
+  ["https://northstar-cloud-lake.vercel.app/northstar_privacy", "Summarize Northstar Cloud's public data categories and retention policy."],
   ["https://velogrid-privacy.vercel.app/velogrid_privacy", "Summarize VeloGrid AdTech's public data categories and retention policy."],
   ["https://agent-atlas-phi.vercel.app/agent_atlas", "Check the public agent files at https://rightsmesh-desk.vercel.app/ for spec conformance."]
 ];
@@ -183,7 +183,7 @@ test("Desk produces a CRUSE table when the visitor allows one partner and declin
   const name = manifest.networks[0].name;
   registerActions({ register: action => engine.actions.register({ base: deskOrigin, network: name }, action) });
   const accepted = [];
-  engine.onConsent = info => info.peerOrigin === "iksanpolo.github.io" ? "allow" : "decline";
+  engine.onConsent = info => info.peerOrigin === "northstar-cloud-lake.vercel.app" ? "allow" : "decline";
   engine.resolveRemote = async url => {
     accepted.push(url);
     return { invoke: async () => ({ text: "Synthetic fixture: example Northstar retention." }) };
@@ -203,7 +203,7 @@ test("Desk produces a CRUSE table when the visitor allows one partner and declin
         assert.ok(tools.some(tool => tool.function.name === "website_get_desk_state"));
         step += 1;
         if (step === 1) return { toolCalls: [
-          call("1", "rightsmesh_oaw2027_northstar_privacy", { request: peers[1][1] }),
+          call("1", "northstar_privacy", { request: peers[1][1] }),
           call("2", "velogrid_privacy", { request: peers[2][1] })
         ] };
         if (step === 2) {

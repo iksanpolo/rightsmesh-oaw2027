@@ -2,7 +2,7 @@ import { assertNoPii, detectPiiInString, PARTNER_OUTPUT_MAX_CHARS } from "./kit/
 
 const publicRequests = new Map([
   ["https://statuteclock-peer.vercel.app/statute_clock", "List the jurisdictions and privacy rights with a source-backed base deadline."],
-  ["https://iksanpolo.github.io/rightsmesh-oaw2027/northstar_privacy", "Summarize Northstar Cloud's public data categories and retention policy."],
+  ["https://northstar-cloud-lake.vercel.app/northstar_privacy", "Summarize Northstar Cloud's public data categories and retention policy."],
   ["https://velogrid-privacy.vercel.app/velogrid_privacy", "Summarize VeloGrid AdTech's public data categories and retention policy."],
   ["https://agent-atlas-phi.vercel.app/agent_atlas", "Check the public agent files at https://rightsmesh-desk.vercel.app/ for spec conformance."]
 ]);

@@ -23,8 +23,7 @@ const lockDialog = document.querySelector("#lock-confirm-dialog");
 const lockSummaryEl = document.querySelector("#lock-dialog-summary");
 const confirmLockBtn = document.querySelector("#btn-confirm-lock");
 const cancelLockBtn = document.querySelector("#btn-cancel-lock");
-const companySelect = document.querySelector("#desk-company");
-const openCompanyBtn = document.querySelector("#btn-open-company");
+const companyButtons = document.querySelectorAll("button[data-company-form]");
 const companyStatus = document.querySelector("#company-status");
 const loadLatestReceiptBtn = document.querySelector("#btn-load-latest-receipt");
 const tamperDemoBtn = document.querySelector("#btn-tamper-demo");
@@ -38,7 +37,7 @@ let companyRequest = null;
 let pendingLock = null;
 
 const companyPages = new Map([
-  ["northstar", "https://iksanpolo.github.io/rightsmesh-oaw2027/"],
+  ["northstar", "https://northstar-cloud-lake.vercel.app/"],
   ["velogrid", "https://velogrid-privacy.vercel.app/"]
 ]);
 const sweepUi = createSweepUi({ openCompanyForm });
@@ -49,10 +48,10 @@ const validateLetter = setupPersonal({generate:handleGenerateDraft,change:handle
 function finishCompanyRequest() {
   clearInterval(companyRequest.timer);
   companyRequest = null;
-  openCompanyBtn.disabled = false;
+  for (const button of companyButtons) button.disabled = false;
 }
 
-function openCompanyForm({ companyId = companySelect.value, jurisdiction = jurisdictionEl.value, right = rightEl.value, sweepId } = {}) {
+function openCompanyForm({ companyId, jurisdiction = jurisdictionEl.value, right = rightEl.value, sweepId } = {}) {
   if (companyRequest) return false;
   const companyPage = companyPages.get(companyId);
   if (!companyPage) return false;
@@ -74,7 +73,7 @@ function openCompanyForm({ companyId = companySelect.value, jurisdiction = juris
   }
   deskInstance.writeWindowController.attachWindowRef(nonce, child);
   unknownBannerEl.hidden = true;
-  openCompanyBtn.disabled = true;
+  for (const button of companyButtons) button.disabled = true;
   companyStatus.textContent = "Waiting for the company form to open.";
   const timer = setInterval(() => {
     if (Date.now() < expiresAt && !child.closed) return;
@@ -266,7 +265,9 @@ async function handleTamperDemo() {
   await handleVerifyReceipt();
 }
 
-openCompanyBtn?.addEventListener("click", () => openCompanyForm());
+for (const button of companyButtons) {
+  button.addEventListener("click", () => openCompanyForm({ companyId: button.dataset.companyForm }));
+}
 loadLatestReceiptBtn?.addEventListener("click", handleLoadLatestReceipt);
 verifyReceiptBtn?.addEventListener("click", handleVerifyReceipt);
 tamperDemoBtn?.addEventListener("click", handleTamperDemo);
@@ -286,7 +287,7 @@ window.addEventListener("message", event => {
     finishCompanyRequest();
     const imported = deskInstance.importCompanyReceipt(result.data, {
       sourceLabel: request.companyId === "northstar" ? "Northstar Cloud (Company Write Window)" : "VeloGrid AdTech (Company Write Window)",
-      caseContext: { jurisdiction: request.context.jurisdiction, right: request.context.right, companyId: request.companyId }
+      caseContext: { jurisdiction: request.context.jurisdiction, right: request.context.right, companyId: request.companyId, companyOrigin: request.companyOrigin }
     });
     if (imported.ok) {
       if (unknownBannerEl) unknownBannerEl.hidden = true;

@@ -10,7 +10,7 @@ Sprint 4 shipped Desk's public partner lookups and policy comparisons. The Sprin
 | --- | --- | --- |
 | RightsMesh Desk | `sites/desk/` | [RightsMesh Desk](https://rightsmesh-desk.vercel.app/) |
 | StatuteClock | `sites/statuteclock/` | [StatuteClock](https://statuteclock-peer.vercel.app/) |
-| Northstar Cloud | `sites/northstar/` | [Northstar Cloud](https://iksanpolo.github.io/rightsmesh-oaw2027/) |
+| Northstar Cloud | `sites/northstar/` | [Northstar Cloud](https://northstar-cloud-lake.vercel.app/) |
 | VeloGrid AdTech | `sites/velogrid/` | [VeloGrid AdTech](https://velogrid-privacy.vercel.app/) |
 
 `kits/privacy-agent/` holds the reusable package. `contracts/action-contract-v1.md` defines the interface. `docs/legal-sources.md` records the primary law sources and when a deadline must remain unspecified. Desk and StatuteClock work without an AI key. Chat uses the visitor's selected provider and sends chat messages to that provider.
@@ -20,7 +20,7 @@ Sprint 4 shipped Desk's public partner lookups and policy comparisons. The Sprin
 The [Desk network](https://rightsmesh-desk.vercel.app/rightsmesh_desk.network.json) calls each partner after consent.
 
 - The [StatuteClock network](https://statuteclock-peer.vercel.app/statute_clock) lists supported rules. Visitors enter case dates on the calculator page.
-- Desk shows a public retention comparison without a key, with a source link and a start condition for each schedule. Regenerate it after changing a company policy with `node scripts/build-retention-table.mjs`. The [Northstar](https://iksanpolo.github.io/rightsmesh-oaw2027/northstar_privacy) and [VeloGrid](https://velogrid-privacy.vercel.app/velogrid_privacy) networks also return public policy facts after a visitor approves the lookup in Desk chat.
+- Desk shows a public retention comparison without a key, with a source link and a start condition for each schedule. Regenerate it after changing a company policy with `node scripts/build-retention-table.mjs`. The [Northstar](https://northstar-cloud-lake.vercel.app/northstar_privacy) and [VeloGrid](https://velogrid-privacy.vercel.app/velogrid_privacy) networks also return public policy facts after a visitor approves the lookup in Desk chat.
 - The [Agent Atlas network](https://agent-atlas-phi.vercel.app/agent_atlas) can check the public Desk deployment through its own read-only MCP service.
 
 The consent card shows the entire predefined public request. Allowing a host for the page session skips subsequent cards for that host. The request check runs on every call. Partner networks run on the visitor's model and key and can cost more than the card estimate. Desk accepts up to 2,000 characters of reply text and discards partner forms and proposed actions.

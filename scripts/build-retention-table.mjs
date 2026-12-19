@@ -5,7 +5,7 @@ import { VELOGRID_CONFIG } from "../sites/velogrid/velogrid-peer.mjs";
 
 const desk = new URL("../sites/desk/index.html", import.meta.url);
 const companies = [
-  [NORTHSTAR_CONFIG, "https://iksanpolo.github.io/rightsmesh-oaw2027/"],
+  [NORTHSTAR_CONFIG, "https://northstar-cloud-lake.vercel.app/"],
   [VELOGRID_CONFIG, "https://velogrid-privacy.vercel.app/"]
 ];
 const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };

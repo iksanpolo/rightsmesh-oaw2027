@@ -1,6 +1,6 @@
 // A provider connection is a public directory entry. No remote code runs.
 export const directory = [
-  ["Northstar Cloud (demo)", "https://iksanpolo.github.io/rightsmesh-oaw2027/"],
+  ["Northstar Cloud (demo)", "https://northstar-cloud-lake.vercel.app/"],
   ["VeloGrid (demo)", "https://velogrid-privacy.vercel.app/"],
   ["StatuteClock", "https://statuteclock-peer.vercel.app/"]
 ];

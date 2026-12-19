@@ -20,7 +20,7 @@
   },
   "allowed_peers": [
     "https://statuteclock-peer.vercel.app",
-    "https://iksanpolo.github.io",
+    "https://northstar-cloud-lake.vercel.app",
     "https://velogrid-privacy.vercel.app",
     "https://agent-atlas-phi.vercel.app"
   ],

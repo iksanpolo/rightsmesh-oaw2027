@@ -6,7 +6,7 @@ export const MAX_VAULT_JSON = 2_000_000;
 const SCHEMA = "rightsmesh-evidence-vault/v1";
 const PRIVATE_SCHEMA = "rightsmesh-evidence-vault/v2";
 const BUNDLE_KEYS = ["schema", "exportedAt", "personalDataIncluded", "entries"];
-const ENTRY_KEYS = ["ticketId", "dueDate", "sha256Receipt", "sourceLabel", "companyTargetDate", "statutoryDueDate", "lockedAt", "record", "statusSnapshot", "jurisdiction", "right", "companyId"];
+const ENTRY_KEYS = ["ticketId", "dueDate", "sha256Receipt", "sourceLabel", "companyTargetDate", "statutoryDueDate", "lockedAt", "record", "statusSnapshot", "jurisdiction", "right", "companyId", "companyOrigin"];
 const RECORD_KEYS = ["ticketId", "dueDate", "jurisdiction", "right", "originId", "policyVersion", "receivedAt"];
 const onlyKeys = (object, keys) => object !== null && typeof object === "object" && !Array.isArray(object) && Object.keys(object).every(key => keys.includes(key));
 const validCase = (jurisdiction, right) => VALID_JURISDICTIONS.includes(jurisdiction) && VALID_RIGHTS.includes(right);
@@ -27,12 +27,13 @@ export function parseVaultJson(text) {
   for (const input of bundle.entries) {
     if (!onlyKeys(input, ENTRY_KEYS)) return fail("Vault entry has unknown or sensitive fields.");
     const parsed = toAgentReceipt(input);
-    const { record = null, statusSnapshot = null, jurisdiction, right, companyId, sourceLabel, lockedAt,
+    const { record = null, statusSnapshot = null, jurisdiction, right, companyId, companyOrigin, sourceLabel, lockedAt,
       companyTargetDate = parsed.data?.dueDate, statutoryDueDate = null } = input;
     if (!parsed.ok || !ticketToken(input.ticketId) || !boundedText(sourceLabel, 120) || !sourceLabel.trim() ||
         !validTimestamp(lockedAt) || !validOptionalDate(companyTargetDate) || !validOptionalDate(statutoryDueDate) ||
         ((jurisdiction !== undefined || right !== undefined) && !validCase(jurisdiction, right)) ||
-        (companyId !== undefined && !["northstar", "velogrid"].includes(companyId))) return fail("Invalid Vault receipt metadata.");
+        (companyId !== undefined && !["northstar", "velogrid"].includes(companyId)) ||
+        (companyOrigin !== undefined && (companyId !== "northstar" || companyOrigin !== "https://northstar-cloud-lake.vercel.app"))) return fail("Invalid Vault receipt metadata.");
     let canonicalRecord = null;
     if (record !== null) {
       if (!onlyKeys(record, RECORD_KEYS) || !ticketToken(record.ticketId) || !validCase(record.jurisdiction, record.right) ||
@@ -53,7 +54,7 @@ export function parseVaultJson(text) {
       ...parsed.data, sourceLabel, companyTargetDate, statutoryDueDate, lockedAt,
       record: canonicalRecord, verifiableLocally: canonicalRecord !== null,
       ...(normalizedSnapshot && { statusSnapshot: normalizedSnapshot }),
-      ...(jurisdiction && { jurisdiction, right }), ...(companyId && { companyId })
+      ...(jurisdiction && { jurisdiction, right }), ...(companyId && { companyId }), ...(companyOrigin && { companyOrigin })
     };
     const pii = assertZeroPii(receiptPiiView(entry));
     if (!pii.ok) return pii;

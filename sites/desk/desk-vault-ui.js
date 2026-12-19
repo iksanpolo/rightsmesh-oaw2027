@@ -31,12 +31,15 @@ const COMPANY_STATUS_URLS = Object.freeze({
   northstar: "https://iksanpolo.github.io/rightsmesh-oaw2027/",
   velogrid: "https://velogrid-privacy.vercel.app/"
 });
-const ALLOWED_STATUS_ORIGINS = new Set(Object.values(COMPANY_STATUS_URLS).map(url => new URL(url).origin));
+const NORTHSTAR_CURRENT_ORIGIN = "https://northstar-cloud-lake.vercel.app";
+const ALLOWED_STATUS_ORIGINS = new Set([...Object.values(COMPANY_STATUS_URLS).map(url => new URL(url).origin), NORTHSTAR_CURRENT_ORIGIN]);
 
 function resolveCompanyStatusUrl(item) {
   const id = item.companyId ?? (/^NS-/i.test(item.ticketId) || /northstar/i.test(item.sourceLabel ?? "") ? "northstar"
     : /^VG-/i.test(item.ticketId) || /velogrid/i.test(item.sourceLabel ?? "") ? "velogrid" : null);
-  const base = id ? COMPANY_STATUS_URLS[id] : null;
+  // Older receipts still use the GitHub Pages ledger in the same browser.
+  const base = id === "northstar" && item.companyOrigin === NORTHSTAR_CURRENT_ORIGIN
+    ? NORTHSTAR_CURRENT_ORIGIN : id ? COMPANY_STATUS_URLS[id] : null;
   if (!base) return null;
   const url = new URL(base);
   url.searchParams.set("checkTicket", item.ticketId);

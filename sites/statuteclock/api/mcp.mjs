@@ -8,6 +8,7 @@ export const MCP_ALLOWED_ORIGINS = Object.freeze([
   "https://statuteclock-peer.vercel.app",
   "https://rightsmesh-desk.vercel.app",
   "https://iksanpolo.github.io",
+  "https://northstar-cloud-lake.vercel.app",
   "https://velogrid-privacy.vercel.app"
 ]);
 const ALLOWED_ORIGINS = new Set(MCP_ALLOWED_ORIGINS);

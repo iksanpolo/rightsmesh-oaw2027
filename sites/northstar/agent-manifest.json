@@ -28,7 +28,7 @@
     "network": "northstar_privacy",
     "front_man": "northstar_privacy_assistant",
     "available": false,
-    "reason": "Northstar Cloud is hosted as a static GitHub Pages origin using the browser nsdeploy bundle and exact-origin read bridge."
+    "reason": "Northstar Cloud is served as a static site using the browser nsdeploy bundle and exact-origin read bridge."
   },
   "theme": { "primary": "#0f4c5c" },
   "linking": {

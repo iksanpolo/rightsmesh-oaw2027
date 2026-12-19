@@ -169,7 +169,7 @@ export function setupPersonal({generate,change,refresh,renderVault}){
   setupServices(sites=>{
     links=sites.map(site=>({
       name:site.host+new URL(site.url).pathname.replace(/\/$/,""),source:site.url,
-      demo:site.url==="https://iksanpolo.github.io/rightsmesh-oaw2027/" || site.url==="https://velogrid-privacy.vercel.app/",
+      demo:site.url==="https://northstar-cloud-lake.vercel.app/" || site.url==="https://velogrid-privacy.vercel.app/",
       note:site.capabilities.length?"The site offers these options. "+site.capabilities.join(". ")+".":"Check the site before sharing any details.",
       manual:true
     }));

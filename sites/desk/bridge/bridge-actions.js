@@ -9,21 +9,21 @@ export const PUBLIC_READ_CALLER_ORIGINS = Object.freeze(["*"]);
 const PUBLIC_RETENTION_COMPARISON = Object.freeze([
   {
     company: "Northstar Cloud",
-    sourceUrl: "https://iksanpolo.github.io/rightsmesh-oaw2027/",
+    sourceUrl: "https://northstar-cloud-lake.vercel.app/",
     category: "Account & Workspace Profile",
     retentionPeriod: "Active subscription + 30 days after closure",
     startsWhen: "Account closure starts the 30-day period."
   },
   {
     company: "Northstar Cloud",
-    sourceUrl: "https://iksanpolo.github.io/rightsmesh-oaw2027/",
+    sourceUrl: "https://northstar-cloud-lake.vercel.app/",
     category: "Security & Audit Telemetry",
     retentionPeriod: "90 days rolling",
     startsWhen: "Rolling window. The policy gives no separate start event."
   },
   {
     company: "Northstar Cloud",
-    sourceUrl: "https://iksanpolo.github.io/rightsmesh-oaw2027/",
+    sourceUrl: "https://northstar-cloud-lake.vercel.app/",
     category: "Customer Support Records",
     retentionPeriod: "180 days after resolution",
     startsWhen: "Support case resolution."
@@ -76,7 +76,7 @@ export function getPublicDeskOverview() {
       publicRetentionComparison: PUBLIC_RETENTION_COMPARISON.map(row => ({ ...row })),
       partnerSites: {
         statuteClock: "https://statuteclock-peer.vercel.app/",
-        northstarCloud: "https://iksanpolo.github.io/rightsmesh-oaw2027/",
+        northstarCloud: "https://northstar-cloud-lake.vercel.app/",
         velogridAdTech: "https://velogrid-privacy.vercel.app/",
         agentAtlas: "https://agent-atlas-phi.vercel.app/"
       }

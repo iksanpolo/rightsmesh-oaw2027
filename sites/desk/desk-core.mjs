@@ -29,6 +29,7 @@ export const DESK_POLICY_VERSION = "2026-12-08.v1";
 
 export const DESK_ALLOWLISTED_COMPANY_ORIGINS = Object.freeze([
   "https://iksanpolo.github.io",
+  "https://northstar-cloud-lake.vercel.app",
   "https://velogrid-privacy.vercel.app",
   "https://velogrid-privacy-mavtd17w5-iksanpolos-projects.vercel.app"
 ]);
@@ -488,6 +489,8 @@ export function createRightsMeshDesk(config = {}) {
       lockedAt: nowIso(),
       verifiableLocally: false,
       record: null,
+      ...(caseContext?.companyId === "northstar" &&
+        caseContext.companyOrigin === "https://northstar-cloud-lake.vercel.app" && { companyOrigin: caseContext.companyOrigin }),
       ...(VALID_JURISDICTIONS.includes(caseContext?.jurisdiction) && VALID_RIGHTS.includes(caseContext?.right) && {
         jurisdiction: caseContext.jurisdiction,
         right: caseContext.right,

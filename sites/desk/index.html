@@ -313,7 +313,7 @@
 
       <div class="btn-row">
         <button id="btn-generate-draft" type="button">Generate Local Draft</button>
-        <a href="#desk-company">Try a demo company request</a>
+        <a href="#partner-services">Try a demo company request</a>
       </div>
 
       <div class="info-box" id="route" hidden></div>
@@ -361,17 +361,18 @@
 
 
 
-      <h3>Try a Company Request</h3>
-      <p class="help-note">Send the selected privacy law and request type to a fictional company form. Use a demo identifier. The company window returns a receipt after you confirm.</p>
-      <div class="field">
-        <label for="desk-company">Demo company</label>
-        <select id="desk-company">
-          <option value="northstar">Northstar Cloud</option>
-          <option value="velogrid">VeloGrid AdTech</option>
-        </select>
+      <h3 id="partner-services">Company Requests and Deadlines</h3>
+      <p class="help-note">Company forms open in a new window with your selected privacy law and request type. Use a demo identifier. After you confirm, Desk receives the receipt.</p>
+      <div class="btn-row" role="group" aria-labelledby="partner-services">
+        <button type="button" data-company-form="northstar">Open Northstar Form</button>
+        <button type="button" data-company-form="velogrid">Open VeloGrid Form</button>
+        <a class="btn secondary" href="https://statuteclock-peer.vercel.app/#calculator-title" target="_blank" rel="noopener">Calculate a Deadline (new tab)</a>
       </div>
-      <button type="button" id="btn-open-company">Open Company Form</button>
+      <p class="help-note">
+        Read the public policy for <a href="https://northstar-cloud-lake.vercel.app/#retention-policy">Northstar Cloud</a> or <a href="https://velogrid-privacy.vercel.app/#retention-policy">VeloGrid AdTech</a>.
+      </p>
       <p class="help-note" role="status" id="company-status"></p>
+      <p class="help-note">Find the returned receipt in the <a href="#evidence-vault">Evidence Vault</a>. From there, check the ticket in the same browser where you confirmed the request. Use StatuteClock separately for a legal deadline estimate.</p>
     </section>
 
     <!-- Panel 2: Evidence Vault & Lock Escalation Receipt -->
@@ -522,9 +523,9 @@
           </thead>
           <tbody>
             <!-- retention rows:start -->
-            <tr><th scope="row"><a href="https://iksanpolo.github.io/rightsmesh-oaw2027/">Northstar Cloud</a></th><td>Account &amp; Workspace Profile</td><td>Active subscription + 30 days after closure</td><td>Account closure starts the 30-day period.</td></tr>
-            <tr><th scope="row"><a href="https://iksanpolo.github.io/rightsmesh-oaw2027/">Northstar Cloud</a></th><td>Security &amp; Audit Telemetry</td><td>90 days rolling</td><td>Rolling window. The policy gives no separate start event.</td></tr>
-            <tr><th scope="row"><a href="https://iksanpolo.github.io/rightsmesh-oaw2027/">Northstar Cloud</a></th><td>Customer Support Records</td><td>180 days after resolution</td><td>Support case resolution.</td></tr>
+            <tr><th scope="row"><a href="https://northstar-cloud-lake.vercel.app/">Northstar Cloud</a></th><td>Account &amp; Workspace Profile</td><td>Active subscription + 30 days after closure</td><td>Account closure starts the 30-day period.</td></tr>
+            <tr><th scope="row"><a href="https://northstar-cloud-lake.vercel.app/">Northstar Cloud</a></th><td>Security &amp; Audit Telemetry</td><td>90 days rolling</td><td>Rolling window. The policy gives no separate start event.</td></tr>
+            <tr><th scope="row"><a href="https://northstar-cloud-lake.vercel.app/">Northstar Cloud</a></th><td>Customer Support Records</td><td>180 days after resolution</td><td>Support case resolution.</td></tr>
             <tr><th scope="row"><a href="https://velogrid-privacy.vercel.app/">VeloGrid AdTech</a></th><td>Ad Impression &amp; Click Telemetry</td><td>30 days rolling</td><td>Rolling window. The policy gives no separate start event.</td></tr>
             <tr><th scope="row"><a href="https://velogrid-privacy.vercel.app/">VeloGrid AdTech</a></th><td>Pseudonymous Audience Segments</td><td>60 days inactive expiry</td><td>Inactivity.</td></tr>
             <tr><th scope="row"><a href="https://velogrid-privacy.vercel.app/">VeloGrid AdTech</a></th><td>Opt-Out &amp; Consent Preference Records</td><td>365 days for compliance proof</td><td>Unavailable</td></tr>
@@ -547,7 +548,7 @@
     <p class="help-note">
       Open
       <a href="https://statuteclock-peer.vercel.app/">StatuteClock deadline calculator</a>,
-      <a href="https://iksanpolo.github.io/rightsmesh-oaw2027/">Northstar Cloud</a>,
+      <a href="https://northstar-cloud-lake.vercel.app/">Northstar Cloud</a>,
       <a href="https://velogrid-privacy.vercel.app/">VeloGrid AdTech</a>,
       or <a href="https://agent-atlas-phi.vercel.app/">Agent Atlas</a> directly.
     </p>
