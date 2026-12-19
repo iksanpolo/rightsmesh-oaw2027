@@ -28,6 +28,15 @@ select, input[type="text"] { width: 100%; margin-top: 4px; padding: 8px 10px; bo
 .checkbox { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
 button { background: var(--ns-primary); color: #fff; border: 0; border-radius: 6px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; }
 button:hover { background: var(--ns-accent); }
+
+#ticket-status-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 34rem;
+}
+#ticket-status-form :is(label, input) { margin: 0; }
+#ticket-status-submit { justify-self: start; min-height: 44px; }
+#ticket-status-result:empty { margin: 0; }
 .receipt { margin-top: 14px; background: #f0f6f7; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
 .receipt pre { margin: 6px 0 0; overflow-x: auto; font-size: 0.85rem; }
 .status-line { font-size: 0.9rem; color: var(--muted); }
