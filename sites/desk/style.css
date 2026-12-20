@@ -393,7 +393,7 @@ dialog.confirm-dialog::backdrop {
 
   body { background: var(--bg); color: var(--ink); }
 
-  :is(.story-band, .workbench-shell, #panel3-heading, #partner-services) { scroll-margin-top: 5rem; }
+  :is(.story-band, .workbench-shell, #panel3-heading, #partner-services, #day-45) { scroll-margin-top: 5rem; }
 
   /* Top Navigation Bar */
   .topbar {
@@ -490,6 +490,39 @@ dialog.confirm-dialog::backdrop {
   .cta-primary:hover { background: #2ec8a7; }
   .cta-secondary { background: rgba(255, 255, 255, 0.08); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.32); }
   .cta-secondary:hover { background: rgba(255, 255, 255, 0.16); }
+  .hero-film-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    margin-bottom: 0.65rem;
+    color: #a6f0db;
+    font-weight: 650;
+    text-underline-offset: 0.22em;
+  }
+  .hero-film-link span { font-weight: 400; }
+  .intro-film {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    align-items: center;
+    gap: clamp(1.25rem, 5vw, 4rem);
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 3rem) 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .intro-film h2 { margin: 0 0 0.65rem; }
+  .intro-film p { max-width: 45ch; color: var(--muted); }
+  .intro-film-copy a { color: var(--accent-bright); }
+  .intro-film video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
   .trust-strip {
     list-style: none;
     padding: 0;
@@ -839,19 +872,23 @@ dialog.confirm-dialog::backdrop {
   }
 
   @media (max-width: 759px) {
-    .contrast-grid, .officer-grid, .security-grid { grid-template-columns: minmax(0, 1fr); }
+    .contrast-grid, .officer-grid, .security-grid, .intro-film { grid-template-columns: minmax(0, 1fr); }
   }
 
   @media (max-width: 560px) {
-    :is(.story-band, .workbench-shell, #panel3-heading, #partner-services) { scroll-margin-top: 1rem; }
+    :is(.story-band, .workbench-shell, #panel3-heading, #partner-services, #day-45) { scroll-margin-top: 1rem; }
     .topbar { position: static; }
     .topbar-inner { padding: 0.55rem 0.85rem; gap: 0 0.75rem; }
     .topbar-links { gap: 0 0.9rem; }
     .topbar-links a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0; }
     .hero-checks > div { display: grid; gap: 0.15rem; }
-    header.hero, .story-band, .workbench-shell { padding-inline: 0.85rem; }
+    header.hero, .story-band, .workbench-shell, .intro-film { padding-inline: 0.85rem; }
     .desk-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .desk-nav a { padding: 0.65rem 0.5rem; font-size: 0.86rem; }
     .hero-checks dd { text-align: left; }
   }
+}
+
+@media print {
+  .hero-film-link, .intro-film { display: none; }
 }
