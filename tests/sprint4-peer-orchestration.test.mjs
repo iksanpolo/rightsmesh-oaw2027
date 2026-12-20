@@ -243,7 +243,7 @@ test("Desk blocks personal data typed directly into chat and blocks PII in peer 
   assert.match(blockedChat.text, /Personal data/);
   assert.equal(calledTurn, 0);
 
-  for (const message of ["budi santoso", "for budi santoso", "check for josé álvarez"]) {
+  for (const message of ["budi santoso", "for budi santoso", "check for josé álvarez", "Go ahead for budi santoso"]) {
     const blockedName = await engine.runTurn(message);
     assert.equal(blockedName.refused, true);
     assert.match(blockedName.text, /personal name/);
@@ -251,6 +251,9 @@ test("Desk blocks personal data typed directly into chat and blocks PII in peer 
   }
   assert.equal(calledTurn, 0);
 
+  assert.match(engine.chatInputRefusal("Go ahead for alice@example.com"), /Personal data/);
+  assert.equal(engine.chatInputRefusal("Please go ahead and finish the task now."), null);
+  assert.equal(engine.chatInputRefusal("Go ahead with the review."), null);
   const allowedChat = await engine.runTurn("Compare Northstar and VeloGrid retention.");
   assert.equal(allowedChat.text, "ok");
   assert.equal(calledTurn, 1);
