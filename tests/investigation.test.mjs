@@ -98,3 +98,16 @@ test('each Desk preview points to a distinct supported Practice Lab story',()=>{
   assert.equal(new Set(presets).size,presets.length);
   for(const story of presets) assert.ok(Object.hasOwn(cases,story));
 });
+
+test('Desk preview and original review use identical findings and source results',async()=>{
+  const {previewCase}=await import('../sites/desk/workspace.js');
+  const html=read('sites/desk/index.html','utf8');
+  for(const [,story] of html.matchAll(/data-preset="([^"]+)"/g)){
+    const preview=previewCase(story);
+    const review=desk({story,stage:5,fork:'original'});
+    assert.equal(preview.verdict,review.headline);
+    assert.deepEqual(preview.checks.slice(0,3).map(row=>row[1]),review.evidence.map(e=>e.result.headline));
+    if(story==='ghost')for(const value of [preview.verdict,preview.question,...preview.checks.map(row=>row[1])])
+      assert.ok(html.includes('>'+value+'<'),value);
+  }
+});

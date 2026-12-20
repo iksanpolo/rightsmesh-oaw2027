@@ -1,3 +1,4 @@
+import {run as review} from './lab-core.mjs';
 // Keep all panels mounted so switching workspaces preserves an unfinished draft.
 const PAGE_ANCHORS = new Set(['top', 'how-it-works', 'workbench-anchor', 'panel3-heading', 'security-defense', 'compare-without', 'add-kit']);
 
@@ -28,41 +29,19 @@ const OFFICER_CASES = {
   }
 };
 
-const HERO_PRESETS = {
-  ghost: {
-    verdict: 'Follow-up needed',
-    tone: 'warn',
-    question: 'A user closed a workspace 45 days ago. Is everything gone?',
-    checks: [
-      ['Cloud (Northstar)', 'Logs kept 90 days · backups unknown', 'st-warn'],
-      ['Ads (VeloGrid)', 'Optional profiling off', 'st-ok'],
-      ['Clock (StatuteClock)', 'Notice missing for extension', 'st-warn'],
-      ['Vault (Desk)', 'SHA-256 hash local · 0 verified issuers', 'st-neutral']
+export function previewCase(story) {
+  const {headline,rows,evidence}=review({story,stage:5,fork:'original'});
+  return {
+    verdict:headline,
+    question:rows[0][1],
+    checks:[
+      ['Cloud (Northstar)', evidence[0].result.headline, 'st-warn'],
+      ['Ads (VeloGrid)', evidence[1].result.headline, 'st-neutral'],
+      ['Clock (StatuteClock)', evidence[2].result.headline, 'st-warn'],
+      ['Vault (Desk)', 'Local example · 0 verified issuers', 'st-neutral']
     ]
-  },
-  tracker: {
-    verdict: 'Consent gap found',
-    tone: 'warn',
-    question: 'Why are cycling ads still appearing after optional tracking was rejected?',
-    checks: [
-      ['Cloud (Northstar)', 'Workspace retention within window', 'st-ok'],
-      ['Ads (VeloGrid)', 'Audience profile & partner sharing active', 'st-warn'],
-      ['Clock (StatuteClock)', 'Base deadline 30 days from receipt', 'st-ok'],
-      ['Vault (Desk)', 'SHA-256 hash local · 0 verified issuers', 'st-neutral']
-    ]
-  },
-  silent: {
-    verdict: 'Beyond statutory notice',
-    tone: 'warn',
-    question: 'The company claimed a 2-month extension without sending any notice or reason.',
-    checks: [
-      ['Cloud (Northstar)', 'Deletion window reached · verify erasure', 'st-warn'],
-      ['Ads (VeloGrid)', 'Essential fraud checks only', 'st-ok'],
-      ['Clock (StatuteClock)', 'No extension notice within base period', 'st-warn'],
-      ['Vault (Desk)', 'Ready for regulator escalation dossier', 'st-neutral']
-    ]
-  }
-};
+  };
+}
 
 export function openDeskSection(id) {
   if (location.hash !== '#' + id) location.hash = id;
@@ -108,7 +87,7 @@ function initStoryInteractions() {
   const presetBtns = document.querySelectorAll('.preset-btn');
   for (const btn of presetBtns) {
     btn.addEventListener('click', () => {
-      const data = HERO_PRESETS[btn.dataset.preset];
+      const data = previewCase(btn.dataset.preset);
       if (!data || !checksEl) return;
       for (const b of presetBtns) b.setAttribute('aria-pressed', String(b === btn));
       if (verdictEl) verdictEl.textContent = data.verdict;

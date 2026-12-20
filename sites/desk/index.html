@@ -42,19 +42,19 @@
       <aside class="hero-card" aria-label="Instant case preview">
         <div class="hero-card-head">
           <span class="hero-card-eyebrow">Instant case preview · Synthetic demo</span>
-          <span class="hero-badge" id="hero-verdict">Follow-up needed</span>
+          <span class="hero-badge" id="hero-verdict">Erasure unproven</span>
         </div>
         <div class="hero-presets" role="group" aria-label="Sample cases">
           <button type="button" class="preset-btn" data-preset="ghost" aria-pressed="true">Ghost Account</button>
           <button type="button" class="preset-btn" data-preset="tracker" aria-pressed="false">Hidden Tracker</button>
           <button type="button" class="preset-btn" data-preset="silent" aria-pressed="false">Silent Extension</button>
         </div>
-        <p class="hero-case-q" id="hero-case-q">A user closed a workspace 45 days ago. Is everything gone?</p>
+        <p class="hero-case-q" id="hero-case-q">A user says they closed a workspace. Is everything gone?</p>
         <dl class="hero-checks" id="hero-checks">
-          <div><dt>Cloud (Northstar)</dt><dd class="st-warn">Logs kept 90 days · backups unknown</dd></div>
-          <div><dt>Ads (VeloGrid)</dt><dd class="st-ok">Optional profiling off</dd></div>
-          <div><dt>Clock (StatuteClock)</dt><dd class="st-warn">Notice missing for extension</dd></div>
-          <div><dt>Vault (Desk)</dt><dd class="st-neutral">SHA-256 hash local · 0 verified issuers</dd></div>
+          <div><dt>Cloud (Northstar)</dt><dd class="st-warn">Window reached · check deletion</dd></div>
+          <div><dt>Ads (VeloGrid)</dt><dd class="st-neutral">0 of 4 optional flows active</dd></div>
+          <div><dt>Clock (StatuteClock)</dt><dd class="st-warn">Dates consistent · grounds unverified</dd></div>
+          <div><dt>Vault (Desk)</dt><dd class="st-neutral">Local example · 0 verified issuers</dd></div>
         </dl>
         <a class="hero-card-cta" href="#investigation">Inspect &amp; test What-if in Practice Lab →</a>
       </aside>
@@ -604,12 +604,12 @@
         <article class="security-card">
           <span class="contrast-tag">03 · Consent-Gated Peer Policy</span>
           <h3>Closed allowlist with explicit approval</h3>
-          <p><code>peer_policy: closed</code> restricts cross-origin calls to listed partner origins. Every external lookup shows the exact public query and waits for visitor confirmation before running.</p>
+          <p><code>peer_policy: closed</code> restricts cross-origin calls to listed partner origins. Review the public query before approving a partner. Session approval can cover later lookups to that partner.</p>
         </article>
         <article class="security-card">
           <span class="contrast-tag">04 · Zero-PII &amp; Human Approval</span>
           <h3>No silent submissions, verifiable SHA-256</h3>
-          <p>Names, emails, and account IDs never enter agent chat, URLs, or receipts. Every email draft, partner check, and tamper-evident SHA-256 receipt lock requires an explicit human click.</p>
+          <p>Personal form fields stay out of chat. Keep private details out of your messages. Review the request before opening your email app and confirm before locking a local receipt.</p>
         </article>
       </div>
     </div>
@@ -625,15 +625,17 @@
           <a href="./agent-manifest.json">Site manifest (JSON)</a>
           <a href="./rightsmesh_desk.network.json">Agent network (JSON)</a>
           <a href="https://github.com/iksanpolo/rightsmesh-oaw2027" target="_blank" rel="noopener">View source &amp; starter kit</a>
+          <a href="https://github.com/iksanpolo/rightsmesh-oaw2027/blob/main/docs/four-site-walkthrough.md">See the five tested starter types</a>
         </div>
       </div>
       <div class="kit-code-card">
-        <span class="contrast-tag">Generate a peer origin</span>
+        <span class="contrast-tag">Generate a starter with Node.js 22</span>
         <pre><code>npm run init-peer -- \
   --name "Acme Cloud" \
-  --sector saas \
+  --industry saas \
+  --out ./acme-cloud \
   --origin https://privacy.acme.example</code></pre>
-        <p class="kit-note">Produces a valid <code>agent-manifest.json</code>, HOCON network, and bounded <code>website_*</code> actions ready for consent-gated Desk lookups.</p>
+        <p class="kit-note">Run from the repository root with a new output directory. Add a site and runtime, review policies and build the network before publishing..</p>
       </div>
     </div>
   </section>
