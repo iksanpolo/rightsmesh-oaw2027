@@ -252,7 +252,8 @@ for (const name of ["northstar", "velogrid"]) {
   });
 }
 
-test("generated company peers advertise and implement the read-only status tool", async () => {
+for (const industry of ["saas", "adtech", "ecommerce", "fintech", "healthcare"])
+test(`generated ${industry} peer returns the same ticket status locally and through the bridge`, async () => {
   const { mkdtemp, rm } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
@@ -260,7 +261,7 @@ test("generated company peers advertise and implement the read-only status tool"
   const { generateCompanyPeer } = await import("../scripts/init-company-peer.mjs");
   const outDir = await mkdtemp(join(tmpdir(), "rightsmesh-status-"));
   try {
-    const { networkName } = generateCompanyPeer({ industry: "saas", outDir });
+    const { networkName } = generateCompanyPeer({ industry, outDir });
     const manifest = JSON.parse(await readFile(join(outDir, "agent-manifest.json"), "utf8"));
     assert.ok(manifest.actions.agentTools.includes("get_dsar_status"));
     const { registerActions } = await import(pathToFileURL(join(outDir, "bridge/bridge-actions.js")));

@@ -48,11 +48,14 @@ export class AssistantMount {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     try {
+      const { preparePageKeys, wirePageKeys } = await import("./page-keys.js");
+      await preparePageKeys();
       const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href
       });
+      wirePageKeys(AssistantMount, booted.engine);
       keepTraceMetadata(booted.trace);
       guardPeerCalls(booted.engine,{activity:logEvent});
       AssistantMount.engine = booted.engine;
@@ -61,7 +64,7 @@ export class AssistantMount {
       if (status) {
         status.textContent = needsKey
           ? "Assistant is optional and needs your own AI provider key to chat. Every workbench tool on this page works without a key."
-          : "Assistant connected to RightsMesh Desk.";
+          : "AI settings applied for this page.";
       }
       if (!needsKey) {
         const first = document.querySelector("#ns-msgs .ns-msg.bot");

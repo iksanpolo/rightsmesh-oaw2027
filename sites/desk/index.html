@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script type="importmap">{"imports":{"./runtime/byok.js":"./page-keys.js"}}</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>RightsMesh Desk — Zero-Key Privacy Workbench &amp; Evidence Vault</title>
@@ -196,7 +197,7 @@
       <p class="help-note">This plain text file lists companies, dates and ticket numbers. Keep it private.</p>
       <p><a href="#evidence-vault" id="receipt-count">View saved receipts</a></p>
       <button type="button" id="lock-tabs" class="secondary">Lock Desk tabs</button>
-      <p class="help-note">Locking or deleting clears open cases and unsaved changes in updated Desk tabs in this browser profile. Close older tabs separately. Chat settings are separate. Saving a replacement locks other tabs using the old snapshot. Downloads and clipboard copies remain.</p>
+      <p class="help-note">Locking or deleting clears open cases and unsaved changes in updated Desk tabs in this browser profile. Close older tabs separately. Locking Desk clears current chat keys in updated Desk tabs. Older saved profiles are ignored. Saving a replacement locks other tabs using the old snapshot. Downloads and clipboard copies remain.</p>
       <details id="storage">
         <summary>Encrypted local vault</summary>
         <p>Save a snapshot of this list and Evidence Vault receipts in this browser. Name, contact and letter fields are excluded, but company names, domains, tickets and notes can identify you. Save again after changes. Clearing site data removes the snapshot. Forgotten passphrases cannot be recovered.</p>
@@ -489,6 +490,9 @@
       <a href="https://northstar-cloud-lake.vercel.app/">Northstar Cloud</a>,
       or <a href="https://velogrid-privacy.vercel.app/">VeloGrid AdTech</a> directly.
     </p>
+    <p class="help-note">
+      <strong>AI key privacy</strong> · New keys stay in page memory. Reload or lock Desk to clear them. If you used an earlier version, remove old AI settings separately below.
+    </p>
     <p id="assistant-status" class="help-note">Loading optional assistant…</p>
     <div id="agent-app">
       <div data-ns-slot="header"></div>
@@ -590,7 +594,7 @@
         <article class="security-card">
           <span class="contrast-tag">01 · Direct-to-Provider BYOK</span>
           <h3>Your API key never touches our server</h3>
-          <p>Desk sends your key directly from your browser to the active AI provider shown in model settings. Desk does not proxy that request or embed a developer key.</p>
+          <p>Desk sends your key directly from your browser to the active AI provider shown in model settings. Desk does not proxy that request or embed a developer key. New keys are kept only in page memory until reload or lock.</p>
         </article>
         <article class="security-card">
           <span class="contrast-tag">02 · Prompt-Injection Quarantine</span>

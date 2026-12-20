@@ -11,7 +11,7 @@
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "no-referrer" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-src 'self' https://statuteclock-peer.vercel.app https://rightsmesh-desk.vercel.app; img-src 'self' data:; base-uri 'none'; frame-ancestors 'self' https://rightsmesh-desk.vercel.app https://statuteclock-peer.vercel.app https://northstar-cloud-lake.vercel.app; form-action 'self'" }
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'sha256-uxBOukLQJ/+vpDeMSf4PNvBgoA3yykuV6Nt80l5qhMQ='; style-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-src 'self' https://statuteclock-peer.vercel.app https://rightsmesh-desk.vercel.app; img-src 'self' data:; base-uri 'none'; frame-ancestors 'self' https://rightsmesh-desk.vercel.app https://statuteclock-peer.vercel.app https://northstar-cloud-lake.vercel.app; form-action 'self'" }
       ]
     },
     {

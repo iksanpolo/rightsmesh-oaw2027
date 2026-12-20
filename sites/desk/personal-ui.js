@@ -1,3 +1,4 @@
+import {clearPageKeys} from "./page-keys.js";
 import {openDeskSection} from './workspace.js';
 import {watchSession} from "./session-lock.mjs";
 import {setupPassport,passportRow} from "./passport-ui.js";
@@ -13,10 +14,12 @@ const note = text => $("storage-note").textContent = text;
 const bundle = () => deskInstance.exportNonPiiVaultBundle({includeEvidence:true});
 const snapshot = () => ({requests,bundle:bundle()});
 const signature = data => JSON.stringify([data.requests,data.bundle.entries]);
-let resume;
+let resume, refreshDraft;
 let requests = [], saved = null, fingerprint, busy=false;
 
 function renderList(){
+  // Keep the track button and duplicate warnings in sync after list edits.
+  refreshDraft?.();
   const list = $("cases");
   list.replaceChildren();
   $("passport-download").disabled=!requests.length && !deskInstance.getVaultEntries().length;
@@ -55,6 +58,7 @@ function renderList(){
 
 function setupStorage(renderVault){
   const session = watchSession(key,()=>saved,()=>!!fingerprint,()=>{
+    clearPageKeys();
     document.body.dataset.locked="true";
     requests=[];
     saved=fingerprint=null;
@@ -63,7 +67,7 @@ function setupStorage(renderVault){
     location.reload();
   });
   $("lock-tabs").onclick=()=>{
-    if(confirm("Lock open Desk tabs in this browser? Unsaved work will be lost. Encrypted snapshots and downloads stay on this device.")) session.lockAll();
+    if(confirm("Lock open Desk tabs in this browser? Unsaved work will be lost. Current chat keys will be cleared. Encrypted snapshots and downloads stay on this device.")) session.lockAll();
   };
   const buttons = ["persist","restore","forget"];
   function controls(){
@@ -163,6 +167,7 @@ function setupStorage(renderVault){
 
 export function setupPersonal({generate,change,refresh,renderVault}){
   renderList();
+  refreshDraft = refresh;
   setupStorage(renderVault);
   setupPassport(()=>requests,renderList,deskInstance);
   let links=[];

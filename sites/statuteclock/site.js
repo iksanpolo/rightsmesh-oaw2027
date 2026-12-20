@@ -62,11 +62,14 @@ export class AssistantMount {
     const siteBase = new URL("./", import.meta.url).href;
     try {
       // Load the runtime here, so a missing or broken runtime is reported too.
+      const { preparePageKeys, wirePageKeys } = await import("./page-keys.js");
+      await preparePageKeys();
       const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
+      wirePageKeys(AssistantMount, booted.engine);
       keepTraceMetadata(booted.trace);
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
@@ -79,7 +82,7 @@ export class AssistantMount {
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."
-        : "Assistant connected to this page.";
+        : "AI settings applied for this page.";
       if (!needsKey) {
         AssistantMount.greet();
       }

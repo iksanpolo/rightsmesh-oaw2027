@@ -90,3 +90,11 @@ test('Desk practice peer checks reject arbitrary origins, extra fields and non-p
   }
   assert.ok(JSON.parse(read('sites/desk/agent-manifest.json')).actions.agentTools.includes(check.name));
 });
+
+test('each Desk preview points to a distinct supported Practice Lab story',()=>{
+  const html=read('sites/desk/index.html','utf8');
+  const presets=[...html.matchAll(/data-preset="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(presets.length,3);
+  assert.equal(new Set(presets).size,presets.length);
+  for(const story of presets) assert.ok(Object.hasOwn(cases,story));
+});

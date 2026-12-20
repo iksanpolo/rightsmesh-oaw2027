@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Desk tracking regression</title>
+<output>Running</output>
+<script type="module">
+// Serve the repository locally. Only fictional in-memory cases are used.
+const result = document.querySelector("output");
+async function check(width) {
+  const frame = document.createElement("iframe");
+  frame.width = width;
+  frame.height = 800;
+  frame.src = "../sites/desk/";
+  await new Promise(resolve => {
+    frame.onload = resolve;
+    document.body.append(frame);
+  });
+  const win = frame.contentWindow;
+  const el = id => win.document.getElementById(id);
+  function expect(ok, label) {
+    if (!ok) throw Error(width + "px " + label);
+  }
+  el("goals").firstElementChild.click();
+  el("other").value = "Sample.example";
+  el("custom").click();
+  el("area").selectedIndex = 1;
+  el("area").dispatchEvent(new win.Event("change"));
+  el("prepare").click();
+  for (let i=0; i<100 && !el("draft-preview").value; i++)
+    await new Promise(resolve => setTimeout(resolve, 50));
+  expect(el("draft-preview").value, "draft generated");
+  const count = () => el("cases").querySelectorAll("article").length;
+  const remove = () => [...el("cases").querySelectorAll("button")]
+    .find(b => b.textContent === "Remove from list").click();
+  el("track").click();
+  expect(count() === 1, "tracked once");
+  win.confirm = () => false;
+  remove();
+  expect(count() === 1 && el("track").textContent === "View tracked request", "cancel");
+  win.confirm = msg => msg.startsWith("Remove this request");
+  remove();
+  expect(!count() && !el("tracked").textContent &&
+    el("track").textContent === "Track this request", "stale tracking state");
+  el("track").click();
+  el("track").click();
+  expect(count() === 1, "duplicate on re-track");
+  const root = win.document.documentElement;
+  expect(root.scrollWidth <= root.clientWidth, "horizontal overflow");
+  frame.remove();
+}
+try {
+  for (const width of [320, 390, 768, 1280]) await check(width);
+  result.textContent = "PASS 4 widths";
+} catch (error) {
+  result.textContent = "FAIL " + error.message;
+  throw error;
+}
+</script>

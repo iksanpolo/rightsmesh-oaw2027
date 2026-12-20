@@ -2,9 +2,11 @@
 
 Open Agentic Web Challenge 2027 project. This public monorepo contains four web origins and a reusable privacy agent kit.
 
-## Current stage
+## Try a four-site investigation
 
-Sprint 4 shipped Desk's public partner lookups and policy comparisons. The Sprint 5 candidate updates public discovery metadata and records community checks ahead of the `v1.0.0` release.
+[Open Practice Lab](https://rightsmesh-desk.vercel.app/#investigation) and choose **Compare all three sources**. Review one fictional case across three services, check each simulation with consent, and change one fact to see why the recommendation changes. No AI key is required for this path.
+
+[Walkthrough, measured results and limits](docs/four-site-walkthrough.md) · [Reusable privacy agent kit](kits/privacy-agent/README.md)
 
 | Origin | Folder | Public site |
 | --- | --- | --- |

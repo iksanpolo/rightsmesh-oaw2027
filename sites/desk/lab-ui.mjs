@@ -173,7 +173,29 @@ if(inputs.stage){
 }
 if(inputs.ads)for(const [value,label] of [['on','Accept all'],['off','Reject optional']])
   button(bar,label,()=>{for(const k in inputs)state[k]=value;render()});
-button(bar,'Reset',()=>{stop();Object.assign(state,normalize());render()});
+button(bar,'Reset',()=>{stop();checks={};Object.assign(state,normalize());render()});
+let progress;
+if(desk && host.dataset.offline!=='true'){
+  add(controls,'h3','One case, four sites');
+  add(controls,'p','Desk compares retention at Northstar, ad choices at VeloGrid and response dates at StatuteClock. Start with local examples, then approve each source check separately.','note');
+  button(controls,'Compare all three sources',()=>{
+    stop();
+    state.stage=5;
+    render();
+    const heading=result.querySelector('h3');
+    heading.tabIndex=-1;
+    heading.focus();
+  },'primary');
+  progress=add(controls,'p',undefined,'note');
+  progress.role='status';
+}
+function updateProgress(){
+  if(!progress)return;
+  const peers=Object.keys(model.names);
+  const matched=peers.filter(peer=>checks[peer]?.startsWith('Matches peer')).length;
+  progress.textContent=matched+' of '+peers.length+' simulations matched. '+
+    (matched===peers.length?'Download the practice report to keep the comparison.':'Use the Check buttons in the evidence trail.');
+}
 const findings=add(workspace,'section',undefined,'findings');
 const map=add(findings,'div',undefined,'map');
 const result=add(findings,'div');
@@ -214,7 +236,7 @@ add(body,'p','Fictional data only. No request is sent or account changed. Downlo
 panel.ontoggle=()=>{if(!panel.open)stop()};
 let previousRows = new Map();
 function render(){
-  controller.abort();controller=new AbortController();report.textContent='';
+  controller.abort();controller=new AbortController();pending={};report.textContent='';
   const branch=state.story+':'+state.fork;
   if(map.dataset.branch!==branch){checks={};pending={}}
   map.dataset.branch=branch;
@@ -244,6 +266,7 @@ function render(){
       for(const key of Object.keys(checks))if(!data.evidence.some(e=>e.peer===key))delete checks[key];
     }
   }
+  updateProgress();
   result.replaceChildren();
   const lead=add(result,'div',undefined,'lead');
   lead.setAttribute('aria-live','polite');
@@ -267,7 +290,7 @@ function render(){
   }
   if(desk && data.evidence.length){
     const graph=add(result,'div',undefined,'graph');
-    const draw=()=>renderAgentFlow(graph,data,checks,pending,model.names);
+    const draw=()=>{renderAgentFlow(graph,data,checks,pending,model.names);updateProgress()};
     draw();graph.update=draw;
   }
   if(inputs.day)renderLifecycleFlow(result,data,state);
@@ -307,6 +330,7 @@ function render(){
       }
       const b=button(info,'Check '+model.names[exhibit.peer],async()=>{
         stop();b.disabled=true;label.textContent='Checking…';
+        delete checks[exhibit.peer];
         pending[exhibit.peer]=true;
         result.querySelector('.graph')?.update?.();
         try{
@@ -319,7 +343,7 @@ function render(){
           result.querySelector('.graph')?.update?.();
           label.textContent=answer+' · issuer unverified';
           label.className=answer.startsWith('Matches')?'match':'warning';
-        }catch{delete pending[exhibit.peer];result.querySelector('.graph')?.update?.();label.textContent='Unavailable · local only'}
+        }catch{if(rev!==revision)return;delete pending[exhibit.peer];result.querySelector('.graph')?.update?.();label.textContent='Unavailable · local only'}
         finally{b.disabled=false}
       });
     }
@@ -327,3 +351,13 @@ function render(){
   previousRows = currentRows;
 }
 render();
+
+// Only the case card carries a selection. Ordinary navigation preserves lab progress.
+if(desk) document.querySelector('.hero-card-cta')?.addEventListener('click',event=>{
+  if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const story=document.querySelector('.hero-card [data-preset][aria-pressed="true"]')?.dataset.preset;
+  if(!Object.hasOwn(model.cases,story)) return;
+  panel.open=true;
+  inputs.story.value=story;
+  inputs.story.dispatchEvent(new Event('input'));
+});
