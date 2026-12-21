@@ -1,9 +1,10 @@
-name: Deploy Northstar (GitHub Pages)
-# Triggers on Northstar site updates and workflow edits.
+name: Deploy Northstar (GitHub Pages Canonical Redirect)
+# Publishes a lightweight redirect from the retired GitHub Pages mirror to the
+# canonical Northstar Cloud Vercel origin without duplicate agent manifests.
 on:
   push:
     branches: [main]
-    paths: ['sites/northstar/**', '.github/workflows/pages-northstar.yml']
+    paths: ['.github/workflows/pages-northstar.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,10 +20,37 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Build canonical redirect artifact
+        run: |
+          mkdir -p _pages_redirect
+          touch _pages_redirect/.nojekyll
+          cat <<'EOF' > _pages_redirect/index.html
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <meta name="robots" content="noindex" />
+            <link rel="canonical" href="https://northstar-cloud-lake.vercel.app/" />
+            <meta http-equiv="refresh" content="0; url=https://northstar-cloud-lake.vercel.app/" />
+            <title>Northstar Cloud — Moved to Canonical Origin</title>
+            <script>
+              (function () {
+                var target = "https://northstar-cloud-lake.vercel.app/" + (window.location.hash || "");
+                window.location.replace(target);
+              })();
+            </script>
+          </head>
+          <body>
+            <p>Northstar Cloud has moved to its canonical origin:
+              <a href="https://northstar-cloud-lake.vercel.app/">https://northstar-cloud-lake.vercel.app/</a>
+            </p>
+          </body>
+          </html>
+          EOF
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: sites/northstar
+          path: _pages_redirect
       - id: deployment
         uses: actions/deploy-pages@v4
