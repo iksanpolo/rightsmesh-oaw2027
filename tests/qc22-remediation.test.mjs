@@ -8,6 +8,10 @@ import { fileURLToPath } from "node:url";
 import { resolveCompanyStatusTarget } from "../sites/desk/desk-vault-ui.js";
 import { createRightsMeshDesk } from "../sites/desk/desk-core.mjs";
 import { createReceiptRecord, verifyReceiptHash } from "../kits/privacy-agent/receipt.mjs";
+import { Engine as DeskEngine } from "../sites/desk/runtime/engine.js";
+import { Engine as StatuteClockEngine } from "../sites/statuteclock/runtime/engine.js";
+import { Engine as NorthstarEngine } from "../sites/northstar/runtime/engine.js";
+import { Engine as VelogridEngine } from "../sites/velogrid/runtime/engine.js";
 import { guardChatInput as guardNorthstarChat } from "../sites/northstar/site.js";
 import { guardChatInput as guardVelogridChat } from "../sites/velogrid/site.js";
 import { guardChatInput as guardStatuteClockChat } from "../sites/statuteclock/site.js";
@@ -92,23 +96,27 @@ test("QC22 S2-2: pre-migration Northstar receipts mark legacy lookup unavailable
   assert.equal(await verifyReceiptHash(created.record, savedEntry.sha256Receipt), true);
 });
 
-test("QC22 S2-3: all four BYOK sites block synthetic PII before calling the underlying model provider", async () => {
+test("QC22 S2-3: all four BYOK sites block synthetic PII on both initial turns and active-turn steer follow-ups before provider calls", async () => {
   const sites = [
-    ["desk", engine => guardPeerCalls(engine)],
-    ["statuteclock", guardStatuteClockChat],
-    ["northstar", guardNorthstarChat],
-    ["velogrid", guardVelogridChat]
+    ["desk", DeskEngine, engine => guardPeerCalls(engine)],
+    ["statuteclock", StatuteClockEngine, guardStatuteClockChat],
+    ["northstar", NorthstarEngine, guardNorthstarChat],
+    ["velogrid", VelogridEngine, guardVelogridChat]
   ];
 
-  for (const [name, attachGuard] of sites) {
-    let providerCalls = 0;
-    const engine = {
-      async runTurn(text) {
-        providerCalls += 1;
-        return { text: `ok:${text}`, refused: false };
-      },
-      async requestConsent() { return "decline"; },
-      async resolveRemote() { throw new Error("unused"); }
+  for (const [name, EngineClass, attachGuard] of sites) {
+    const providerPayloads = [];
+    const engine = new EngineClass({ originUrl: "https://example.test/" });
+    let releaseTurn;
+    const turnInFlight = new Promise(resolve => { releaseTurn = resolve; });
+    engine.runTurn = async (userText, { _turnControl } = {}) => {
+      providerPayloads.push({ stage: "initial", text: userText });
+      await turnInFlight;
+      const queuedSteers = _turnControl ? _turnControl.drain() : [];
+      for (const s of queuedSteers) {
+        providerPayloads.push({ stage: "steer", text: s.text });
+      }
+      return { text: "ok", refused: false };
     };
     attachGuard(engine);
 
@@ -119,31 +127,62 @@ test("QC22 S2-3: all four BYOK sites block synthetic PII before calling the unde
       "My name is John Doe, check my deadline"
     ]) {
       const blocked = await engine.runTurn(piiPrompt);
-      assert.equal(blocked.refused, true, `${name} should refuse: ${piiPrompt}`);
+      assert.equal(blocked.refused, true, `${name} should refuse initial: ${piiPrompt}`);
       assert.match(blocked.text, /Personal data/, `${name} refusal message`);
     }
-    assert.equal(providerCalls, 0, `${name} must not call provider when PII is detected`);
+    assert.equal(providerPayloads.length, 0, `${name} must not call provider on refused initial prompts`);
 
-    const allowed = await engine.runTurn("Compare GDPR deletion deadline rules");
-    assert.equal(allowed.refused, false, `${name} should allow non-PII query`);
-    assert.equal(providerCalls, 1, `${name} should call provider once for non-PII query`);
+    // Start an active non-PII turn via streamTurn and test active-turn steer() gating
+    const stream = engine.streamTurn("Compare GDPR deletion deadline rules");
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    assert.equal(stream.steer("Actually use alice@example.test"), false, `${name} steer must reject email PII`);
+    assert.equal(stream.steer("My phone is +62 812-3456-7890"), false, `${name} steer must reject phone PII`);
+    assert.equal(stream.steer("My name is John Doe"), false, `${name} steer must reject name PII`);
+    assert.equal(stream.steer("Also include UK GDPR rules"), true, `${name} steer should accept non-PII follow-up`);
+
+    releaseTurn();
+    for await (const _event of stream) { /* drain stream */ }
+
+    assert.equal(providerPayloads.length, 2, `${name} provider should receive only non-PII initial + non-PII steer`);
+    const serialized = JSON.stringify(providerPayloads);
+    assert.equal(serialized.includes("alice@example.test"), false, `${name} refused email must never reach provider payload`);
+    assert.equal(serialized.includes("812-3456-7890"), false, `${name} refused phone must never reach provider payload`);
+    assert.equal(serialized.includes("John Doe"), false, `${name} refused name must never reach provider payload`);
+    assert.equal(serialized.includes("Also include UK GDPR rules"), true, `${name} non-PII steer should reach provider`);
   }
 });
 
-test("QC22 S3-2: privacy-guard.mjs is byte-for-byte identical across kit and all four sites", () => {
-  const files = [
-    "kits/privacy-agent/privacy-guard.mjs",
-    "sites/desk/kit/privacy-guard.mjs",
-    "sites/northstar/kit/privacy-guard.mjs",
-    "sites/velogrid/kit/privacy-guard.mjs",
-    "sites/statuteclock/privacy-guard.mjs"
+test("QC22 S3-2: privacy-guard.mjs, runtime/engine.js, and runtime/ui.js are byte-for-byte identical across all four sites", () => {
+  const groups = [
+    [
+      "kits/privacy-agent/privacy-guard.mjs",
+      "sites/desk/kit/privacy-guard.mjs",
+      "sites/northstar/kit/privacy-guard.mjs",
+      "sites/velogrid/kit/privacy-guard.mjs",
+      "sites/statuteclock/privacy-guard.mjs"
+    ],
+    [
+      "sites/desk/runtime/engine.js",
+      "sites/northstar/runtime/engine.js",
+      "sites/velogrid/runtime/engine.js",
+      "sites/statuteclock/runtime/engine.js"
+    ],
+    [
+      "sites/desk/runtime/ui.js",
+      "sites/northstar/runtime/ui.js",
+      "sites/velogrid/runtime/ui.js",
+      "sites/statuteclock/runtime/ui.js"
+    ]
   ];
-  const hashes = files.map(rel => {
-    const buf = fs.readFileSync(path.join(rootDir, rel));
-    return [rel, crypto.createHash("sha256").update(buf).digest("hex")];
-  });
-  const expected = hashes[0][1];
-  for (const [rel, hash] of hashes) {
-    assert.equal(hash, expected, `${rel} drifted from kits/privacy-agent/privacy-guard.mjs`);
+  for (const files of groups) {
+    const hashes = files.map(rel => {
+      const buf = fs.readFileSync(path.join(rootDir, rel));
+      return [rel, crypto.createHash("sha256").update(buf).digest("hex")];
+    });
+    const expected = hashes[0][1];
+    for (const [rel, hash] of hashes) {
+      assert.equal(hash, expected, `${rel} drifted from ${files[0]}`);
+    }
   }
 });

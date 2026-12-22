@@ -523,7 +523,7 @@ export class Engine {
     // AsyncIterable with an intentionally small imperative side-channel. Input
     // is accepted only until this turn closes; callers can use the boolean to
     // fall back to starting a normal follow-up turn after a completion race.
-    stream.steer = (text) => turnControl.steer(text);
+    stream.steer = (text) => !this.chatInputRefusal?.(text) && turnControl.steer(text);
     return stream;
   }
 
