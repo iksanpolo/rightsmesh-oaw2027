@@ -84,11 +84,6 @@ if (statusForm && statusInput && statusButton && statusOutput) {
   });
   statusInput.addEventListener("input", () => { statusOutput.textContent = ""; });
   statusButton.disabled = false;
-  const checkTicket = new URLSearchParams(window.location.search).get("checkTicket");
-  if (checkTicket) {
-    statusInput.value = checkTicket;
-    runStatusCheck(true);
-  }
 }
 
 // Two-role Persona Switch (Requester vs Privacy Officer)

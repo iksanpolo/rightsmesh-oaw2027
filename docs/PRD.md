@@ -1,7 +1,7 @@
 # Product Requirements Document (PRD): RightsMesh
 
-**Version:** 1.0 (`main` @ `415d45b`)  
-**Product:** RightsMesh — Zero-PII Privacy Rights Mesh Across Four Open Agentic Websites  
+**Version:** 1.0 (Updated 22 Dec 2026)  
+**Product:** RightsMesh — Local-First Privacy Rights Mesh Across Four Open Agentic Websites  
 **License:** MIT  
 **Canonical Live Origins:**
 - **RightsMesh Desk (Origin 1):** `https://rightsmesh-desk.vercel.app/`
@@ -35,7 +35,7 @@ Exercising statutory data-privacy rights (access, deletion, correction, portabil
 ## 3. Core Product Principles
 
 1. **Zero-Key First:** Every core workflow (Practice Lab, local drafting, retention comparison, statutory deadline calculation, demo write-window submission, and SHA-256 Vault locking) must work without an AI API key.
-2. **Zero-PII by Architecture:** Personal data must never cross into LLM chat prompts, model traces, cross-origin partner lookups, or Vault receipts.
+2. **Local-First Data Minimization:** Personal identifiers belong strictly in local browser forms and company write windows—never in cross-origin partner lookups, Vault receipts, or status-lookup URLs. All four BYOK chats also enforce a client-side pre-provider pattern guard (`detectPiiInString`) before sending text to an LLM provider (a defense-in-depth heuristic, not an absolute privacy guarantee for arbitrary free-form chat).
 3. **Explicit Human Consent (Fail-Closed):** Cross-origin partner lookups require explicit approval showing the target host and exact payload; declining keeps execution local.
 4. **Honest Grounding & Clear Synthetic Labels:** Company targets are strictly separated from statutory deadlines; demo peers and Practice Lab scenarios are explicitly labeled as synthetic/unverified.
 
@@ -50,7 +50,7 @@ Exercising statutory data-privacy rights (access, deletion, correction, portabil
 - **FR-4 — Public Retention Comparison Table:** Render a generated 6-row public retention table (`scripts/build-retention-table.mjs`) showing category, period, start event, and direct policy links without requiring an AI key.
 - **FR-5 — Verified Cross-Origin Write Window:** Open the selected company peer's own origin to submit a demo request (`submit_company_dsar`). Only jurisdiction, right type, and short-lived verification context cross origins; personal identifiers stay on the company origin.
 - **FR-6 — Local SHA-256 Evidence Vault & Tamper Check:** Store 3-field non-PII receipts (`ticketId`, `dueDate`, `sha256Receipt`) locally with optimistic concurrency (`expectedVersion`), plus an offline SHA-256 integrity verifier.
-- **FR-7 — Optional BYOK Assistant:** Support direct browser-to-provider calls via **Connect with Otari** (regional OAuth gateways) or OpenAI-compatible API keys, with local PII blocking before model calls and structured comparison output.
+- **FR-7 — Optional BYOK Assistant:** Support direct browser-to-provider calls via **Connect with Otari** (regional OAuth gateways) or OpenAI-compatible API keys, with client-side pre-provider PII pattern blocking across all four origins (blocking emails, phone-like digits, SSN, 16-digit IDs, and common name patterns before model calls) and structured comparison output. Heuristic chat filtering is defense-in-depth; visitors should keep all personal details in local forms.
 
 ### 4.2 StatuteClock (`sites/statuteclock/`)
 - **FR-8 — Deterministic Statutory Calculator:** Compute statutory deadlines and escalation authorities for **EU GDPR**, **UK GDPR**, **California CCPA/CPRA**, and **Indonesia PDP Law**, explicitly marking unspecified deadlines when statutory start conditions are missing.
@@ -70,12 +70,12 @@ Exercising statutory data-privacy rights (access, deletion, correction, portabil
 
 | Category | Requirement | Verification |
 | --- | --- | --- |
-| **PII Isolation** | `assertNoPii` blocks emails, phone numbers, and personal identifiers in chat input and partner replies without false positives on ordinary go-ahead instructions. | Automated tests (`npm test`) |
+| **PII Isolation & URL Hygiene** | Unified `privacy-guard.mjs` blocks common PII patterns (emails, phone-like digits, SSN, 16-digit IDs, and personal-name patterns) before LLM provider calls across all four BYOK origins and in partner replies without false positives on ordinary go-ahead instructions. Status checks never place `ticketId` in URLs; heuristic chat guards are explicitly documented as defense-in-depth rather than an absolute guarantee for free-form chat. | Automated tests (`npm test`) |
 | **Prompt-Injection Defense** | Cross-origin partner replies are bounded (`<= 2000` chars), treated strictly as untrusted data, and stripped of partner forms/proposed actions. | `privacy-guard.mjs` + tests |
 | **Origin & Action Boundaries** | Public read-only bridge actions use `callerOrigins: ["*"]`; write windows strictly enforce exact origins (never `"*"`) and single-use nonces. | `write-window.mjs` + tests |
 | **BYOK Key Hygiene** | User/judge API keys stay in browser memory and go directly to the selected provider/Otari gateway—never proxied through a custom server or stored in repo/HTML. | `otari-connect.js` + `page-keys.js` |
 | **Spec Conformance** | All 4 origins serve valid `agent-manifest.json`, `*.network.json`, `links.json`, `.well-known/nsdeploy.json`, and `site-actions.js` over HTTPS. | `build_network.mjs --check` & `check_partner.mjs` |
-| **Automated Quality Bar** | 100% pass rate on Node.js 22+ automated test suite (currently **162/162 passing**). | `npm test` |
+| **Automated Quality Bar** | 100% pass rate on Node.js 22+ automated test suite (currently **167/167 passing**). | `npm test` |
 
 ---
 
@@ -105,6 +105,6 @@ flowchart LR
 ## 8. Success Metrics & Release Readiness
 
 - **4/4 canonical production origins live** on Vercel (`HTTP 200`, zero duplicate manifests; retired GitHub Pages mirror redirects cleanly to Northstar Vercel).
-- **162/162 automated tests passing** (`npm test`).
+- **167/167 automated tests passing** (`npm test`).
 - **Ecosystem directory integration:** Listed via `cognizant-ai-labs/agentic-web` PR #218 (merged).
 - **Judge-ready walkthrough & media:** Interactive Practice Lab live without API key, 60s *DAY 45* intro live on Desk homepage, and 110s demo video with English subtitles ready for submission.

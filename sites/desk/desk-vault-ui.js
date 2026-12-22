@@ -29,24 +29,25 @@ const statusLabel = status => status.replaceAll("_", " ").replace(/\b\w/g, lette
 const entryKey = item => JSON.stringify([item.ticketId, item.sha256Receipt]);
 const COMPANY_STATUS_URLS = Object.freeze({
   northstar: "https://northstar-cloud-lake.vercel.app",
-  velogrid: "https://velogrid-privacy.vercel.app/"
+  velogrid: "https://velogrid-privacy.vercel.app"
 });
-const LEGACY_NORTHSTAR_STATUS_PAGE = "https://iksanpolo.github.io/rightsmesh-oaw2027/#ticket-status-heading";
 
-function resolveCompanyStatusUrl(item) {
+export function resolveCompanyStatusTarget(item) {
   const id = item.companyId ?? (/^NS-/i.test(item.ticketId) || /northstar/i.test(item.sourceLabel ?? "") ? "northstar"
     : /^VG-/i.test(item.ticketId) || /velogrid/i.test(item.sourceLabel ?? "") ? "velogrid" : null);
   const base = id ? COMPANY_STATUS_URLS[id] : null;
   if (!base) return null;
-  // The historical browser ledger stays on its original site. Open it without
-  // sharing the ticket or granting that site access to Desk's messaging flow.
+  // Pre-migration Northstar receipts belonged to the retired GitHub Pages origin,
+  // which now redirects to Vercel rather than serving that origin's browser ledger.
   if (id === "northstar" && item.companyOrigin !== base) {
-    return { manualUrl: LEGACY_NORTHSTAR_STATUS_PAGE };
+    return {
+      legacyUnavailable: true,
+      message: "Live status lookup on the retired GitHub Pages Northstar origin is unavailable on the new Vercel site. Your historical receipt and local SHA-256 verification remain intact in this Vault."
+    };
   }
   const url = new URL(base);
-  url.searchParams.set("checkTicket", item.ticketId);
   url.hash = "ticket-status-heading";
-  return { liveUrl: url.toString() };
+  return { liveUrl: url.toString(), expectedOrigin: url.origin };
 }
 
 export function createVaultUi({ showFeedback, onImport }) {
@@ -154,24 +155,20 @@ export function createVaultUi({ showFeedback, onImport }) {
       update.setAttribute("aria-controls", "ticket-status-editor");
       dossier.setAttribute("aria-controls", "dossier-editor");
       buttons.append(update);
-      const { liveUrl: companyStatusUrl, manualUrl } = resolveCompanyStatusUrl(item) ?? {};
-      if (manualUrl) {
-        const link = element("a", "Check Legacy Status Manually");
-        link.href = manualUrl;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        buttons.append(link);
+      const statusTarget = resolveCompanyStatusTarget(item);
+      if (statusTarget?.legacyUnavailable) {
+        li.append(element("p", statusTarget.message, "help-note"));
       }
-      if (companyStatusUrl) {
-        const expectedOrigin = new URL(companyStatusUrl).origin;
+      if (statusTarget?.liveUrl) {
+        const expectedOrigin = statusTarget.expectedOrigin;
         const liveCheck = action("Check Live on Company Site", () => {
-          const popup = window.open(companyStatusUrl, "_blank", "noopener=no");
+          const popup = window.open(statusTarget.liveUrl, "_blank", "noopener=no");
           if (!popup) {
             activeStatusCheck = null;
             showFeedback("Allow pop-ups to open the company status check page.", true);
           } else {
             activeStatusCheck = { popup, expectedOrigin, ticketId: item.ticketId };
-            showFeedback(`Opened verified company status check for ${item.ticketId} (ticket ID only, zero PII).`);
+            showFeedback(`Opened company status page without placing your ticket ID in the URL. Enter ${item.ticketId} on the company page to return a verified status snapshot.`);
           }
         });
         buttons.append(liveCheck);

@@ -1,5 +1,22 @@
 import { STATUTE_TOOLS } from "./statute-tools.mjs";
 import { STATUTE_LOCAL_WRITE_TOOLS } from "./site-actions.js";
+import { detectPiiInString } from "./privacy-guard.mjs";
+
+export function guardChatInput(engine) {
+  engine.chatInputRefusal = userText => {
+    const foundPii = detectPiiInString(userText);
+    return foundPii
+      ? `Personal data (${foundPii}) is not allowed in chat. Use the calculator form on this page with anonymous dates only.`
+      : null;
+  };
+  if (typeof engine.runTurn === "function") {
+    const runTurn = engine.runTurn.bind(engine);
+    engine.runTurn = async (userText, options = {}) => {
+      const refusal = engine.chatInputRefusal(userText);
+      return refusal ? { text: refusal, refused: true } : runTurn(userText, options);
+    };
+  }
+}
 
 const loggedTools = new Set([
   "render_cruse",
@@ -69,6 +86,7 @@ export class AssistantMount {
       });
       wirePageKeys(AssistantMount, booted.engine);
       keepTraceMetadata(booted.trace);
+      guardChatInput(booted.engine);
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
