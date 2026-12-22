@@ -358,3 +358,21 @@ test("info widgets accept both field maps and {label, value} rows", async () => 
   assert.equal(empty.presentation, null);
   assert.equal(empty.issues.length, 1);
 });
+
+test("StatuteClock instructions strictly forbid general-knowledge fallback when tools are unavailable and keep site.js free of template TODOs", async () => {
+  const network = JSON.parse(await readFile(new URL("../sites/statuteclock/statute_clock.network.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(await readFile(new URL("../sites/statuteclock/agent-manifest.json", import.meta.url), "utf8"));
+  const siteJs = await readFile(new URL("../sites/statuteclock/site.js", import.meta.url), "utf8");
+  const grounding = network.commondefs?.replacement_strings?.grounding_rules ?? "";
+  const instructions = network.tools?.[0]?.instructions ?? "";
+  const combined = `${grounding}\n${instructions}`;
+
+  assert.match(combined, /website_\* tools are unavailable/i);
+  assert.match(combined, /do not answer from memory or general legal knowledge/i);
+  assert.match(combined, /do not state any response period, extension length, deadline, date, article number/i);
+  assert.match(combined, /not even as a general rule or with a disclaimer/i);
+  assert.match(combined, /What this assistant cannot do:/);
+  assert.deepEqual(network.metadata?.sample_queries, manifest.networks?.[0]?.sample_queries);
+  assert.doesNotMatch(combined, /\bTODO\b/);
+  assert.doesNotMatch(siteJs, /\bTODO\b/);
+});

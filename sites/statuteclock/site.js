@@ -27,10 +27,8 @@ export function keepTraceMetadata(trace) {
 // Mounts the assistant inside the existing page. Load it with:
 //   <script type="module" src="site.js"></script>
 // The page needs the mount markup from assistant-section.html.
-// TODO: import the class the page script exports, which reviewDetails() below uses.
-// Use the URL index.html loads it from; on a site with several modules, the module that
-// keeps the page object. Delete the import if reviewDetails() does not need it, as in
-// live URL mode.
+// StatuteClock exposes only read-only calculations and reversible browser-local
+// watchlist writes, so reviewDetails() does not need an irreversible-action dialog.
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -43,7 +41,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "I can explain the source-backed rules and calculate a base response date for supported rights. I cannot determine whether a request is valid or provide legal advice.";
+  static GREETING = "I can explain source-backed rules, calculate base response dates, audit company extension claims, and save anonymous comparisons locally using this page's tools. I cannot determine whether a request is valid or provide legal advice.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after
@@ -227,18 +225,9 @@ export class AssistantMount {
    * :return: Details by label, {refusal: reason}, or {} when the action has none.
    */
   static reviewDetails(action, args) {
-    // TODO: return details for each irreversible action, for example:
-    // if (action === "<irreversible_action>") {
-    //   const check = App.page.checkOrder(args);
-    //   if (!check.ok) {
-    //     return {refusal: check.reason};
-    //   }
-    //   return {
-    //     "Items": check.items,
-    //     "Total": check.total,
-    //     "Name": args.name,
-    //   };
-    // }
+    // StatuteClock currently registers no irreversible actions on this origin.
+    void action;
+    void args;
     return {};
   }
 
