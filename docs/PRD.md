@@ -1,6 +1,6 @@
 # Product Requirements Document (PRD): RightsMesh
 
-**Version:** 1.0 (Updated 22 Dec 2026)  
+**Version:** 1.1 (Updated 23 Dec 2026)  
 **Product:** RightsMesh — Local-First Privacy Rights Mesh Across Four Open Agentic Websites  
 **License:** MIT  
 **Canonical Live Origins:**
@@ -18,7 +18,7 @@ Exercising statutory data-privacy rights (access, deletion, correction, portabil
 2. **Centralized PII exposure:** Traditional privacy-request brokers require users to hand over personal identifiers (name, email, account IDs) to a third-party server or chatbot.
 3. **Opaque evidence:** After requesting deletion or access, users rarely have tamper-evident proof of what they asked for, when they asked, or what policy applied.
 
-**RightsMesh** solves this by coordinating privacy-rights workflows across **four independent Open Agentic Web origins** while keeping personal data strictly local in the user's browser and requiring explicit human consent before any cross-origin partner check.
+**RightsMesh** solves this by coordinating privacy-rights workflows across **four independent Open Agentic Web origins** while keeping personal data strictly local in the user's browser and requiring explicit human consent before any cross-origin partner check. Unlike single-origin consumer-rights Q&A or consultation assistants, RightsMesh combines active pre-provider and active-turn steer zero-PII guards across all four origins, fail-closed partner consent, deterministic multi-jurisdiction statutory deadline & extension auditing (`StatuteClock` + `/mcp`), exact-origin write-window handshakes, and a local tamper-evident SHA-256 Evidence Vault.
 
 ---
 
@@ -36,7 +36,7 @@ Exercising statutory data-privacy rights (access, deletion, correction, portabil
 
 1. **Zero-Key First:** Every core workflow (Practice Lab, local drafting, retention comparison, statutory deadline calculation, demo write-window submission, and SHA-256 Vault locking) must work without an AI API key.
 2. **Local-First Data Minimization:** Personal identifiers belong strictly in local browser forms and company write windows—never in cross-origin partner lookups, Vault receipts, or status-lookup URLs. All four BYOK chats also enforce a client-side pre-provider pattern guard (`detectPiiInString`) before sending text to an LLM provider (a defense-in-depth heuristic, not an absolute privacy guarantee for arbitrary free-form chat).
-3. **Explicit Human Consent (Fail-Closed):** Cross-origin partner lookups require explicit approval showing the target host and exact payload; declining keeps execution local.
+3. **Explicit Human Consent (Fail-Closed):** Cross-origin partner lookups require explicit approval showing the target host and exact payload; declining keeps execution local. Aligned with Open Agentic Web spec PR #293, any unknown, empty, or missing consent answer fails closed to `"decline"` across all four origins' runtime engines and site wrappers.
 4. **Honest Grounding & Clear Synthetic Labels:** Company targets are strictly separated from statutory deadlines; demo peers and Practice Lab scenarios are explicitly labeled as synthetic/unverified.
 
 ---
@@ -75,7 +75,7 @@ Exercising statutory data-privacy rights (access, deletion, correction, portabil
 | **Origin & Action Boundaries** | Public read-only bridge actions use `callerOrigins: ["*"]`; write windows strictly enforce exact origins (never `"*"`) and single-use nonces. | `write-window.mjs` + tests |
 | **BYOK Key Hygiene** | User/judge API keys stay in browser memory and go directly to the selected provider/Otari gateway—never proxied through a custom server or stored in repo/HTML. | `otari-connect.js` + `page-keys.js` |
 | **Spec Conformance** | All 4 origins serve valid `agent-manifest.json`, `*.network.json`, `links.json`, `.well-known/nsdeploy.json`, and `site-actions.js` over HTTPS. | `build_network.mjs --check` & `check_partner.mjs` |
-| **Automated Quality Bar** | 100% pass rate on Node.js 22+ automated test suite (currently **167/167 passing**). | `npm test` |
+| **Automated Quality Bar** | 100% pass rate on Node.js 22+ automated test suite (currently **169/169 passing**). | `npm test` |
 
 ---
 
@@ -105,6 +105,6 @@ flowchart LR
 ## 8. Success Metrics & Release Readiness
 
 - **4/4 canonical production origins live** on Vercel (`HTTP 200`, zero duplicate manifests; retired GitHub Pages mirror redirects cleanly to Northstar Vercel).
-- **167/167 automated tests passing** (`npm test`).
+- **169/169 automated tests passing** (`npm test`).
 - **Ecosystem directory integration:** Listed via `cognizant-ai-labs/agentic-web` PR #218 (merged).
 - **Judge-ready walkthrough & media:** Interactive Practice Lab live without API key, 60s *DAY 45* intro live on Desk homepage, and 110s demo video with English subtitles ready for submission.

@@ -1,7 +1,22 @@
-import { auditStatutoryExtension, calculateStatutoryDeadline } from "./statute-clock.mjs";
+import { auditStatutoryExtension, calculateStatutoryDeadline, getEscalationAuthority } from "./statute-clock.mjs";
 import { clearDeadlineWatch, getDeadlineWatchlist, onWatchlistChange, saveDeadlineWatch } from "./statute-watchlist.mjs";
 
-export const App = { page: { calculateStatutoryDeadline, auditStatutoryExtension, saveDeadlineWatch, clearDeadlineWatch, getDeadlineWatchlist } };
+export const App = { page: { calculateStatutoryDeadline, auditStatutoryExtension, getEscalationAuthority, saveDeadlineWatch, clearDeadlineWatch, getDeadlineWatchlist } };
+
+export function formatLocalIsoTimestamp(date = new Date()) {
+  const pad = n => String(n).padStart(2, "0");
+  const offsetMin = -date.getTimezoneOffset();
+  const sign = offsetMin < 0 ? "-" : "+";
+  const abs = Math.abs(offsetMin);
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
+}
+
+const AUDIENCE_PRESETS = Object.freeze({
+  "eu-access": { jurisdiction: "gdpr_eu", right: "access", receivedAt: "2026-12-03T09:00:00+01:00", euHolidayDates: "", euHolidaysConfirmed: true },
+  "uk-access": { jurisdiction: "uk_gdpr", right: "access", receivedAt: "2026-12-03T10:00:00Z", clockStartAt: "2026-12-03T10:00:00Z", ukHolidayRegion: "england-and-wales" },
+  "ca-delete": { jurisdiction: "ccpa_ca", right: "delete", receivedAt: "2026-12-03T09:00:00-08:00", receiptTimeZone: "America/Los_Angeles" },
+  "id-access": { jurisdiction: "pdp_id", right: "access", receivedAt: "2026-12-03T09:00:00+07:00" }
+});
 
 const form = document.querySelector("#deadline-form");
 const output = document.querySelector("#result");
@@ -119,6 +134,23 @@ form.addEventListener("submit", event => {
   const source = document.createElement("p");
   source.textContent = `Source register ID: ${result.data.sourceId}`;
   output.append(line, explanation, source);
+  const authority = App.page.getEscalationAuthority(input.jurisdiction);
+  if (authority.ok) {
+    const authLine = document.createElement("p");
+    authLine.className = "result-authority";
+    authLine.textContent = `Escalation authority: ${authority.data.authority}`;
+    output.append(authLine);
+  }
+  const actions = document.createElement("div");
+  actions.className = "result-actions";
+  const auditLink = document.createElement("a");
+  auditLink.href = "#extension-audit-title";
+  auditLink.textContent = "Audit a company extension claim ↓";
+  const deskLink = document.createElement("a");
+  deskLink.href = "https://rightsmesh-desk.vercel.app/#draft-workbench";
+  deskLink.textContent = "Draft a zero-PII request on RightsMesh Desk →";
+  actions.append(auditLink, deskLink);
+  output.append(actions);
 });
 
 auditForm.addEventListener("input", invalidateAudit);
@@ -164,6 +196,34 @@ if (saveWatchBtn) {
 if (clearWatchBtn) {
   clearWatchBtn.addEventListener("click", () => {
     App.page.clearDeadlineWatch();
+  });
+}
+const useNowBtn = document.querySelector("#use-now-btn");
+if (useNowBtn) {
+  useNowBtn.addEventListener("click", () => {
+    const nowIso = formatLocalIsoTimestamp(new Date());
+    form.elements.namedItem("receivedAt").value = nowIso;
+    const clockStartEl = form.elements.namedItem("clockStartAt");
+    if (jurisdictionSelect.value === "uk_gdpr" && clockStartEl && !clockStartEl.value.trim()) {
+      clockStartEl.value = nowIso;
+    }
+    invalidateResult({ target: form.elements.namedItem("receivedAt") });
+  });
+}
+for (const btn of document.querySelectorAll(".preset-chip[data-preset]")) {
+  btn.addEventListener("click", () => {
+    const preset = AUDIENCE_PRESETS[btn.dataset.preset];
+    if (!preset) return;
+    jurisdictionSelect.value = preset.jurisdiction;
+    form.elements.namedItem("right").value = preset.right;
+    form.elements.namedItem("receivedAt").value = preset.receivedAt;
+    form.elements.namedItem("euHolidayDates").value = preset.euHolidayDates ?? "";
+    euHolidaysConfirmed.checked = Boolean(preset.euHolidaysConfirmed);
+    form.elements.namedItem("receiptTimeZone").value = preset.receiptTimeZone ?? "";
+    form.elements.namedItem("clockStartAt").value = preset.clockStartAt ?? "";
+    form.elements.namedItem("ukHolidayRegion").value = preset.ukHolidayRegion ?? "";
+    showJurisdictionFields();
+    form.requestSubmit();
   });
 }
 form.querySelector('button[type="submit"]').disabled = false;

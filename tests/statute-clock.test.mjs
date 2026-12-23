@@ -376,3 +376,21 @@ test("StatuteClock instructions strictly forbid general-knowledge fallback when 
   assert.doesNotMatch(combined, /\bTODO\b/);
   assert.doesNotMatch(siteJs, /\bTODO\b/);
 });
+
+test("StatuteClock audience UX exposes 4 synthetic quick-start presets, local-time helper, escalation authority output, and fail-closed consent", async () => {
+  const html = await readFile(new URL("../sites/statuteclock/index.html", import.meta.url), "utf8");
+  const appJs = await readFile(new URL("../sites/statuteclock/app.js", import.meta.url), "utf8");
+  const siteJs = await readFile(new URL("../sites/statuteclock/site.js", import.meta.url), "utf8");
+
+  for (const preset of ["eu-access", "uk-access", "ca-delete", "id-access"]) {
+    assert.ok(html.includes(`data-preset="${preset}"`), `missing preset button ${preset}`);
+    assert.ok(appJs.includes(`"${preset}"`), `missing preset handler ${preset}`);
+  }
+  assert.ok(html.includes('id="use-now-btn"'), "missing local-time helper button");
+  assert.match(appJs, /formatLocalIsoTimestamp/);
+  assert.match(appJs, /getEscalationAuthority\(input\.jurisdiction\)/);
+  assert.match(appJs, /https:\/\/rightsmesh-desk\.vercel\.app\/#draft-workbench/);
+  assert.match(siteJs, /decision === "allow" \|\| decision === "always" \? decision : "decline"/);
+  const inlineScripts = html.match(/<script\b(?![^>]*\bsrc=)(?![^>]*type="importmap")/gi) ?? [];
+  assert.equal(inlineScripts.length, 0, "StatuteClock HTML must not add inline scripts outside CSP importmap");
+});

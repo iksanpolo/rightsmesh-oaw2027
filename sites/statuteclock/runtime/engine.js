@@ -148,7 +148,8 @@ export class Engine {
       if (typeof this.onConsent !== "function") return "allow";
       const decision = await this.onConsent(info);
       if (decision === "always") { this.consent.set(info.peerOrigin, "always"); return "allow"; }
-      return decision || "allow";
+      if (decision === "allow") return "allow";
+      return "decline";
     };
     const pending = this.consentTail.then(decide, decide);
     this.consentTail = pending.then(() => undefined, () => undefined);

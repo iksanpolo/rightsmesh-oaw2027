@@ -5,6 +5,7 @@
 - Portable receipt backups use AES-GCM and a separate password derivation context. Full records use the v2 schema without a blanket personal-data assertion. Legacy v1 files still require validation and explicit approval on file import. A counts-only export excludes identifiers. Plain summaries, individual receipts and printouts remain sensitive. Keep downloads and clipboard copies private.
 - Receipt checks bind the signature to the supplied key. A reviewed company, policy origin, issuer, fingerprint and valid time window are required for issuer recognition. No company keys are approved. Never add a key based only on an uploaded file. Confirm ownership and authorization independently, record the source, set validity dates and review revocations before releasing changes. Legacy proofs remain unconfirmed. An acknowledgment cannot establish fulfillment.
 - Lock Desk tabs clears open Desk work across updated same-origin tabs in the same browser profile. Replacing a saved snapshot locks other sessions using the previous snapshot. Deleting it clears open Desk work. Save changes first. Older clients need a reload. Chat provider settings, downloads and clipboard contents are separate.
+- Fail-closed partner consent (aligned with Open Agentic Web PR #293): across all four origins (`Desk`, `StatuteClock`, `Northstar`, `VeloGrid`), `runtime/engine.js` `requestConsent()` and site consent wrappers treat any unknown, empty, or missing consent decision as `"decline"` rather than allowing the cross-origin call.
 
 ## Verification
 

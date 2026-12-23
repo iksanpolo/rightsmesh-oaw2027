@@ -52,3 +52,13 @@ main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 44px; }
 .card-foot { margin: 0; font-size: 0.8rem; color: #4d5f56; }
 @media (max-width: 860px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { main, .topbar-inner, .hero-band { padding-inline: 14px; } .snapshot-list dd { text-align: left; } }
+.preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; padding: 10px 12px; background: #fbfaf5; border: 1px solid #d1d6cb; border-radius: 10px; }
+.preset-label { font-size: 0.85rem; font-weight: 700; color: #2b4539; margin-right: 4px; }
+.preset-chip { margin: 0; padding: 6px 11px; font-size: 0.84rem; font-weight: 600; background: #efe9d8; color: #1a2d25; border: 1px solid #c9ba93; border-radius: 999px; }
+.preset-chip:hover { background: #e4d8b9; }
+.input-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.input-row input { flex: 1 1 240px; }
+.btn-secondary { margin: 0; background: #efe9d8; color: #1a2d25; border: 1px solid #c9ba93; white-space: nowrap; }
+.btn-secondary:hover { background: #e4d8b9; }
+.result-authority { margin: 8px 0 6px; padding-top: 8px; border-top: 1px solid #d2dfec; color: #1a2d25; }
+.result-actions { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 8px; font-weight: 650; }

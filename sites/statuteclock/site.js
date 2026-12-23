@@ -169,8 +169,8 @@ export class AssistantMount {
    * Focus the card while it waits, then put focus back in the chat.
    *
    * :param info: What the card shows, such as the partner's label and host and the request.
-   * :return: The card's answer, unchanged: "allow", "always" or "decline". The runtime
-   *   allows the call when this returns nothing.
+   * :return: "allow", "always", or "decline". Any unknown or missing answer fails closed
+   *   to "decline".
    */
   static async consent(info) {
     // defaultConsent() adds the card at once. The card has no role, and the stylesheet
@@ -180,7 +180,7 @@ export class AssistantMount {
     const decision = await answer;
     // Answering the card removes its buttons, so focus may fall to the page body.
     AssistantMount.keepFocusInChat();
-    return decision;
+    return decision === "allow" || decision === "always" ? decision : "decline";
   }
 
   /**

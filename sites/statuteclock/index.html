@@ -54,6 +54,13 @@
 
     <section aria-labelledby="calculator-title">
       <h2 id="calculator-title">Calculate a deadline</h2>
+      <div class="preset-bar" role="group" aria-label="Quick example scenarios">
+        <span class="preset-label">Quick examples (synthetic dates):</span>
+        <button type="button" class="preset-chip" data-preset="eu-access">EU GDPR Access</button>
+        <button type="button" class="preset-chip" data-preset="uk-access">UK GDPR (England &amp; Wales)</button>
+        <button type="button" class="preset-chip" data-preset="ca-delete">California CCPA Delete</button>
+        <button type="button" class="preset-chip" data-preset="id-access">Indonesia UU PDP (72h)</button>
+      </div>
       <form id="deadline-form">
         <label for="jurisdiction">Jurisdiction</label>
         <select id="jurisdiction" name="jurisdiction" required>
@@ -67,7 +74,10 @@
           <option value="withdraw_consent">Withdraw consent</option><option value="restrict_processing">Restrict processing</option>
         </select>
         <label for="receivedAt">Date and time the request was received</label>
-        <input id="receivedAt" name="receivedAt" type="text" placeholder="2026-12-03T09:00:00+07:00" aria-describedby="receiptHelp" autocomplete="off" required>
+        <div class="input-row">
+          <input id="receivedAt" name="receivedAt" type="text" placeholder="2026-12-03T09:00:00+07:00" aria-describedby="receiptHelp" autocomplete="off" required>
+          <button id="use-now-btn" type="button" class="btn-secondary">Use current local time</button>
+        </div>
         <small id="receiptHelp">Use the time zone offset that applied on that date. For example, enter 2026-12-03T09:00:00+07:00 for 9 a.m. in UTC+7.</small>
         <div data-jurisdiction="gdpr_eu" hidden>
           <label for="euHolidayDates">Public holidays for the country that applies to your request</label>

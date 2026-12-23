@@ -186,3 +186,24 @@ test("QC22 S3-2: privacy-guard.mjs, runtime/engine.js, and runtime/ui.js are byt
     }
   }
 });
+
+test("PR #293 fail-closed consent: all four origins treat unknown or empty consent decisions as decline", async () => {
+  const sites = ["desk", "northstar", "velogrid", "statuteclock"];
+  for (const name of sites) {
+    const { Engine } = await import(new URL(`../sites/${name}/runtime/engine.js`, import.meta.url).href);
+    for (const badDecision of [undefined, null, "", "maybe", "yes", 123]) {
+      const engine = new Engine();
+      engine.onConsent = async () => badDecision;
+      const result = await engine.requestConsent({ peerOrigin: "https://partner.example" });
+      assert.equal(result, "decline", `${name} must treat ${String(badDecision)} as decline`);
+    }
+    const allowEngine = new Engine();
+    allowEngine.onConsent = async () => "allow";
+    assert.equal(await allowEngine.requestConsent({ peerOrigin: "https://partner.example" }), "allow");
+    const alwaysEngine = new Engine();
+    alwaysEngine.onConsent = async () => "always";
+    assert.equal(await alwaysEngine.requestConsent({ peerOrigin: "https://partner.example" }), "allow");
+    alwaysEngine.onConsent = async () => "decline";
+    assert.equal(await alwaysEngine.requestConsent({ peerOrigin: "https://partner.example" }), "allow");
+  }
+});
