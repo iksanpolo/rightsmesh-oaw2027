@@ -195,6 +195,7 @@ if (saveWatchBtn) {
 }
 if (clearWatchBtn) {
   clearWatchBtn.addEventListener("click", () => {
+    if (!window.confirm("Clear your saved comparison list? This only removes the list stored in this browser.")) return;
     App.page.clearDeadlineWatch();
   });
 }

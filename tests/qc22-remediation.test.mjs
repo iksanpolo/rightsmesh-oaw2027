@@ -197,6 +197,8 @@ test("PR #293 fail-closed consent: all four origins treat unknown or empty conse
       const result = await engine.requestConsent({ peerOrigin: "https://partner.example" });
       assert.equal(result, "decline", `${name} must treat ${String(badDecision)} as decline`);
     }
+    const headlessEngine = new Engine();
+    assert.equal(await headlessEngine.requestConsent({ peerOrigin: "https://partner.example" }), "decline", `${name} must decline when no consent hook is installed`);
     const allowEngine = new Engine();
     allowEngine.onConsent = async () => "allow";
     assert.equal(await allowEngine.requestConsent({ peerOrigin: "https://partner.example" }), "allow");
