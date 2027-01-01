@@ -2,6 +2,8 @@
 
 Open Agentic Web Challenge 2027 project. This public monorepo contains four web origins and a reusable privacy agent kit.
 
+[Try the public policy reader](kits/public-reader/README.md) to show retention, sharing or jurisdiction data on your own site. Each lookup asks permission and needs no AI key.
+
 ## Try a four-site investigation
 
 [Open Practice Lab](https://rightsmesh-desk.vercel.app/#investigation) and choose **Compare all three sources**. Review one fictional case across three services, check each simulation with consent, and change one fact to see why the recommendation changes. No AI key is required for this path.

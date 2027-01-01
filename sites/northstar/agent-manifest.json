@@ -9,7 +9,12 @@
       "tags": [
         "agentified-website",
         "privacy",
-        "rightsmesh-peer"
+        "rightsmesh-peer",
+        "saas-audit-logs",
+        "account-closure",
+        "support-ticket-retention",
+        "service-target",
+        "masa-simpan-tiket-dukungan"
       ],
       "sample_queries": [
         "What data categories does Northstar Cloud collect and do you share them with third parties?",

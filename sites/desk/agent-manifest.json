@@ -9,7 +9,11 @@
       "tags": [
         "agentified-website",
         "privacy",
-        "rightsmesh-desk"
+        "rightsmesh-desk",
+        "dsar-template",
+        "data-erasure",
+        "receipt-hash",
+        "surat-permintaan-hapus-data"
       ],
       "sample_queries": [
         "Prepare a zero-PII GDPR deletion request draft for me to personalize locally.",
