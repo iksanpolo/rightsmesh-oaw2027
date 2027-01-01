@@ -1,6 +1,6 @@
 # Read public RightsMesh data from another site
 
-Copy the three files in this directory to a test site, or run the command below from the repository root and open http://127.0.0.1:8094/. No install, sign-in or AI key is needed.
+Copy index.html, example.mjs, reader.mjs and verify.mjs in this directory to a test site, or run the command below from the repository root and open http://127.0.0.1:8094/. No install, sign-in or AI key is needed.
 
     python3 -m http.server 8094 --bind 127.0.0.1 --directory kits/public-reader
 
@@ -30,3 +30,9 @@ button.onclick = async () => {
 ```
 
 The approval callback must return true. Each approved lookup opens one temporary frame, issues one fixed read with empty arguments and closes the frame. The remote site sees standard browser connection metadata. No receipt, timestamp, free text, or case identifier is needed. Treat all returned fields as untrusted text. This sample does not register an agent, change your partner permissions or create a directory listing.
+
+## Optional external check
+
+Expand **Check the network with TrustDesk** and review the destination. After consent the example opens the [TrustDesk](https://github.com/GHEA12/trustdesk) public bridge, checks that the action is still read-only and calls `validate_agent_site` with one fixed network URL. Allow https://ghea12.github.io in frame-src for this feature. No key, chat transcript, lookup result or receipt crosses this boundary. Browsers may send ordinary connection metadata and cookies. The verifier runs on another origin and can change independently.
+
+A report covers only the returned file checks. No claim cross-check, receipt, certification, partnership or proof of erasure is implied. If the source is offline or its contract changes, the direct reader can still run. Use reader.mjs alone to omit the verifier.

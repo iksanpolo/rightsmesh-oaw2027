@@ -38,3 +38,19 @@ The [generator tests](../tests/sprint5-features-peer-statute.test.mjs) build Saa
 In Desk, open AI settings and use your own provider. Ask **“Compare Northstar and VeloGrid retention policies.”** Review each proposed lookup. Chat uses the selected provider and can incur charges. Never paste personal data. The no-key comparison above calls deterministic simulators and is separate from model-driven chat.
 
 New AI profiles live in page memory. Reloading discards them. Desk lock also clears the current Desk session. Remove older browser settings separately if the removal button appears. Browsers without the required module mapping cannot start the optional assistant.
+
+## Hosted replay on 1 January 2027
+
+A Chromium replay on production version 0570a65 exercised all five stories, each with its original and alternate branch. Across 10 runs all 30 approved calls matched the corresponding local simulations. A declined check made no responder request. Each change of branch reset the previous count. The browser downloaded both Ghost Account reports. No model key was used.
+
+| Case | Original finding | After changing one fact |
+|---|---|---|
+| The Ghost Account | Erasure unproven | Closure not established |
+| The Invisible Tracker | Ad alone is inconclusive | Profiling still enabled |
+| The Silent Company | Notice missing | Check grounds and delivery |
+| The Broken Promise | Proposed date exceeds service target | Beyond calendar ceiling |
+| The Missing Receipt | Clock unverified | Base date available |
+
+All four sites belong to this project. Matches establish repeatable results across the four deployed simulators. They cannot establish that an outside company acted on a request.
+
+To check the published files from a separate origin, run the [public reader](../kits/public-reader/README.md). Select a source, expand **Check the network with TrustDesk**, then review and approve the external check. In a separate trial, the browser called TrustDesk's public read action against each of the four network URLs. Each returned 14 passing file checks. This action does not run the separate claim cross-check, test chat, or demonstrate adoption by the verifier's maintainer.
