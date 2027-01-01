@@ -33,7 +33,8 @@ export function renderRetentionTable(html) {
     const cells = [category, retentionPeriod, startsWhen];
     return `            <tr><th scope="row"><a href="${sourceUrl}">${escape(company)}</a></th>${cells.map(cell => `<td>${escape(cell)}</td>`).join("")}</tr>`;
   });
-  return `${html.slice(0, before)}${start}\n${rows.join("\n")}\n${html.slice(after)}`;
+  const eol = html.includes("\r\n") ? "\r\n" : "\n";
+  return html.slice(0, before) + [start, ...rows, html.slice(after)].join(eol);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

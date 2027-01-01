@@ -27,6 +27,14 @@ test("Desk publishes an up-to-date retention comparison without a model", () => 
   assert.match(rows, /60 days inactive expiry<\/td><td>Inactivity/);
   assert.match(rows, /365 days for compliance proof<\/td><td>Unavailable/);
 });
+test("Retention regeneration preserves LF and CRLF checkouts", () => {
+  const html = readFileSync(new URL("../sites/desk/index.html", import.meta.url), "utf8");
+  for (const eol of ["\n", "\r\n"]) {
+    const source = html.replace(/\r?\n/g, eol);
+    assert.equal(renderRetentionTable(source.replace("180 days after resolution", "stale")), source);
+  }
+});
+
 const peers = [
   ["https://statuteclock-peer.vercel.app/statute_clock", "List the jurisdictions and privacy rights with a source-backed base deadline."],
   ["https://northstar-cloud-lake.vercel.app/northstar_privacy", "Summarize Northstar Cloud's public data categories and retention policy."],
