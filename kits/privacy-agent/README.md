@@ -19,7 +19,7 @@ npm run init-peer -- --list
 npm run init-peer -- --industry fintech --out ./my-fintech-peer --name "My Fintech Demo"
 ```
 
-This generates `peer-config.mjs`, literal public read-only `bridge/bridge-actions.js` (`callerOrigins: ["*"]`), `*.hocon` linked to StatuteClock with honest limitations, `agent-manifest.json`, `links.json` (v1), `vercel.json`, and copies the `kit/` modules.
+Use an empty output directory. The generator includes an HTML policy viewer, optional chat, runtime, page keys, configuration, matching HOCON and network JSON files, both manifests, action bridge, static hosting headers and kit modules. [Test a reader and all five presets](../../docs/peer-integration.md).
 
 ## Quick start (< 5 minutes)
 
@@ -27,8 +27,8 @@ This generates `peer-config.mjs`, literal public read-only `bridge/bridge-action
 2. **Define your company profile** in a small config module and call `createCompanyPrivacyPeer(config)`:
    - Set `originId`, `companyName`, `policyVersion`, `ticketPrefix`, `servicePromiseDays` (`null` if you defer to statutory deadlines), `dataCategories`, and `retentionSchedules`.
 3. **Wire local actions and read-only bridge**:
-   - `site-actions.js`: registers all 5 tools from `COMPANY_TOOLS` (`submit_local_dsar` as `irreversible`).
-   - `bridge/bridge-actions.js`: registers **only** the 3 read tools (`get_privacy_profile`, `get_data_categories`, `get_retention_policy`) with an exact HTTPS `callerOrigins` allowlist (never `"*"` for writes).
+   - `site-actions.js`: registers all 6 tools from `COMPANY_TOOLS` (`submit_local_dsar` as `irreversible`).
+   - `bridge/bridge-actions.js`: registers the three public read tools (`get_privacy_profile`, `get_data_categories`, `get_retention_policy`) with public access. The separate ticket-status read is restricted to Desk in a top-level company window. Review this permission before hosting.
 4. **Build and verify the agent network**:
    ```bash
    node <agentify-skill>/scripts/build_network.mjs <site>/<network>.hocon --manifest <site>/agent-manifest.json

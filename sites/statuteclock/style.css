@@ -62,3 +62,18 @@ main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 44px; }
 .btn-secondary:hover { background: #e4d8b9; }
 .result-authority { margin: 8px 0 6px; padding-top: 8px; border-top: 1px solid #d2dfec; color: #1a2d25; }
 .result-actions { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 8px; font-weight: 650; }
+
+/* Keep result labels, reference links and timestamps readable on a narrow screen. */
+:where(section, h2, .result) { scroll-margin-top: 5rem; }
+.result, #watchlist-items { overflow-wrap: anywhere; }
+.targets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: .8rem; }
+.targets > p { grid-column: 1 / -1; margin-bottom: 0; }
+.targets > div { padding: .85rem; background: #fff; border: 1px solid #ccd9d2; border-radius: .6rem; }
+.targets button { margin: 0; background: #1a4536; }
+.targets p:empty, .result-actions p:empty { display: none; }
+.targets > div p { margin-bottom: 0; }
+@media (max-width: 720px) {
+  .site-topbar { position: static; }
+  :where(section, h2, .result) { scroll-margin-top: 1rem; }
+  input, select, .result-actions > *, .targets > div { max-width: 100%; min-width: 0; }
+}

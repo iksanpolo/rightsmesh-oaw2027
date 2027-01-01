@@ -79,7 +79,8 @@ test("StatuteClock Indonesia audit preserves the 72-hour base date and compares 
   assert.match(result.data.articleCitation, /Article 32\(2\).*peraturan\.bpk\.go\.id/);
   for (const companyClaimedDueDate of ["2027-01-01", "2027-01-02"]) {
     const { data } = audit({ ...idCase, companyClaimedDueDate });
-    assert.equal(data.verdict, "within_base_deadline");
+    assert.equal(data.verdict, companyClaimedDueDate === data.baseDueDate ? "time_required" : "within_base_deadline");
+    assert.equal(data.baseDueAt, "2027-01-02T20:15:00+07:00");
     assert.equal(data.daysBeyondBase, 0);
     assert.equal(data.daysBeyondMax, 0);
   }
@@ -211,7 +212,7 @@ for (const name of ["northstar", "velogrid"]) {
       assert.ok(!catalog.some(item => item.name === "update_ticket_status"));
     }
     const statusBridge = bridge.find(item => item.name === "get_dsar_status");
-    assert.deepEqual(statusBridge.callerOrigins, ["*"]);
+    assert.deepEqual(statusBridge.callerOrigins, ["https://rightsmesh-desk.vercel.app"]);
     assert.equal(statusBridge.availability, "top-level", "remote lookup must use the company's first-party storage");
     const manifest = JSON.parse(await readFile(new URL(`../sites/${name}/agent-manifest.json`, import.meta.url), "utf8"));
     assert.ok(manifest.actions.agentTools.includes("get_dsar_status"));
@@ -276,7 +277,7 @@ test(`generated ${industry} peer returns the same ticket status locally and thro
       assert.equal((await action.execute({ ticketId: receipt.ticketId })).status, "received");
     }
     const statusBridge = bridge.find(item => item.name === "get_dsar_status");
-    assert.deepEqual(statusBridge.callerOrigins, ["*"]);
+    assert.deepEqual(statusBridge.callerOrigins, ["https://rightsmesh-desk.vercel.app"]);
     assert.equal(statusBridge.availability, "top-level", "remote lookup must use the company's first-party storage");
     assert.match(await readFile(join(outDir, `${networkName}.hocon`), "utf8"), /website_get_dsar_status/);
   } finally {

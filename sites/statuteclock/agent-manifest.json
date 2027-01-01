@@ -1,27 +1,42 @@
 {
   "brand": "StatuteClock Assistant",
-  "networks": [{
-    "name": "statute_clock",
-    "front_man": "statuteclock_assistant",
-    "hocon": "./statute_clock.network.json",
-    "description": "Source-backed base privacy request deadline estimates, browser-local comparison tracking, and RightsMesh Desk handoff.",
-    "tags": ["agentified-website", "privacy", "statute-clock", "rightsmesh-peer"],
-    "sample_queries": [
-      "What is the EU GDPR access response date for 31 January 2025 at 12:00 UTC if no public holidays apply near the deadline?",
-      "Which Indonesia UU PDP rights have an encoded 72-hour period?",
-      "Ask RightsMesh Desk what zero-key drafting and SHA-256 verification tools it offers.",
-      "Can you submit a deletion request for me?"
-    ]
-  }],
+  "networks": [
+    {
+      "name": "statute_clock",
+      "front_man": "statuteclock_assistant",
+      "hocon": "./statute_clock.network.json",
+      "description": "Calculate and save a privacy request deadline, check an extension claim and compare fictional company response targets with the statutory estimate.",
+      "tags": [
+        "agentified-website",
+        "privacy",
+        "statute-clock",
+        "rightsmesh-peer"
+      ],
+      "sample_queries": [
+        "What is the EU GDPR access response date for 31 January 2025 at 12:00 UTC if no public holidays apply near the deadline?",
+        "Save an Indonesia access estimate received on 2027-01-01T09:00:00+07:00 to my comparison list.",
+        "Which Indonesia UU PDP rights have an encoded 72-hour period?",
+        "Compare the public service targets of Northstar Cloud and VeloGrid AdTech.",
+        "Ask RightsMesh Desk what zero-key drafting and SHA-256 verification tools it offers.",
+        "Can you submit a deletion request for me?"
+      ]
+    }
+  ],
   "llm_router": {
     "base_url": "https://api.otari.ai/api/v1",
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "https://rightsmesh-desk.vercel.app"
+    "https://rightsmesh-desk.vercel.app",
+    "https://northstar-cloud-lake.vercel.app",
+    "https://velogrid-privacy.vercel.app"
   ],
-  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "This site exposes public read-only bridge actions and /mcp, keeps deadline comparison tracking local to the browser, and calls RightsMesh Desk only with visitor consent." },
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Public rules are read-only. Only Desk can open a reviewed save in a StatuteClock window. Company lookups require consent."
+  },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
     "network": "statute_clock",
@@ -29,17 +44,26 @@
     "available": false,
     "reason": "The browser agent network uses the nsdeploy bundle. A separate read-only MCP tool endpoint is available at /mcp."
   },
-  "theme": { "primary": "#12396b" },
+  "theme": {
+    "primary": "#12396b"
+  },
   "linking": {
     "protocol": "nsdeploy-link/v1",
-    "exports": [{
-      "network": "statute_clock",
-      "front_man": "statuteclock_assistant",
-      "aliases": ["statute_clock", "statuteclock_assistant"],
-      "url": "statute_clock"
-    }],
+    "exports": [
+      {
+        "network": "statute_clock",
+        "front_man": "statuteclock_assistant",
+        "aliases": [
+          "statute_clock",
+          "statuteclock_assistant"
+        ],
+        "url": "statute_clock"
+      }
+    ],
     "imports": [],
-    "link_updates": { "mode": "browser-local" }
+    "link_updates": {
+      "mode": "browser-local"
+    }
   },
   "deployment": {
     "mode": "static",

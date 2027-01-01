@@ -6,7 +6,7 @@ const OFFICER_CASES = {
   ghost: {
     req: 'EU GDPR · Deletion / Erasure (Art. 17)',
     origin: 'Northstar Cloud (synthetic sample)',
-    clock: '30 days base · extension notice missing',
+    clock: 'Timing unverified · extension notice missing',
     clockClass: 'st-warn',
     gap: 'Activity logs 90d · backups unscheduled',
     gapClass: 'st-warn'
@@ -14,7 +14,7 @@ const OFFICER_CASES = {
   tracker: {
     req: 'California CCPA · Withdraw Consent / Opt-Out',
     origin: 'VeloGrid AdTech (synthetic sample)',
-    clock: '45 days statutory ceiling (CCPA § 7021)',
+    clock: 'Check the applicable rule in StatuteClock',
     clockClass: 'st-ok',
     gap: 'Audience profiling & partner sharing still active',
     gapClass: 'st-warn'
@@ -22,7 +22,7 @@ const OFFICER_CASES = {
   silent: {
     req: 'UK DUAA 2025 · Access & Deadline Audit',
     origin: 'Northstar Cloud + StatuteClock (synthetic sample)',
-    clock: '1 month base · unnotified extension invalid',
+    clock: 'Extension claimed · notice not verified',
     clockClass: 'st-warn',
     gap: 'No written extension notice within base window',
     gapClass: 'st-warn'
@@ -156,7 +156,7 @@ function initStoryInteractions() {
       if (ofReq) ofReq.textContent = `${jurText} · ${rightText}`;
       if (ofOrigin) ofOrigin.textContent = 'Live Requester Case Builder (local browser)';
       if (ofClock) { ofClock.textContent = 'Ready for StatuteClock deterministic check'; ofClock.className = 'st-ok'; }
-      if (ofGap) { ofGap.textContent = '0 PII fields exposed to agent or URL'; ofGap.className = 'st-ok'; }
+      if (ofGap) { ofGap.textContent = 'Only region and request type shown here'; ofGap.className = 'st-ok'; }
     } else {
       const c = OFFICER_CASES[key];
       if (!c) return;
@@ -173,13 +173,13 @@ function initStoryInteractions() {
   }
   document.getElementById('btn-officer-approve')?.addEventListener('click', () => {
     const stamp = new Date().toISOString().slice(0, 19) + 'Z';
-    if (ofBadge) ofBadge.textContent = 'Approved · Receipt signed';
-    if (ofDecision) ofDecision.textContent = `Approved at ${stamp} by Privacy Officer (local simulation). Non-PII fulfillment receipt ready for requester verification (${activeOfficerCase}).`;
+    if (ofBadge) ofBadge.textContent = 'Approved · Simulation';
+    if (ofDecision) ofDecision.textContent = `Approved at ${stamp} by Privacy Officer (local simulation). No receipt was issued or signed (${activeOfficerCase}).`;
   });
   document.getElementById('btn-officer-flag')?.addEventListener('click', () => {
     const stamp = new Date().toISOString().slice(0, 19) + 'Z';
     if (ofBadge) ofBadge.textContent = 'Flagged · Escalation needed';
-    if (ofDecision) ofDecision.textContent = `Flagged at ${stamp} by Privacy Officer (local simulation). Missing statutory notice or retention gap logged for follow-up (${activeOfficerCase}).`;
+    if (ofDecision) ofDecision.textContent = `Flagged at ${stamp} by Privacy Officer (local simulation). Review missing evidence before taking action (${activeOfficerCase}).`;
   });
   document.getElementById('btn-officer-back')?.addEventListener('click', () => setPersona('requester'));
 }

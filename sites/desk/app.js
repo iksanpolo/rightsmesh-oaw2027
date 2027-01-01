@@ -1,3 +1,4 @@
+import { handoff } from "./handoff.mjs";
 import {logEvent} from "./services.js";
 import { setupPersonal } from "./personal-ui.js";
 import { buildLocalMailtoDraft, deskInstance, verifyReceiptJsonPayload } from "./desk-core.mjs";
@@ -309,3 +310,6 @@ window.addEventListener("message", event => {
 });
 
 renderVault();
+
+const reviewClock = document.querySelector("#review-clock");
+reviewClock.addEventListener("click", () => handoff("clock", selectedCase(), reviewClock, document.querySelector("#handoff-status")));

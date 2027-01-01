@@ -1,3 +1,4 @@
+import { guardPeerCalls } from "./peer-consent.mjs";
 import { STATUTE_TOOLS } from "./statute-tools.mjs";
 import { STATUTE_LOCAL_WRITE_TOOLS } from "./site-actions.js";
 import { detectPiiInString } from "./privacy-guard.mjs";
@@ -44,8 +45,7 @@ export function keepTraceMetadata(trace) {
 // Mounts the assistant inside the existing page. Load it with:
 //   <script type="module" src="site.js"></script>
 // The page needs the mount markup from assistant-section.html.
-// StatuteClock exposes only read-only calculations and reversible browser-local
-// watchlist writes, so reviewDetails() does not need an irreversible-action dialog.
+// Clearing the saved list requires the runtime confirmation dialog.
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -86,7 +86,7 @@ export class AssistantMount {
       });
       wirePageKeys(AssistantMount, booted.engine);
       keepTraceMetadata(booted.trace);
-      guardChatInput(booted.engine);
+      guardPeerCalls(booted.engine, { site: "clock" });
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;

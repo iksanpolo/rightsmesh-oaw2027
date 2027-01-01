@@ -253,7 +253,7 @@ test("Northstar and VeloGrid bridges expose public reads with wildcard callerOri
     assert.equal(reads.length, 4, label);
     for (const read of reads) {
       assert.equal(read.availability, read.name === "get_dsar_status" ? "top-level" : "bridge", label);
-      assert.deepEqual(read.callerOrigins, ["*"], label);
+      assert.deepEqual(read.callerOrigins, read.name === "get_dsar_status" ? ["https://rightsmesh-desk.vercel.app"] : ["*"], label);
     }
     assert.equal(writes.length, 1, label);
     assert.equal(writes[0].name, "submit_company_dsar", label);

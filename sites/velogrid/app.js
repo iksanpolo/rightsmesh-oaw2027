@@ -30,7 +30,12 @@ function renderPublicData() {
     listEl.innerHTML = "";
     for (const item of retRes.data.schedules) {
       const li = document.createElement("li");
-      li.textContent = `${item.categoryId}: ${item.retentionPeriod} (${item.deletionMethod})`;
+      const label = catRes.data?.categories.find(cat => cat.id === item.categoryId)?.label ?? item.categoryId;
+      const title = document.createElement("strong");
+      title.textContent = label;
+      li.append(title, document.createElement("br"), item.retentionPeriod,
+        document.createElement("br"), "Starts: " + (item.startsWhen ?? "Not specified in this policy."),
+        document.createElement("br"), "Method: " + item.deletionMethod);
       listEl.appendChild(li);
     }
   }

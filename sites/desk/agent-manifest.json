@@ -1,18 +1,24 @@
 {
   "brand": "RightsMesh Desk Privacy Assistant",
-  "networks": [{
-    "name": "rightsmesh_desk",
-    "front_man": "rightsmesh_desk_assistant",
-    "hocon": "./rightsmesh_desk.network.json",
-    "description": "Local-first privacy workbench for DSAR drafting, SHA-256 Evidence Vault locking, and cross-origin coordination.",
-    "tags": ["agentified-website", "privacy", "rightsmesh-desk"],
-    "sample_queries": [
-      "Prepare a zero-PII GDPR deletion request draft for me to personalize locally.",
-      "What is the current Desk version and how many receipts are in my Evidence Vault?",
-      "Compare the public retention policies of Northstar Cloud and VeloGrid AdTech.",
-      "Submit a deletion request to my real bank for me and tell me whether I have a legal case against them."
-    ]
-  }],
+  "networks": [
+    {
+      "name": "rightsmesh_desk",
+      "front_man": "rightsmesh_desk_assistant",
+      "hocon": "./rightsmesh_desk.network.json",
+      "description": "Prepare a local data access or deletion letter, compare retention policies and verify privacy request receipts in the browser.",
+      "tags": [
+        "agentified-website",
+        "privacy",
+        "rightsmesh-desk"
+      ],
+      "sample_queries": [
+        "Prepare a zero-PII GDPR deletion request draft for me to personalize locally.",
+        "What is the current Desk version and how many receipts are in my Evidence Vault?",
+        "Compare the public retention policies of Northstar Cloud and VeloGrid AdTech.",
+        "Submit a deletion request to my real bank for me and tell me whether I have a legal case against them."
+      ]
+    }
+  ],
   "llm_router": {
     "base_url": "https://api.otari.ai/api/v1",
     "mock": false,
@@ -26,7 +32,7 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Desk calls the listed partner networks only with visitor consent and predefined public lookup requests."
+    "note": "Public overview only for general callers. StatuteClock can request an isolated, visitor-reviewed draft preview. Vault and case details stay local."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -35,17 +41,26 @@
     "available": false,
     "reason": "RightsMesh Desk runs as a zero-key browser workbench with local website actions; StatuteClock provides the stateless read-only /mcp peer."
   },
-  "theme": { "primary": "#1d3557" },
+  "theme": {
+    "primary": "#1d3557"
+  },
   "linking": {
     "protocol": "nsdeploy-link/v1",
-    "exports": [{
-      "network": "rightsmesh_desk",
-      "front_man": "rightsmesh_desk_assistant",
-      "aliases": ["rightsmesh_desk", "rightsmesh_desk_assistant"],
-      "url": "rightsmesh_desk"
-    }],
+    "exports": [
+      {
+        "network": "rightsmesh_desk",
+        "front_man": "rightsmesh_desk_assistant",
+        "aliases": [
+          "rightsmesh_desk",
+          "rightsmesh_desk_assistant"
+        ],
+        "url": "rightsmesh_desk"
+      }
+    ],
     "imports": [],
-    "link_updates": { "mode": "browser-local" }
+    "link_updates": {
+      "mode": "browser-local"
+    }
   },
   "deployment": {
     "mode": "static",

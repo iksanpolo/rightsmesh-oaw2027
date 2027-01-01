@@ -6,14 +6,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Zero-key privacy workbench: prepare DSAR drafts locally, lock tamper-evident evidence receipts, and compare public partner policies only with your explicit consent.">
   <title>RightsMesh Desk — Zero-Key Privacy Workbench &amp; Evidence Vault</title>
-  <link rel="icon" type="image/png" href="./rightsmesh-mark.png">
+  <link rel="icon" type="image/png" href="./mark-96.png">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./assistant.css">
 </head>
 <body>
   <nav class="topbar" aria-label="Primary">
     <div class="topbar-inner">
-      <a class="brand-link" href="#top"><img class="brand-mark" src="./rightsmesh-mark.png" width="32" height="32" alt=""><span>RightsMesh Desk</span></a>
+      <a class="brand-link" href="#top"><img class="brand-mark" src="./mark-96.png" width="32" height="32" alt=""><span>RightsMesh Desk</span></a>
       <div class="topbar-links">
         <a href="#workbench-anchor">Workbench</a>
         <a href="#investigation">Practice Lab</a>
@@ -109,21 +109,21 @@
         <dl class="hero-checks" id="officer-case-details">
           <div><dt>Request</dt><dd id="of-req">EU GDPR · Deletion / Erasure</dd></div>
           <div><dt>Origin / Source</dt><dd id="of-origin">Northstar Cloud (synthetic sample)</dd></div>
-          <div><dt>Statutory Ceiling</dt><dd id="of-clock" class="st-warn">30 days base · extension notice missing</dd></div>
+          <div><dt>Timing evidence</dt><dd id="of-clock" class="st-warn">Timing unverified · extension notice missing</dd></div>
           <div><dt>Retention Gap</dt><dd id="of-gap" class="st-warn">Activity logs 90d · backups unscheduled</dd></div>
         </dl>
       </div>
       <div class="officer-card">
-        <span class="hero-card-eyebrow">Security &amp; Prompt-Injection Pre-Check</span>
+        <span class="hero-card-eyebrow">Practice checklist · no live verification</span>
         <dl class="hero-checks">
-          <div><dt>Zero-PII Payload</dt><dd class="st-ok">Passed · 0 names, emails, or account IDs</dd></div>
-          <div><dt>Injection Quarantine</dt><dd class="st-ok">Passed · bounded schema, no executable text</dd></div>
-          <div><dt>Consent Gate</dt><dd class="st-ok">Passed · explicit human approval required</dd></div>
-          <div><dt>Receipt Hash</dt><dd class="st-neutral">Ready · deterministic SHA-256 verification</dd></div>
+          <div><dt>Zero-PII Payload</dt><dd class="st-ok">Exclude names, emails and account IDs</dd></div>
+          <div><dt>Injection Quarantine</dt><dd class="st-ok">Check fields against the schema</dd></div>
+          <div><dt>Consent Gate</dt><dd class="st-ok">Review the request before approval</dd></div>
+          <div><dt>Receipt Hash</dt><dd class="st-neutral">Verify real receipts in Evidence Vault</dd></div>
         </dl>
         <div class="btn-row">
-          <button type="button" id="btn-officer-approve">Approve &amp; Issue Non-PII Receipt</button>
-          <button type="button" id="btn-officer-flag" class="secondary">Flag Missing Notice (Escalate)</button>
+          <button type="button" id="btn-officer-approve">Simulate approval</button>
+          <button type="button" id="btn-officer-flag" class="secondary">Flag a missing notice</button>
           <button type="button" id="btn-officer-back" class="secondary">Back to Requester View</button>
         </div>
         <p class="officer-decision" id="officer-decision" role="status" aria-live="polite">Awaiting Privacy Officer decision. Nothing is transmitted externally in this local two-role preview.</p>
@@ -227,7 +227,7 @@
       <p role="status" id="storage-note"></p>
     </section>
     <!-- Panel 1: Case Builder & Local DSAR Draft + mailto: -->
-<section class="panel" aria-labelledby="panel1-heading" hidden>
+<section id="draft-workbench" class="panel" aria-labelledby="panel1-heading" hidden>
       <h2 id="panel1-heading" tabindex="-1">Case Builder &amp; Local Draft</h2>
       <div class="field">
         <label for="desk-jurisdiction">Privacy Law Area</label>
@@ -320,11 +320,13 @@
       <div class="btn-row" role="group" aria-labelledby="partner-services">
         <button type="button" data-company-form="northstar">Open Northstar Form</button>
         <button type="button" data-company-form="velogrid">Open VeloGrid Form</button>
+        <button type="button" id="review-clock">Review and save a deadline</button>
         <a class="btn secondary" href="https://statuteclock-peer.vercel.app/#calculator-title" target="_blank" rel="noopener">Calculate a Deadline (new tab)</a>
       </div>
       <p class="help-note">
         Read the public policy for <a href="https://northstar-cloud-lake.vercel.app/#retention-policy">Northstar Cloud</a> or <a href="https://velogrid-privacy.vercel.app/#retention-policy">VeloGrid AdTech</a>.
       </p>
+      <p role="status" id="handoff-status"></p>
       <p class="help-note" role="status" id="company-status"></p>
       <p class="help-note">Find the returned receipt in the <a href="#evidence-vault">Evidence Vault</a>. From there, check the ticket in the same browser where you confirmed the request. Use StatuteClock separately for a legal deadline estimate.</p>
     </section>

@@ -30,6 +30,10 @@ After consent, Desk gives the lookup 20 seconds for discovery and response. It c
 
 Without an AI key, **Open Company Form** starts a fictional request on Northstar or VeloGrid. Only the selected jurisdiction, right and short-lived verification context cross to the company window. Enter a made-up identifier and confirm there. Desk saves the ticket, company target date when available, and verification hash. StatuteClock provides the separate statutory estimate. Check for an existing ticket if the window closes or expires before the receipt arrives.
 
+## Check a deadline without sharing a case
+
+[Follow the anonymous cross-site walkthrough](docs/peer-integration.md) to compare two public service targets, preview a letter, save a local deadline or connect a new reader. Both directions require confirmation. The optional chat is separate from this path.
+
 ## Verification
 
 Run `npm test` with Node.js 22 or later. Use the `agentify-website` skill's `build_network.mjs --check` for the four networks and `check_partner.mjs` with the public Desk origin for partner discovery. StatuteClock's public `/mcp` exposes read-only tools. Use synthetic cases for browser acceptance checks and keep personal data and API keys out of the repository.

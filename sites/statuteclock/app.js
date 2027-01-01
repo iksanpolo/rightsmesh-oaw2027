@@ -1,3 +1,5 @@
+import { companyTargets } from "./company-targets.mjs";
+import { handoff } from "./handoff.mjs";
 import { auditStatutoryExtension, calculateStatutoryDeadline, getEscalationAuthority } from "./statute-clock.mjs";
 import { clearDeadlineWatch, getDeadlineWatchlist, onWatchlistChange, saveDeadlineWatch } from "./statute-watchlist.mjs";
 
@@ -23,6 +25,7 @@ const output = document.querySelector("#result");
 const auditForm = document.querySelector("#extension-audit-form");
 const auditOutput = document.querySelector("#extension-audit-result");
 const saveWatchBtn = document.querySelector("#save-watch-btn");
+const watchStatus = document.querySelector("#watch-status");
 const clearWatchBtn = document.querySelector("#clear-watch-btn");
 const watchlistEl = document.querySelector("#watchlist-items");
 const jurisdictionSelect = form.elements.namedItem("jurisdiction");
@@ -40,6 +43,7 @@ const validationMessages = {
   extension_limit_outside_supported_calendar: "The estimated extension ceiling is outside the supported calendar."
 };
 const verdictLabels = {
+  time_required: "Same day · exact response time needed",
   within_base_deadline: "Within the base deadline",
   extension_not_permitted: "Extension not permitted under the encoded rule",
   within_statutory_extension: "Within the estimated extension ceiling",
@@ -57,7 +61,7 @@ function renderWatchlist(items = getDeadlineWatchlist().data.items) {
   } else {
     for (const item of items) {
       const li = document.createElement("li");
-      li.textContent = `${item.jurisdiction} · ${item.right} · received ${item.receivedAt} → due ${item.dueDate}${item.dueAt ? ` (${item.dueAt})` : ""} [${item.sourceId}]`;
+      li.textContent = `${item.jurisdiction ?? "Legacy region unknown"} · ${item.right ?? "right unknown"} · received ${item.receivedAt} → due ${item.dueDate}${item.dueAt ? ` (${item.dueAt})` : ""} [${item.sourceId}]`;
       watchlistEl.append(li);
     }
   }
@@ -65,6 +69,9 @@ function renderWatchlist(items = getDeadlineWatchlist().data.items) {
 }
 
 onWatchlistChange(renderWatchlist);
+window.addEventListener("storage", event => {
+  if (!event.key || event.key === "rightsmesh_statuteclock_watchlist_v1") renderWatchlist();
+});
 renderWatchlist();
 
 function showJurisdictionFields() {
@@ -79,6 +86,7 @@ function invalidateResult(event) {
   if (event.target.name === "receivedAt" || event.target.name === "euHolidayDates") {
     euHolidaysConfirmed.checked = false;
   }
+  watchStatus.textContent = "";
   lastValidInput = null;
   if (saveWatchBtn) saveWatchBtn.disabled = true;
   if (output.dataset.calculated === "true") {
@@ -149,8 +157,15 @@ form.addEventListener("submit", event => {
   const deskLink = document.createElement("a");
   deskLink.href = "https://rightsmesh-desk.vercel.app/#draft-workbench";
   deskLink.textContent = "Draft a zero-PII request on RightsMesh Desk →";
-  actions.append(auditLink, deskLink);
+  const preview = document.createElement("button");
+  preview.type = "button";
+  preview.textContent = "Preview a letter in Desk";
+  const status = document.createElement("p");
+  status.setAttribute("role", "status");
+  preview.onclick = () => handoff("desk", input, preview, status);
+  actions.append(auditLink, deskLink, preview, status);
   output.append(actions);
+  if (result.data.dueDate) output.append(companyTargets(result.data.dueAt ?? result.data.dueDate));
 });
 
 auditForm.addEventListener("input", invalidateAudit);
@@ -190,13 +205,16 @@ auditForm.addEventListener("submit", event => {
 if (saveWatchBtn) {
   saveWatchBtn.addEventListener("click", () => {
     if (!lastValidInput) return;
-    App.page.saveDeadlineWatch(lastValidInput);
+    const result = App.page.saveDeadlineWatch(lastValidInput);
+    watchStatus.textContent = !result.ok ? "List full. Review your 12 saved entries before clearing the list."
+      : result.data.sessionOnly ? "Saved for this tab only. Browser storage unavailable."
+      : "Saved in this browser. " + result.data.count + " of 12 comparisons.";
   });
 }
 if (clearWatchBtn) {
   clearWatchBtn.addEventListener("click", () => {
     if (!window.confirm("Clear your saved comparison list? This only removes the list stored in this browser.")) return;
-    App.page.clearDeadlineWatch();
+    watchStatus.textContent = App.page.clearDeadlineWatch().ok ? "Comparison list cleared." : "Unable to clear browser storage.";
   });
 }
 const useNowBtn = document.querySelector("#use-now-btn");
@@ -205,8 +223,8 @@ if (useNowBtn) {
     const nowIso = formatLocalIsoTimestamp(new Date());
     form.elements.namedItem("receivedAt").value = nowIso;
     const clockStartEl = form.elements.namedItem("clockStartAt");
-    if (jurisdictionSelect.value === "uk_gdpr" && clockStartEl && !clockStartEl.value.trim()) {
-      clockStartEl.value = nowIso;
+    if (jurisdictionSelect.value === "uk_gdpr" && clockStartEl) {
+      clockStartEl.value = ""; // The verified start is a separate input.
     }
     invalidateResult({ target: form.elements.namedItem("receivedAt") });
   });
@@ -215,6 +233,8 @@ for (const btn of document.querySelectorAll(".preset-chip[data-preset]")) {
   btn.addEventListener("click", () => {
     const preset = AUDIENCE_PRESETS[btn.dataset.preset];
     if (!preset) return;
+    invalidateResult({ target: jurisdictionSelect });
+    auditForm.reset();
     jurisdictionSelect.value = preset.jurisdiction;
     form.elements.namedItem("right").value = preset.right;
     form.elements.namedItem("receivedAt").value = preset.receivedAt;

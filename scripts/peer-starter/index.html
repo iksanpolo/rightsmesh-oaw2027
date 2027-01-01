@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script type="importmap">{"imports":{"./runtime/byok.js":"./page-keys.js"}}</script>
+  <title>Privacy center · RightsMesh practice peer</title>
+  <link rel="stylesheet" href="assistant.css">
+  <style>
+    body{font:1rem/1.55 system-ui;color:#183450;background:#f2f7f8;margin:0}
+    main{max-width:60rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
+    article{background:white;border-left:4px solid #08746d;padding:1rem;margin:1rem 0}
+    h2,h3,p{margin:.35em 0} h1{line-height:1.2;overflow-wrap:anywhere}
+  </style>
+</head>
+<body>
+<main>
+  <strong>RIGHTSMESH / PRACTICE PEER</strong>
+  <h1 id="company">Privacy center</h1>
+  <p>Fictional policy for testing. All requests are simulations. Use sample data only.</p>
+  <p id="target"></p>
+  <h2>Data and retention</h2>
+  <div id="policies"></div>
+  <h2>Optional assistant</h2>
+  <p id="status" role="status">Chat needs your provider key. Never enter personal information.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</main>
+<script type="module" src="./site.js"></script>
+</body>
+</html>

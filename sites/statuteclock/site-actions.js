@@ -14,7 +14,7 @@ export const STATUTE_LOCAL_WRITE_TOOLS = Object.freeze([
   {
     name: "clear_deadline_watch",
     description: "Clear all anonymous statutory deadline comparison entries saved in this browser's local comparison list.",
-    effect: "write",
+    effect: "irreversible",
     inputSchema: { type: "object", properties: {}, additionalProperties: false }
   }
 ]);
@@ -33,7 +33,11 @@ export function registerActions(registry) {
   }
   registry.register({
     ...STATUTE_LOCAL_WRITE_TOOLS[0],
-    execute: args => saveDeadlineWatch(args)
+    execute: args => {
+      const result = saveDeadlineWatch(args);
+      if (!result.ok) return result;
+      return { ok: true, data: { saved: result.data.saved, sessionOnly: result.data.sessionOnly } };
+    }
   });
   registry.register({
     ...STATUTE_LOCAL_WRITE_TOOLS[1],

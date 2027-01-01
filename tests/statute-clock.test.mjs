@@ -301,16 +301,19 @@ test("MCP HTTP handler validates modern headers, exact origins and security head
   assert.equal(rejectedOrigin.headers["Cache-Control"], "no-store");
 });
 
-test("bridge action registry exposes only read-only tools while local registry adds browser-local watchlist writes; MCP origins stay exact", () => {
+test("bridge offers four public reads and an isolated, reviewed Desk save; MCP origins stay exact", () => {
   const local = [], remote = [];
   registerLocalActions({ register: action => local.push(action) });
   registerBridgeActions({ register: action => remote.push(action) });
   assert.equal(local.length, 9);
   assert.deepEqual(local.filter(a => a.effect === "read").map(a => a.name), ["replay_case", "evaluate_extension", "identify_evidence_gaps", "list_jurisdictions", "calculate_statutory_deadline", "get_escalation_authority", "audit_statutory_extension"]);
-  assert.deepEqual(local.filter(a => a.effect === "write").map(a => a.name), ["save_deadline_watch", "clear_deadline_watch"]);
-  assert.equal(remote.length, 4);
-  assert.ok(remote.every(action => action.effect === "read"));
-  assert.ok(remote.every(action => action.availability === "bridge" && action.callerOrigins.length === 1 && action.callerOrigins[0] === "*"));
+  assert.deepEqual(local.filter(a => a.effect === "write").map(a => a.name), ["save_deadline_watch"]);
+  assert.deepEqual(local.filter(a => a.effect === "irreversible").map(a => a.name), ["clear_deadline_watch"]);
+  assert.equal(remote.length, 5);
+  const writes = remote.filter(action => action.effect !== "read");
+  assert.deepEqual(writes.map(({ name, effect, availability, callerOrigins }) => [name, effect, availability, callerOrigins]),
+    [["review_deadline_watch", "write", "top-level", ["https://rightsmesh-desk.vercel.app"]]]);
+  assert.ok(remote.filter(action => action.effect === "read").every(action => action.availability === "bridge" && action.callerOrigins.length === 1 && action.callerOrigins[0] === "*"));
   assert.deepEqual(BRIDGE_CALLER_ORIGINS, ["https://rightsmesh-desk.vercel.app", "https://northstar-cloud-lake.vercel.app", "https://velogrid-privacy.vercel.app"]);
   assert.deepEqual(MCP_ALLOWED_ORIGINS, ["https://statuteclock-peer.vercel.app", ...BRIDGE_CALLER_ORIGINS]);
 });

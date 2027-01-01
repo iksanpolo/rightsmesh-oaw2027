@@ -318,12 +318,16 @@ test("Sprint 3 Desk: actions registry, metadata-only trace, strict CSP, and CALL
   assert.ok(frontInstructions.length + serializedTools.length < 16000);
 });
 
-test("Desk public bridge exposes only read-only public overview with wildcard callerOrigins and zero PII", async () => {
+test("Desk bridge isolates preview from the read-only public overview with wildcard callerOrigins and zero PII", async () => {
   const { registerActions: registerBridgeActions } = await import("../sites/desk/bridge/bridge-actions.js");
   const { assertNoPii } = await import("../sites/desk/kit/privacy-guard.mjs");
   const registered = [];
   registerBridgeActions({ register: action => registered.push(action) });
-  assert.equal(registered.length, 1);
+  assert.equal(registered.length, 2);
+  assert.deepEqual(registered[1].callerOrigins, ["https://statuteclock-peer.vercel.app"]);
+  assert.equal(registered[1].availability, "top-level");
+  assert.equal(registered[1].name, "review_draft_template");
+  assert.equal(registered[1].effect, "write");
   assert.equal(registered[0].name, "get_desk_state");
   assert.equal(registered[0].effect, "read");
   assert.equal(registered[0].availability, "bridge");

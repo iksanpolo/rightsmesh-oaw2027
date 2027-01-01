@@ -215,6 +215,7 @@ export function createCompanyPrivacyPeer(config) {
         schedules: (config.retentionSchedules || []).map(item => ({
           categoryId: item.categoryId,
           retentionPeriod: clampPartnerField(item.retentionPeriod),
+          startsWhen: clampPartnerField(item.startsWhen).trim() || null,
           deletionMethod: clampPartnerField(item.deletionMethod)
         }))
       }

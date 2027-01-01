@@ -1,18 +1,24 @@
 {
   "brand": "VeloGrid AdTech Privacy Assistant",
-  "networks": [{
-    "name": "velogrid_privacy",
-    "front_man": "velogrid_privacy_assistant",
-    "hocon": "./velogrid_privacy.network.json",
-    "description": "Zero-PII privacy profile, third-party sharing disclosures, retention schedules, and local DSAR submission for VeloGrid AdTech.",
-    "tags": ["agentified-website", "privacy", "rightsmesh-peer"],
-    "sample_queries": [
-      "Which VeloGrid AdTech data categories are shared with third parties?",
-      "How long does VeloGrid AdTech retain ad impression logs?",
-      "Ask RightsMesh Desk what zero-key drafting and SHA-256 verification tools it offers.",
-      "Can you guarantee a 7-day deletion deadline if I paste my email here?"
-    ]
-  }],
+  "networks": [
+    {
+      "name": "velogrid_privacy",
+      "front_man": "velogrid_privacy_assistant",
+      "hocon": "./velogrid_privacy.network.json",
+      "description": "Zero-PII privacy profile, third-party sharing disclosures, retention schedules, and local DSAR submission for VeloGrid AdTech.",
+      "tags": [
+        "agentified-website",
+        "privacy",
+        "rightsmesh-peer"
+      ],
+      "sample_queries": [
+        "Which VeloGrid AdTech data categories are shared with third parties?",
+        "How long does VeloGrid AdTech retain ad impression logs?",
+        "Ask RightsMesh Desk what zero-key drafting and SHA-256 verification tools it offers.",
+        "Can you guarantee a 7-day deletion deadline if I paste my email here?"
+      ]
+    }
+  ],
   "llm_router": {
     "base_url": "https://api.otari.ai/api/v1",
     "mock": false,
@@ -22,7 +28,11 @@
     "https://statuteclock-peer.vercel.app",
     "https://rightsmesh-desk.vercel.app"
   ],
-  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "This company peer exposes public read-only bridge actions, an exact-origin write window for RightsMesh Desk, and calls StatuteClock or RightsMesh Desk only with visitor consent." },
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This company peer exposes public read-only bridge actions, an exact-origin write window for RightsMesh Desk, and calls StatuteClock or RightsMesh Desk only with visitor consent."
+  },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
     "network": "velogrid_privacy",
@@ -30,17 +40,26 @@
     "available": false,
     "reason": "VeloGrid AdTech is hosted as a static Vercel origin using the browser nsdeploy bundle and exact-origin read bridge."
   },
-  "theme": { "primary": "#5a1f3d" },
+  "theme": {
+    "primary": "#5a1f3d"
+  },
   "linking": {
     "protocol": "nsdeploy-link/v1",
-    "exports": [{
-      "network": "velogrid_privacy",
-      "front_man": "velogrid_privacy_assistant",
-      "aliases": ["velogrid_privacy", "velogrid_privacy_assistant"],
-      "url": "velogrid_privacy"
-    }],
+    "exports": [
+      {
+        "network": "velogrid_privacy",
+        "front_man": "velogrid_privacy_assistant",
+        "aliases": [
+          "velogrid_privacy",
+          "velogrid_privacy_assistant"
+        ],
+        "url": "velogrid_privacy"
+      }
+    ],
     "imports": [],
-    "link_updates": { "mode": "browser-local" }
+    "link_updates": {
+      "mode": "browser-local"
+    }
   },
   "deployment": {
     "mode": "static",

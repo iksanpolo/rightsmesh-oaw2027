@@ -131,7 +131,13 @@ export function detectPiiInString(text, options = {}) {
   if (EMAIL_RE.test(text)) return "email address";
   if (SSN_RE.test(text)) return "national identifier";
   if (NIK_RE.test(text)) return "16-digit identifier";
-  if (PHONE_RE.test(text)) return "phone-like digit sequence";
+  // Mask calendar literals only for the phone check. Keep surrounding PII visible.
+  const withoutDates = text.replace(/\b\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-]\d{2}:\d{2}))?\b/g, value => {
+    const date = new Date(value.slice(0, 10) + "T00:00:00Z");
+    return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value.slice(0, 10))
+      && Number.isFinite(Date.parse(value)) ? " [date] " : value;
+  });
+  if (PHONE_RE.test(withoutDates)) return "phone-like digit sequence";
   const personalName = detectPersonalName(text, options);
   if (personalName) return personalName;
   return null;

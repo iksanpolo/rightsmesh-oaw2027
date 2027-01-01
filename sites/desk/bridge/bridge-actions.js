@@ -1,55 +1,10 @@
-// Public read-only bridge action for RightsMesh Desk.
-// Runs in a hidden frame on Desk's origin with no visitor session, no Vault receipts,
-// and no personal data. All state-changing Desk actions stay local-only in site-actions.js.
+import { reviewDraft } from "./review.mjs";
 import { DESK_TOOLS } from "../desk-core.mjs";
 import { VALID_JURISDICTIONS, VALID_RIGHTS } from "../kit/privacy-guard.mjs";
 
 export const PUBLIC_READ_CALLER_ORIGINS = Object.freeze(["*"]);
 
-const PUBLIC_RETENTION_COMPARISON = Object.freeze([
-  {
-    company: "Northstar Cloud",
-    sourceUrl: "https://northstar-cloud-lake.vercel.app/",
-    category: "Account & Workspace Profile",
-    retentionPeriod: "Active subscription + 30 days after closure",
-    startsWhen: "Account closure starts the 30-day period."
-  },
-  {
-    company: "Northstar Cloud",
-    sourceUrl: "https://northstar-cloud-lake.vercel.app/",
-    category: "Security & Audit Telemetry",
-    retentionPeriod: "90 days rolling",
-    startsWhen: "Rolling window. The policy gives no separate start event."
-  },
-  {
-    company: "Northstar Cloud",
-    sourceUrl: "https://northstar-cloud-lake.vercel.app/",
-    category: "Customer Support Records",
-    retentionPeriod: "180 days after resolution",
-    startsWhen: "Support case resolution."
-  },
-  {
-    company: "VeloGrid AdTech",
-    sourceUrl: "https://velogrid-privacy.vercel.app/",
-    category: "Ad Impression & Click Telemetry",
-    retentionPeriod: "30 days rolling",
-    startsWhen: "Rolling window. The policy gives no separate start event."
-  },
-  {
-    company: "VeloGrid AdTech",
-    sourceUrl: "https://velogrid-privacy.vercel.app/",
-    category: "Pseudonymous Audience Segments",
-    retentionPeriod: "60 days inactive expiry",
-    startsWhen: "Inactivity."
-  },
-  {
-    company: "VeloGrid AdTech",
-    sourceUrl: "https://velogrid-privacy.vercel.app/",
-    category: "Opt-Out & Consent Preference Records",
-    retentionPeriod: "365 days for compliance proof",
-    startsWhen: "Unavailable"
-  }
-]);
+import PUBLIC_RETENTION_COMPARISON from "./retention.mjs";
 
 export function getPublicDeskOverview() {
   return {
@@ -93,5 +48,24 @@ export function registerActions(registry) {
     callerOrigins: ["*"],
     inputSchema: stateTool.inputSchema,
     execute: () => getPublicDeskOverview()
+  });
+  registry.register({
+    name: "review_draft_template",
+    description: "Create an isolated local template preview in Desk. Only review status returns.",
+    effect: "write",
+    availability: "top-level",
+    callerOrigins: ["https://statuteclock-peer.vercel.app"],
+    inputSchema: {
+      type: "object", additionalProperties: false, required: ["jurisdiction", "right"],
+      properties: {
+        jurisdiction: { type: "string", enum: [...VALID_JURISDICTIONS] },
+        right: { type: "string", enum: [...VALID_RIGHTS] }
+      }
+    },
+    execute(args, context) {
+      if (context?.callerOrigin !== "https://statuteclock-peer.vercel.app" || typeof window === "undefined" ||
+          window !== window.top || !window.opener) throw new Error("First-party review required");
+      return reviewDraft(args);
+    }
   });
 }

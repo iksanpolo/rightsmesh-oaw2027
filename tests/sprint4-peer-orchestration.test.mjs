@@ -258,6 +258,8 @@ test("Desk blocks personal data typed directly into chat and blocks PII in peer 
   assert.equal(allowedChat.text, "ok");
   assert.equal(calledTurn, 1);
 
+  engine.onConsent = async () => "allow";
+  await engine.requestConsent({kind:"network", peerOrigin:new URL(peers[1][0]).host, requestText:peers[1][1]});
   const remote = await engine.resolveRemote(peers[1][0]);
   await assert.rejects(() => remote.invoke("test"), /personal data/i);
 });

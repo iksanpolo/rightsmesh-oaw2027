@@ -46,7 +46,7 @@ export function registerActions(registry) {
     effect: "read",
     // Run the read in the company's own window to access its first-party ledger.
     availability: "top-level",
-    callerOrigins: ["*"],
+    callerOrigins: ["https://rightsmesh-desk.vercel.app"],
     inputSchema: TOOLS_BY_NAME.get_dsar_status.inputSchema,
     execute: args => callVelogridTool("get_dsar_status", args)
   });

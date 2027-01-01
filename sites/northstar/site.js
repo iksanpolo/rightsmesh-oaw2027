@@ -1,3 +1,4 @@
+import { guardPeerCalls } from "./kit/peer-consent.mjs";
 import { NORTHSTAR_TOOLS, northstarPeer } from "./northstar-peer.mjs";
 import { detectPiiInString } from "./kit/privacy-guard.mjs";
 
@@ -72,7 +73,7 @@ export class AssistantMount {
       });
       wirePageKeys(AssistantMount, booted.engine);
       keepTraceMetadata(booted.trace);
-      guardChatInput(booted.engine);
+      guardPeerCalls(booted.engine, { site: "company" });
       AssistantMount.engine = booted.engine;
       const needsKey = !booted.engine.mockLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");

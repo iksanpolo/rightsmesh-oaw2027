@@ -1,7 +1,8 @@
+import { reviewDeadline } from "./review.mjs";
+import { VALID_JURISDICTIONS, VALID_RIGHTS } from "../privacy-guard.mjs";
 import { callStatuteTool, STATUTE_TOOLS } from "../statute-tools.mjs";
 
-// Exact peer origins for /mcp CORS; the read-only bridge exposes only public statutory
-// rules with zero user state or personal data, so any Open Agentic Web site may call it.
+// Public rule reads are open. Reviewed saves require a first-party window.
 export const BRIDGE_CALLER_ORIGINS = Object.freeze([
   "https://rightsmesh-desk.vercel.app",
   "https://northstar-cloud-lake.vercel.app",
@@ -51,5 +52,24 @@ export function registerActions(registry) {
     callerOrigins: ["*"],
     inputSchema: TOOLS_BY_NAME.audit_statutory_extension.inputSchema,
     execute: args => callStatuteTool("audit_statutory_extension", args)
+  });
+  registry.register({
+    name: "review_deadline_watch",
+    description: "Review a date locally in StatuteClock and optionally save an anonymous comparison. Only status returns.",
+    effect: "write",
+    availability: "top-level",
+    callerOrigins: ["https://rightsmesh-desk.vercel.app"],
+    inputSchema: {
+      type: "object", additionalProperties: false, required: ["jurisdiction", "right"],
+      properties: {
+        jurisdiction: { type: "string", enum: [...VALID_JURISDICTIONS] },
+        right: { type: "string", enum: [...VALID_RIGHTS] }
+      }
+    },
+    execute(args, context) {
+      if (context?.callerOrigin !== "https://rightsmesh-desk.vercel.app" || typeof window === "undefined" ||
+          window !== window.top || !window.opener) throw new Error("First-party review required");
+      return reviewDeadline(args);
+    }
   });
 }

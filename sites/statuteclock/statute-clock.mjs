@@ -235,11 +235,14 @@ export function auditStatutoryExtension(input = {}) {
   const daysBeyond = date => Math.max(0, (claim.epoch - utcTimestamp(date.y, date.mo, date.d)) / 86_400_000);
   const daysBeyondBase = daysBeyond(baseDate);
   const daysBeyondMax = daysBeyond(maxDate);
-  const verdict = !daysBeyondBase ? "within_base_deadline" : !extensionPermitted ? "extension_not_permitted" : daysBeyondMax ? "exceeds_statutory_limit" : "within_statutory_extension";
+  const baseDueAt = base.data.dueAt;
+  const sameDay = baseDueAt && companyClaimedDueDate === baseDueDate;
+  const verdict = sameDay ? "time_required" : !daysBeyondBase ? "within_base_deadline" : !extensionPermitted ? "extension_not_permitted" : daysBeyondMax ? "exceeds_statutory_limit" : "within_statutory_extension";
   const limit = extensionPermitted ? `estimated extension ceiling ${maxExtendedDueDate}` : "no extension is encoded for the 3 × 24-hour rule";
   const ukNote = jurisdiction === "uk_gdpr" ? " Per ICO guidance, the UK GDPR three-month extension ceiling is counted from the original verified clock start in UK local time, then rolled forward if it falls on a weekend or regional bank holiday." : "";
-  const summary = `Claimed date ${companyClaimedDueDate}; base deadline ${baseDueDate}; ${limit}. This calendar comparison does not verify notice or eligibility.${ukNote}`;
-  return { ok: true, data: { verdict, daysBeyondBase, daysBeyondMax, articleCitation, extensionPermitted, baseDueDate, maxExtendedDueDate, summary } };
+  const timeNote = sameDay ? " A date alone cannot verify a response within the hourly limit." : "";
+  const summary = `Claimed date ${companyClaimedDueDate}; base deadline ${baseDueAt ?? baseDueDate}; ${limit}. This calendar comparison does not verify notice or eligibility.${timeNote}${ukNote}`;
+  return { ok: true, data: { verdict, daysBeyondBase, daysBeyondMax, articleCitation, extensionPermitted, baseDueDate, baseDueAt, maxExtendedDueDate, summary } };
 }
 
 export const statuteClockInternals = Object.freeze({ parseOffsetTimestamp, localDeadline, formatOffsetInstant });

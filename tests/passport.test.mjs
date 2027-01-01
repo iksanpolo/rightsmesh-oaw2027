@@ -54,9 +54,11 @@ test("partner activity reports host only, without questions or replies",async()=
   const events=[];
   const engine={requestConsent:async()=>"allow",resolveRemote:async()=>({invoke:async()=>"public result"})};
   guardPeerCalls(engine,{activity:message=>events.push(message)});
+  engine.onConsent=async()=>"allow";
+  await engine.requestConsent({kind:"network",peerOrigin:"statuteclock-peer.vercel.app",requestText:"List the jurisdictions and privacy rights with a source-backed base deadline."});
   const peer=await engine.resolveRemote("https://statuteclock-peer.vercel.app/statute_clock");
   await peer.invoke();
-  assert.equal(events.length,2);
+  assert.equal(events.length,3);
   assert.doesNotMatch(events.join(""),/public result/);
 });
 test("a matching receipt does not assert that the user sent the request",()=>{
