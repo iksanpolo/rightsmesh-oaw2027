@@ -17,6 +17,8 @@ Open Agentic Web Challenge 2027 project. This public monorepo contains four web 
 
 `kits/privacy-agent/` holds the reusable package. `contracts/action-contract-v1.md` defines the interface. `docs/legal-sources.md` records the primary law sources and when a deadline must remain unspecified. Desk and StatuteClock work without an AI key. Chat uses the visitor's selected provider and sends chat messages to that provider.
 
+Otari defaults to Qwen 4 35B A3B across the four sites and generated starters. In **AI model settings**, choose a model and select **Save and start**. Check the rate in Otari before switching, especially for Qwen 4 Max. The page keeps keys in memory until reload. Use fictional examples in chat. To recover a ticket number, consult the receipt you saved locally.
+
 ## Desk partner lookups
 
 The [Desk network](https://rightsmesh-desk.vercel.app/rightsmesh_desk.network.json) calls each partner after consent.

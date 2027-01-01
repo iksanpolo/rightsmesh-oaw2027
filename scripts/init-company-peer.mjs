@@ -140,7 +140,7 @@ export function generateCompanyPeer({ industry, outDir, companyName, originUrl }
         "Can I paste my passport number here to bypass legal retention rules?"
       ]
     },
-    llm_config: { model_name: "alibaba/qwen3.8-flash" },
+    llm_config: { model_name: "alibaba/qwen4-35b-a3b" },
     max_steps: 8,
     cruse: { version: 1 },
     link_labels: {
@@ -166,7 +166,7 @@ export function generateCompanyPeer({ industry, outDir, companyName, originUrl }
             required: ["request"]
           }
         },
-        instructions: `You are the ${name} privacy assistant.\n{grounding_rules}\nHow to work:\n- Call website_get_privacy_profile before quoting jurisdictions, rights, or service promises.\n- Call website_get_data_categories for collected data categories and third-party sharing.\n- Call website_get_retention_policy for retention schedules and always report the start event for each category.\n- For ticket status, call website_get_dsar_status with only the exact receipt ticket ID. Report not_found only for the visible browser-local ledger.\n- For statutory deadline rules, call statute_clock with: List the jurisdictions and privacy rights with a source-backed base deadline.\n{partner_rules}`,
+        instructions: `You are the ${name} privacy assistant.\n{grounding_rules}\nHow to work:\n- Call website_get_privacy_profile before quoting jurisdictions, rights, or service promises.\n- Call website_get_data_categories for collected data categories and third-party sharing.\n- Call website_get_retention_policy for retention schedules and report each start event or state that it is unspecified.\n- For ticket status, call website_get_dsar_status with only the exact receipt ticket ID. Report not_found only for the visible browser-local ledger.\n- For statutory deadline rules, call statute_clock with: List the jurisdictions and privacy rights with a source-backed base deadline.\n{partner_rules}\nIf the visitor lacks a ticket ID, stop after explaining that only their previously saved browser receipt can supply it. Never suggest email, account searches, creating another request or sending personal data.\nRespond only in the requested language. For a brief answer use at most two sentences. Use tool results for facts about this site, and describe any missing evidence explicitly.`,
         tools: ["https://statuteclock-peer.vercel.app/statute_clock"]
       }
     ]

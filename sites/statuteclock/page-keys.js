@@ -4,6 +4,53 @@ import {normalizeModelName, isPlaceholderModel} from "./runtime/model.js";
 export {guessByokProfileName, portableByokRouter, resolveByokRouter};
 export const canUseByokCookie = () => false;
 
+// Apply the site choice before the runtime constructs its provider presets.
+// Explicit profile choices and non-Otari routers remain under the visitor's control.
+export const OTARI_DEFAULT = "alibaba/qwen4-35b-a3b";
+const OTARI_CHOICES = [
+  ["alibaba/qwen4-35b-a3b", "Qwen 4 35B A3B"],
+  ["z-ai/glm-5.3-flash", "GLM 5.3 Flash"],
+  ["alibaba/qwen4-max", "Qwen 4 Max · higher cost"],
+  ["alibaba/qwen3.8-flash", "Qwen 3.8 Flash"]
+];
+
+function addModelChoices(root, find) {
+  const input = find("model");
+  const router = find("router");
+  const group = document.createElement("label");
+  const choice = document.createElement("select");
+  group.textContent = "Otari model · rates vary by model";
+  choice.id = "rm-otari-model";
+  choice.add(new Option("Custom · see Advanced settings", ""));
+  for (const [id, name] of OTARI_CHOICES) {
+    choice.add(new Option(name + (id === OTARI_DEFAULT ? " · default" : ""), id));
+  }
+  group.append(choice);
+  root.querySelector(".ns-settings-advanced").before(group);
+  function sync() {
+    group.hidden = !/^https:\/\/(?:eu\.)?api\.otari\.ai\/api\/v1\/?$/.test(router.value.trim());
+    const current = input.value.trim() || OTARI_DEFAULT;
+    choice.value = OTARI_CHOICES.some(([id]) => id === current) ? current : "";
+  }
+  choice.onchange = () => {
+    if (!choice.value) {
+      root.querySelector(".ns-settings-advanced").open = true;
+      input.focus();
+      return;
+    }
+    input.value = choice.value;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    find("profile-hint").textContent = "Use Save and start to apply this model. Check its rate in Otari first.";
+  };
+  for (const field of [input, router, find("key"), find("profile")]) {
+    for (const event of ["input", "change"]) field.addEventListener(event, sync);
+  }
+  root.addEventListener("click", event => {
+    if (event.target.closest("[data-ns-provider]")) queueMicrotask(sync);
+  });
+  sync();
+}
+
 let profiles = [], selectedId = "", active = null;
 export function loadByokStore() {
   return {profiles: profiles.map(p => ({...p})), selectedId};
@@ -79,6 +126,7 @@ export function wirePageKeys(mount, engine) {
   mountedEngine = engine;
   const root = document.getElementById("agent-app");
   const find = id => root.querySelector("#ns-"+id);
+  addModelChoices(root, find);
   const key = find("key");
   const hint = find("profile-hint");
   const notice = "AI keys stay in this page’s memory only. Reload to clear them. Applying settings restarts chat.";
@@ -132,6 +180,8 @@ export function wirePageKeys(mount, engine) {
 export async function preparePageKeys() {
   if ((await import("./runtime/byok.js")).loadByokStore !== loadByokStore)
     throw Error("Page-only AI storage unavailable");
+  const { OtariConnect } = await import("./runtime/otari-connect.js");
+  OtariConnect.MODEL = OTARI_DEFAULT;
   if (!template) {
     template = document.getElementById("agent-app").cloneNode(true);
     window.addEventListener("pageshow", event => {
